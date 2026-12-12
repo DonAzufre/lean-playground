@@ -46,22 +46,22 @@ example (t : ℝ) (j : Fin 35) :
       ≠ 1 / (35 : ℝ) := by
   simpa only [Nat.cast_ofNat] using A36.noMixing35.cycleGraph (by decide) t j
 
-example {n : ℕ} (lo : 5 ≤ n) (hi : n < 65) (t : ℝ) (j : Fin n) :
+example {n : ℕ} (lo : 5 ≤ n) (hi : n < 77) (t : ℝ) (j : Fin n) :
     ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
       ≠ 1 / (n : ℝ) := by
   have : NeZero n := ⟨by omega⟩
-  exact (A36.noMixing_of_lt_65 lo hi).cycleGraph (by omega) t j
+  exact (A36.noMixing_of_lt_77 lo hi).cycleGraph (by omega) t j
 
 example {n : ℕ} (hn : 3 ≤ n) {t : ℝ} (ht : IsAlgebraic ℚ t) (ht0 : t ≠ 0)
     (i j : Fin n) : Transcendental ℚ
       (‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2) :=
   A36.cycleGraph_transcendental_probability hn ht ht0 i j
 
-example {n : ℕ} (lo : 3 ≤ n) (hi : n < 65) :
+example {n : ℕ} (lo : 3 ≤ n) (hi : n < 77) :
     (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 = 1 / (n : ℝ)) ↔
         n = 3 ∨ n = 4 :=
-  A36.cycleGraph_mixing_iff_of_lt_65 lo hi
+  A36.cycleGraph_mixing_iff_of_lt_77 lo hi
 
 example (t : ℝ) (j : Fin 55) :
     ∃ i : Fin 55, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph 55).adjMatrix ℂ) i j‖ ^ 2

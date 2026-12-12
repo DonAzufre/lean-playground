@@ -50,7 +50,13 @@ run_cmd do
       ``A36.SevenThree.label_pair, ``A36.SevenThree.constraint, ``A36.SevenThree.classify,
       ``A36.SevenThree.extreme_bounds, ``A36.SevenThree.collision,
       ``A36.SevenThree.paired_algebraic, ``A36.noMixing_seven_mul_three_pow,
-      ``A36.layer_pairing, ``A36.top_pairing, ``A36.FiveRows.bounds] do
+      ``A36.layer_pairing, ``A36.top_pairing, ``A36.FiveRows.bounds,
+      ``A36.ThreePrime.grid_slices_pair, ``A36.Cycle65.support_cases, ``A36.Cycle65.coeff_ratio,
+      ``A36.Cycle65.all_odd, ``A36.Cycle65.quadratic, ``A36.Cycle65.odd,
+      ``A36.Cycle65.paley, ``A36.Cycle65.paired, ``A36.Cycle65.joint,
+      ``A36.Cycle65.opposite_sparse, ``A36.Cycle65.reduced_shape, ``A36.Cycle65.classify,
+      ``A36.Cycle65.algebraic, ``A36.noMixing65, ``A36.noMixing_of_lt_77,
+      ``A36.mixing_iff_of_lt_77, ``A36.cycleGraph_mixing_iff_of_lt_77] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do
