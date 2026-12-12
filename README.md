@@ -33,6 +33,8 @@ def NoMixing (n : ℕ) [NeZero n] : Prop :=
 
 [混合因子环长的证明](docs/MixedCycles.md) 说明如何先在特征零下比较傅里叶支撑大小，再在正特征下排除所有可能的分布。`A36.remaining_of_mixing` 汇总了任何潜在反例都必须满足的必要条件。
 
+[相位域的超越次数](docs/HalfRank.md) 证明，若 $n\ge5$ 在某个时刻均匀混合，相位域的超越次数 $r$ 必满足 $\varphi(n)\le 4r<n$。其中下界来自所有非零时刻的指数和估计，上界来自傅里叶方程的域导子。见 `A36.rank_interval_of_mixing`。
+
 | 路径 | 内容 |
 | --- | --- |
 | [Matrix](LeanPlayground/A36/Matrix.lean) · [Spectrum](LeanPlayground/A36/Spectrum.lean) · [Fourier](LeanPlayground/A36/Fourier.lean) | 矩阵指数、相位乘积、自相关判据 |
@@ -46,6 +48,7 @@ def NoMixing (n : ℕ) [NeZero n] : Prop :=
 | [FiveThree](LeanPlayground/A36/FiveThree/) · [SevenThree](LeanPlayground/A36/SevenThree/) | 五倍与七倍三的幂 |
 | [PrimeGrid](LeanPlayground/A36/PrimeGrid.lean) · [Cycle35](LeanPlayground/A36/Cycle35/) · [Cycle55](LeanPlayground/A36/Cycle55/) | 素数特征下的宽度、行列计数与支撑排除 |
 | [FiveRows](LeanPlayground/A36/FiveRows/) · [Cycle65](LeanPlayground/A36/Cycle65/) | 五行的通用支撑界与 65 点环的二次特征卷积 |
+| [Tangent](LeanPlayground/A36/Tangent/) · [HalfRank](LeanPlayground/A36/HalfRank/) | 代数独立相位个数的上界与下界 |
 | [LayerPairing](LeanPlayground/A36/LayerPairing.lean) | 各赋值层上的倒数配对 |
 | [Uncertainty](LeanPlayground/A36/Uncertainty.lean) · [Separation](LeanPlayground/A36/Separation.lean) | 稀疏支撑、谱分离与互补支撑判据 |
 | [AlgebraicTime](LeanPlayground/A36/AlgebraicTime.lean) | 所有环长在非零代数时刻的转移概率 |
