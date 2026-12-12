@@ -74,3 +74,13 @@ example {n k : ℕ} {δ : ℝ} (h : preparesClosure 3 n k δ) :
 #print axioms E17.sep_error
 #print axioms E17.closure_error
 #print axioms E17.strong_converse
+
+example (d : ℕ) (hd : 2 ≤ d) :
+    fixedRate (sparseBlock d) = Real.log ((d:ℝ)/(d-1)) / Real.log 2 := sparse_rate hd
+
+example : Real.log (3/2) / Real.log 2 ≤ fixedRate sepBlock ∧
+    fixedRate sepBlock ≤ Real.log (81/8) / (5*Real.log 2) := ⟨sep_lower, sep_fixed_upper⟩
+
+#print axioms E17.sparse_rate
+#print axioms E17.sep_lower
+#print axioms E17.half_lt_sep
