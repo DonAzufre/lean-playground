@@ -103,3 +103,21 @@ example : ∃ x : ℝ, (4158:ℝ)/4132 ≤ x ∧ 1 < x ∧ x ≤ 2 / Real.log 2 
 #print axioms E17.improved_lower
 #print axioms E17.improved_convergence
 #print axioms E17.limit_strict
+
+example : 1/2 < (92:ℝ)/183 ∧ (92:ℝ)/183 ≤ actual 3 ∧
+    actual 3 ≤ Real.log (81/8) / (5*Real.log 2) ∧
+    Real.log (81/8) / (5*Real.log 2) < 167/250 := qutrit_interval
+
+example (d : ℕ) (hd : 3 ≤ d) : 1 / ((d:ℝ)-1) < actual d := strict_all hd
+
+example : ∃ x : ℝ, 1 < (2079:ℝ)/2066 ∧ (2079:ℝ)/2066 ≤ x ∧ x ≤ 2/Real.log 2 ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*actual d) atTop (𝓝 x) := ⟨L, limit_interval⟩
+
+#print axioms E17.Weak.steer
+#print axioms E17.Weak.prob3_mean
+#print axioms E17.Weak.steer_block
+#print axioms E17.three_lower
+#print axioms E17.qutrit_interval
+#print axioms E17.strict_all
+#print axioms E17.higher_interval
+#print axioms E17.limit_interval
