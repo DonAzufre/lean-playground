@@ -55,6 +55,22 @@ private theorem cost_cert {d w : ℕ} {r x y : ℝ} (hd : 2 < d)
     _ ≤ _ := add_le_add le_rfl
       (div_le_div_of_nonneg_left (by positivity) (by norm_num) Real.log_two_gt_d9.le)
 
+private theorem certify_step {d k : ℕ} {u v : ℝ}
+    (w : ℕ) (r a b x y : ℝ)
+    (hk : 2 ≤ k) (hd : k < d) (hr : 0 < r) (hr1 : r < 1)
+    (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (he : (d : ℝ)-2 ≤ 2^w * poly x ^ 16 * r) (he' : 1 ≤ poly y * (1-r))
+    (ha : a^2 ≤ (((k : ℝ)-1)/(d-1))*(1-r))
+    (hb : b^2 ≤ (1-((k : ℝ)-1)/(d-1))*r)
+    (hp : 0 ≤ a+b) (hu' : 0 ≤ u)
+    (hv : v ≤ (a+b)^2*u - (r*w + (r*16*x + (1-r)*y)/0.6931471803)) :
+    v ≤ keepProb d k r * u - mergeCost d r := by
+  have hc := cost_cert (hk.trans_lt hd) hr hr1 hx hy he he'
+  have hs : (a+b)^2 ≤ keepProb d k r := by
+    apply pow_le_pow_left₀ hp _ 2
+    exact add_le_add (Real.le_sqrt_of_sq_le ha) (Real.le_sqrt_of_sq_le hb)
+  exact hv.trans (sub_le_sub (mul_le_mul_of_nonneg_right hs hu') hc)
+
 private theorem certify (h : Transition) {d k : ℕ} {u v : ℝ}
     (w : ℕ) (r a b x y : ℝ) (hu : u ≤ D k)
     (hk : 2 ≤ k) (hd : k < d) (hr : 0 < r) (hr1 : r < 1)
@@ -65,16 +81,21 @@ private theorem certify (h : Transition) {d k : ℕ} {u v : ℝ}
     (hp : 0 ≤ a+b) (hu' : 0 ≤ u)
     (hv : v ≤ (a+b)^2*u - (r*w + (r*16*x + (1-r)*y)/0.6931471803)) :
     v ≤ D d := by
-  have hc := cost_cert (hk.trans_lt hd) hr hr1 hx hy he he'
-  have hs : (a+b)^2 ≤ keepProb d k r := by
-    apply pow_le_pow_left₀ hp _ 2
-    exact add_le_add (Real.le_sqrt_of_sq_le ha) (Real.le_sqrt_of_sq_le hb)
-  exact hv.trans ((sub_le_sub (mul_le_mul hs hu hu' ((sq_nonneg _).trans hs)) hc).trans
-    (h d k hk hd r hr hr2))
+  have h₁ := certify_step w r a b x y hk hd hr hr1 hx hy he he' ha hb hp hu' hv
+  have hp' : 0 ≤ keepProb d k r := sq_nonneg _
+  exact h₁.trans ((sub_le_sub (mul_le_mul_of_nonneg_left hu hp') le_rfl).trans (h d k hk hd r hr hr2))
+
+/-- A concrete value of the scalar qutrit objective before applying the rate transition. -/
+theorem qutrit_certificate : 0.52550458580977127426357 ≤
+    keepProb 3 2 0.0038444960568841304 - mergeCost 3 0.0038444960568841304 := by
+  rw [← mul_one (keepProb _ _ _)]
+  apply certify_step 8 0.0038444960568841304 0.705746237660221561 0.043843449093816344
+    0.000995956552 0.00385190512737426118191743649 <;> norm_num [poly]
 
 private theorem cert3 (h : Transition) : 0.52550458580977127426357 ≤ D 3 := by
-  apply certify h 8 0.0038444960568841304000000 0.705746237660221561 0.043843449093816344
-    0.000995956552 0.00385190512737426118191743649 distill_two.ge <;> norm_num [poly]
+  have ht := h 3 2 (by decide) (by decide) 0.0038444960568841304 (by norm_num) (by norm_num)
+  rw [distill_two, mul_one] at ht
+  exact qutrit_certificate.trans ht
 
 private theorem cert5 (h : Transition) : 0.26753691103758286764095 ≤ D 5 := by
   apply certify h 12 0.0004209514749287327000000 0.706957936699585850 0.014507781962256199
