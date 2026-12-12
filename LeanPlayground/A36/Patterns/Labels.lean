@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # The finite part of the growth-rate argument for cycles
@@ -6,6 +8,8 @@ import Std
 The labels distinguish the two extreme growth rates from *all* intermediate
 ones. In particular equal labels do not imply equal intermediate rates.
 -/
+
+@[expose] public section
 
 namespace A36.Patterns
 

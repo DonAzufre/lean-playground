@@ -1,9 +1,11 @@
-import LeanPlayground.A36.Cycle21.Enumeration
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Algebra.Group.Units.Equiv
-import Mathlib.Algebra.GroupWithZero.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Field.Defs
+module
+
+public import LeanPlayground.A36.Cycle21.Enumeration
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Algebra.GroupWithZero.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Field.Defs
 
 /-!
 # Elimination on the last orbit
@@ -12,6 +14,8 @@ In the residue field, terms of smaller valuation have already vanished.
 The two remaining equations use only shifts one and four. This works in
 every characteristic, with no estimates on the rates of convergence.
 -/
+
+@[expose] public section
 
 namespace A36.Cycle21
 

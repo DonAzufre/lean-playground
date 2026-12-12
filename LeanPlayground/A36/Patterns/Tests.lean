@@ -1,4 +1,6 @@
-import LeanPlayground.A36.Patterns.TruthTable
+module
+
+public import LeanPlayground.A36.Patterns.TruthTable
 
 /-!
 # Classifying the possible extreme-growth patterns for cycles
@@ -7,6 +9,8 @@ We turn the two finite filters into a propositional formula, prove it
 expresses `survives`, and compute its truth table.
 No time sampling, floating-point arithmetic or external SAT result is used.
 -/
+
+@[expose] public section
 
 namespace A36.Patterns
 
@@ -28,7 +32,7 @@ theorem eval_allOf {α} (xs : List α) (p : α → Formula n) (s : Labels n) :
     eval s (allOf xs p) = true ↔ ∀ x ∈ xs, eval s (p x) = true := by
   induction xs <;> simp_all [allOf, eval]
 
-private def atLeast {α} (p : α → Formula n) : List α → Nat → Formula n
+def atLeast {α} (p : α → Formula n) : List α → Nat → Formula n
   | _, 0 => yes
   | [], _ + 1 => neg yes
   | x :: xs, n + 1 => either (both (p x) (atLeast p xs n)) (atLeast p xs (n + 1))
@@ -44,7 +48,7 @@ private theorem eval_atLeast {α} (p : α → Formula n) (xs : List α) (k : Nat
       simp only [atLeast, eval, Bool.or_eq_true, Bool.and_eq_true, ih, List.countP_cons]
       cases eval s (p x) <;> simp <;> omega
 
-private def shiftsOK (r : Nat) : Formula n :=
+def shiftsOK (r : Nat) : Formula n :=
   let hit := fun j => both (atom (fold n j) low) (atom (fold n (j + r)) high)
   let xs := List.range n
   either (neg (atLeast hit xs 1)) (atLeast hit xs 2)
@@ -56,7 +60,7 @@ private theorem eval_shiftsOK (r : Nat) (s : Labels n) :
   omega
 
 /-- Test both possibilities for the endpoint correction. -/
-private def boundOK (d r k : Nat) (m : Mark) : Formula n :=
+def boundOK (d r k : Nat) (m : Mark) : Formula n :=
   let xs := group n d r
   let ok := fun t => neg (atLeast (fun i => atom i m) xs (t / (2 * d) + 1))
   both (ok k) (either (neg (someOf xs (fun i => atom i mid)))

@@ -1,5 +1,7 @@
-import LeanPlayground.A36.PrimePower.Convolution
-import Mathlib.Algebra.Polynomial.Degree.Support
+module
+
+public import LeanPlayground.A36.PrimePower.Convolution
+public import Mathlib.Algebra.Polynomial.Degree.Support
 
 /-!
 # From row counts to polynomial support
@@ -7,6 +9,8 @@ import Mathlib.Algebra.Polynomial.Degree.Support
 Within a fixed residue class, division by the step `d` recovers the
 position in the row. In particular this map is injective on that class.
 -/
+
+@[expose] public section
 
 namespace A36.PrimePower
 

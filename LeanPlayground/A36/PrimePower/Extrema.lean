@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.GroupWithZero.Canonical
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.ZMod.Defs
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.GroupWithZero.Canonical
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # Counting extreme values in rows with equal products
@@ -9,6 +11,8 @@ import Mathlib.Data.ZMod.Defs
 The comparison takes place in the value group itself. No embedding into
 the reals, logarithm, or Archimedean hypothesis is required.
 -/
+
+@[expose] public section
 
 namespace A36.PrimePower
 

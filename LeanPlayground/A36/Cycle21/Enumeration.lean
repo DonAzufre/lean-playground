@@ -1,6 +1,10 @@
-import LeanPlayground.A36.Patterns.Tests
+module
+
+public import LeanPlayground.A36.Patterns.Tests
 
 /-! # The orbit of the remaining twelve labelings on the 21-cycle -/
+
+@[expose] public section
 
 namespace A36.Cycle21
 

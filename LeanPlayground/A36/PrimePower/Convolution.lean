@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Cyclic convolution as polynomial multiplication
@@ -8,6 +10,8 @@ import Mathlib.Data.ZMod.Basic
 For a function on a finite cycle, use the representatives `0, …, n-1` as exponents.
 Multiplication modulo `X^n - 1` then computes cyclic convolution over any commutative ring.
 -/
+
+@[expose] public section
 
 namespace A36.PrimePower
 

@@ -1,6 +1,10 @@
-import LeanPlayground.A36.Patterns.Tests
+module
+
+public import LeanPlayground.A36.Patterns.Tests
 
 /-! # No labeling survives on fifteen vertices -/
+
+@[expose] public section
 
 namespace A36.Patterns
 

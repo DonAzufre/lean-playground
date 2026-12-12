@@ -1,8 +1,10 @@
-import LeanPlayground.A36.Patterns.Labels
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.Order.GroupWithZero.Canonical
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.ZMod.Basic
+module
+
+public import LeanPlayground.A36.Patterns.Labels
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.GroupWithZero.Canonical
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Necessary conditions for the extreme labels on cycles
@@ -21,6 +23,8 @@ This yields the integer grid in `survives` in any ordered value group.
 For the other filter, a single jump would be the only nonzero term in a
 vanishing convolution sum.
 -/
+
+@[expose] public section
 
 namespace A36.Patterns
 

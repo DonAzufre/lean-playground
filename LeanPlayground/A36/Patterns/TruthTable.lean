@@ -1,4 +1,6 @@
-import LeanPlayground.A36.Patterns.Labels
+module
+
+public import LeanPlayground.A36.Patterns.Labels
 
 /-!
 # Parallel truth tables for reflection-symmetric labels
@@ -8,6 +10,8 @@ bitwise operations on such numbers directly. Each bit corresponds to one
 assignment of the independent labels. The proof of `of_table_eq` below ensures
 that checking a single equality of naturals checks *every* assignment.
 -/
+
+@[expose] public section
 
 namespace A36.Patterns
 
@@ -30,7 +34,7 @@ def eval (s : Labels n) : Formula n → Bool
   | neg p => !(eval s p)
 
 /-- Three successive blocks, one for each possible value at the new index. -/
-private def join (n a b c : Nat) : Nat :=
+def join (n a b c : Nat) : Nat :=
   a ||| (b <<< n) ||| (c <<< (n + n))
 
 private theorem join_bits (n a b c i : Nat)
@@ -53,12 +57,12 @@ private theorem join_bits (n a b c i : Nat)
   · simp [show i ≥ n + n by omega]
   · simp [hc (i - (n + n)) (by omega)]
 
-private def block (n : Nat) (m v : Mark) : Nat :=
+def block (n : Nat) (m v : Mark) : Nat :=
   if m = v then 2 ^ n - 1 else 0
 
 /-- Atomic test on a partial list of indices. Adding a new index triples
 the truth table, repeating old columns and interleaving a new one. -/
-private def column : List (Fin (n / 2 + 1)) → Fin (n / 2 + 1) → Mark → Nat
+def column : List (Fin (n / 2 + 1)) → Fin (n / 2 + 1) → Mark → Nat
   | [], _, _ => 0
   | x :: xs, i, m =>
     let n := 3 ^ xs.length
