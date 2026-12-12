@@ -62,3 +62,8 @@ example {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
       (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 = 1 / (n : ℝ)) ↔
         n = 3 ∨ n = 4 :=
   A36.cycleGraph_mixing_iff_of_lt_55 lo hi
+
+example (t : ℝ) (j : Fin 55) :
+    ∃ i : Fin 55, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph 55).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (55 : ℝ) := by
+  simpa only [Nat.cast_ofNat] using A36.noMixing55.cycleGraph (by decide) t j

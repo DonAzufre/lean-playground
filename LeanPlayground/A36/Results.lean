@@ -8,6 +8,7 @@ public import LeanPlayground.A36.Transcendence
 public import LeanPlayground.A36.Even
 public import LeanPlayground.A36.ThreePrime.Algebraicity
 public import LeanPlayground.A36.Cycle35.Algebraicity
+public import LeanPlayground.A36.Cycle55.Algebraicity
 public import LeanPlayground.A36.Uncertainty
 public import LeanPlayground.A36.FiveThree.Algebraicity
 public import LeanPlayground.A36.Separation
@@ -127,6 +128,9 @@ theorem noMixing_five_mul_three_pow (k : ℕ) : NoMixing (5 * 3 ^ k) := by
 
 theorem noMixing45 : NoMixing 45 :=
   noMixing_five_mul_three_pow 2
+
+theorem noMixing55 : NoMixing 55 :=
+  noMixing_of_algebraic (by decide) Cycle55.algebraic
 
 /-- In every remaining case a counterexample would furnish a complex
 Fourier witness satisfying the integer relations among the eigenvalues. -/
@@ -250,7 +254,7 @@ theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
 /-- Necessary conditions for any still-unexcluded mixing event. -/
 theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
-    55 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
+    56 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
     (∀ k : ℕ, n ≠ 5 * 3 ^ k) ∧ Transcendental ℚ t ∧
     IsAlgebraic ℚ (ThreePrime.transform (phase (n := n) t) 0 / phase t (0 : ZMod n)) ∧
     (∃ f : ZMod n → ℂ, SparseFourierWitness f) ∧
@@ -264,7 +268,9 @@ theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
   have ht : t ≠ 0 := by
     rintro rfl
     exact not_uniform_zero (by omega) hz
-  exact ⟨le_of_not_gt fun hi => h (noMixing_of_lt_55 hn hi), hodd,
+  have h55 : n ≠ 55 := by rintro rfl; exact h noMixing55
+  have hle : 55 ≤ n := le_of_not_gt fun hi => h (noMixing_of_lt_55 hn hi)
+  exact ⟨by omega, hodd,
     fun hp => h (noMixing_primePow hp hn),
     fun m hm he => h (noMixing_supported hn (.inr (.inr (.inl ⟨m, hm, he⟩)))),
     fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr ⟨k, he⟩))))),
