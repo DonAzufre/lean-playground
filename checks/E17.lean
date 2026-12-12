@@ -221,3 +221,21 @@ example (n : ℕ) (hn : 0 < n) :
 #print axioms E17.strict_fourth_sep
 #print axioms E17.strict_fourth_finite
 #print axioms E17.strict_bell_bound
+
+example : 0.3546815935 < actual 4 ∧ actual 4 ≤ Real.log (24/5)/(4*Real.log 2) ∧
+    Real.log (24/5)/(4*Real.log 2) < Real.log (3/2)/Real.log 2 := by
+  refine ⟨bounds.2.1.1, bounds.2.1.2, ?_⟩
+  rw [show (3:ℝ)/2 = 1 + 2/4 by norm_num]
+  exact four_below_log_negativity
+
+example (d : ℕ) (hd : 4 ≤ d) : 1.0640447805 / ((d:ℝ)-1) < actual d :=
+  merged_from_four hd
+
+#print axioms E17.merged_four
+#print axioms E17.merged_from_four
+#print axioms E17.DimFour.support
+#print axioms E17.DimFour.cast_kernel
+#print axioms E17.DimFour.chain
+#print axioms E17.DimFour.purity
+#print axioms E17.four_upper
+#print axioms E17.four_below_log_negativity
