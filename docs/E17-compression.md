@@ -110,7 +110,7 @@ $$
 \end{aligned}
 $$
 
-每一步都把平方根向下取有理数，并用指数函数前六项和验证对数的上界。第一步取 $r=0.0038444960568841304$。[MergeBounds](../LeanPlayground/E17/MergeBounds.lean) 将已证的 `transition` 代入有理数证书，得到 $D_3>0.5255045858$ 与 $L>1.0838687468$。较短的九步证书也保留在 [MergeImplication](../LeanPlayground/E17/MergeImplication.lean)。
+每一步都把平方根向下取有理数，并用指数函数前六项和验证对数的上界。第一步取 $r=0.0038444960568841304$。[MergeBounds](../LeanPlayground/E17/MergeBounds.lean) 将已证的 `transition` 代入有理数证书，得到 $D_3>0.5255045858$ 与 $L>1.0838687468$。从三维单独转移到四维的证书给出 $D_4>0.3546815935$，详见[四维区间](E17-dimension-four.md)。较短的九步证书也保留在 [MergeImplication](../LeanPlayground/E17/MergeImplication.lean)。
 
 [MergeGap](../LeanPlayground/E17/MergeGap.lean) 另取 $m=d-1$，从维数 $2d-1$ 转移到 $d$，此时 $p=1/2$。令 $r=[20m(1+\ln m)]^{-2}$。用 $D_d\ge1/m$ 比较收益与熵成本，得到
 
