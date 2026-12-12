@@ -10,7 +10,7 @@ public import LeanPlayground.A36.ThreePrime.Algebraicity
 public import LeanPlayground.A36.Cycle35.Algebraicity
 public import LeanPlayground.A36.Uncertainty
 public import LeanPlayground.A36.FiveThree.Algebraicity
-public import LeanPlayground.A36.Cuts
+public import LeanPlayground.A36.Separation
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
@@ -139,6 +139,20 @@ theorem witness_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n) (h : ¬ NoMixing n
   push Not at h
   obtain ⟨t, j, hu⟩ := h
   exact witness_of_uniform (by omega) t ((transition_uniform_iff t j).mp hu)
+
+/-- For odd lengths, two obstructions to separating a chosen base index
+suffice. Only the three displayed eigenvalues need to be distinct. -/
+theorem noMixing_of_no_split {n : ℕ} [NeZero n] (hn : Odd n) (hsize : 5 ≤ n)
+    {a b c : ZMod n} (hab : eigenvalue a ≠ eigenvalue b) (hac : eigenvalue a ≠ eigenvalue c)
+    (hbc : eigenvalue b ≠ eigenvalue c) (hb : ¬ SpectralSplit a b)
+    (hc : ¬ SpectralSplit a c) : NoMixing n := by
+  intro t j
+  by_contra! h
+  have hu := (transition_uniform_iff t j).mp h
+  have ht : t ≠ 0 := by
+    rintro rfl
+    exact not_uniform_zero (by omega) hu
+  exact (split_of_uniform hn ht hu hab hac hbc).elim hb hc
 
 /-- Collect the original families in the classification through length 32. -/
 theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
