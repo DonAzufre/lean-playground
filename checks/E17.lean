@@ -239,3 +239,17 @@ example (d : ℕ) (hd : 4 ≤ d) : 1.0640447805 / ((d:ℝ)-1) < actual d :=
 #print axioms E17.DimFour.purity
 #print axioms E17.four_upper
 #print axioms E17.four_below_log_negativity
+
+example (d e : ℕ) (hd : 2 ≤ d) (he : d < e) :
+    actual e ≤ actual d ∧ ((d:ℝ)-1)*actual d < ((e:ℝ)-1)*actual e :=
+  ⟨LOCC_antitone hd (hd.trans he.le) he.le, LOCC_strict hd (hd.trans he.le) he⟩
+
+example (n k : ℕ) (S : Bi (Fin (2^k))) (h : Run (Fin (2^k)) (copies 4 n) S) :
+    (bellProj (Fin (2^k)) * S).trace.re ≤
+      Real.exp ((n:ℝ) * (Real.log (24/5)/4) - k * Real.log 2) :=
+  h.four_bell_bound
+
+#print axioms E17.LOCC_antitone
+#print axioms E17.four_budget
+#print axioms E17.four_sep_score
+#print axioms E17.Run.four_bell_bound
