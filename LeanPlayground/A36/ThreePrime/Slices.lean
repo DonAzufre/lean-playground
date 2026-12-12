@@ -20,24 +20,27 @@ variable {m : ℕ} [NeZero m]
 
 /-- For any coprime factorization, the sizes of the frequency slices
 are even under reflection, and their sum is the original support size. -/
-theorem grid_slices {q : ℕ} [NeZero q] (hc : Nat.Coprime q m) (V : ValuationSubring ℂ)
+theorem grid_slices_fixed {q : ℕ} [NeZero q] (hc : Nat.Coprime q m) (V : ValuationSubring ℂ)
     [CharZero (ResidueField V)] (f : ZMod (q*m) → ResidueField V)
     (hs : ∀ i, f (-i) = f i) (heq : weight f = weight (reducedDFT V f)) :
-    ∃ (w u : ResidueField V) (A : ZMod q → ℕ), IsPrimitiveRoot w q ∧ IsPrimitiveRoot u m ∧
-      (∀ l, A (-l) = A l) ∧ (∑ l, A l) = weight (fun i => f (grid hc i)) ∧
+    ∃ (w u : ResidueField V), IsPrimitiveRoot w q ∧ IsPrimitiveRoot u m ∧
+      (∀ l, weight (fun i => reducedDFT V f (grid hc (-l,i))) =
+        weight (fun i => reducedDFT V f (grid hc (l,i)))) ∧
+      (∑ l, weight (fun i => reducedDFT V f (grid hc (l,i)))) =
+        weight (fun i => f (grid hc i)) ∧
       ∀ l : ZMod q, weight (fun i : ZMod m => ∑ j : ZMod m,
         (∑ r : ZMod q, f (grid hc (r,j)) * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) =
-        A l := by
+        weight (fun i => reducedDFT V f (grid hc (l,i))) := by
   classical
   let H (l : ZMod q) (i : ZMod m) := reducedDFT V f (grid hc (l,i))
   obtain ⟨x, y, hx, hy, hxy⟩ := grid_character hc
   obtain ⟨w, hw, hwr⟩ := root_lift V hx
   obtain ⟨u, hu, hur⟩ := root_lift V hy
-  refine ⟨residue V w, residue V u, fun l => weight (H l), hwr, hur, ?_, ?_, ?_⟩
+  refine ⟨residue V w, residue V u, hwr, hur, ?_, ?_, ?_⟩
   · intro l
     refine weight_equiv _ _ (Equiv.neg _) fun i => ?_
     have hi : (-l, i) = - (l, -i) := by simp
-    simp only [H, Equiv.neg_apply, hi, grid_neg, reducedDFT_even V f hs]
+    simp only [Equiv.neg_apply, hi, grid_neg, reducedDFT_even V f hs]
   · rw [weight_equiv _ f (grid hc) (fun _ => rfl), heq,
       ← weight_equiv (Function.uncurry H) (reducedDFT V f) (grid hc) (fun _ => rfl)]
     simp only [weight, card_filter, Fintype.sum_prod_type, Function.uncurry_apply_pair]
@@ -62,6 +65,20 @@ theorem grid_slices {q : ℕ} [NeZero q] (hc : Nat.Coprime q m) (V : ValuationSu
     refine sum_congr rfl fun r _ => ?_
     rw [hK, map_mul, map_pow, map_pow, mul_comm _ (f _), mul_assoc]
   simp_rw [← hH]
+  rfl
+
+/-- For any coprime factorization, the sizes of the frequency slices
+are even under reflection, and their sum is the original support size. -/
+theorem grid_slices {q : ℕ} [NeZero q] (hc : Nat.Coprime q m) (V : ValuationSubring ℂ)
+    [CharZero (ResidueField V)] (f : ZMod (q*m) → ResidueField V)
+    (hs : ∀ i, f (-i) = f i) (heq : weight f = weight (reducedDFT V f)) :
+    ∃ (w u : ResidueField V) (A : ZMod q → ℕ), IsPrimitiveRoot w q ∧ IsPrimitiveRoot u m ∧
+      (∀ l, A (-l) = A l) ∧ (∑ l, A l) = weight (fun i => f (grid hc i)) ∧
+      ∀ l : ZMod q, weight (fun i : ZMod m => ∑ j : ZMod m,
+        (∑ r : ZMod q, f (grid hc (r,j)) * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) =
+        A l := by
+  obtain ⟨w, u, hw, hu, hs, hsum, ht⟩ := grid_slices_fixed hc V f hs heq
+  exact ⟨w, u, _, hw, hu, hs, hsum, ht⟩
 
 theorem slices (hc : Nat.Coprime 3 m) (V : ValuationSubring ℂ)
     [CharZero (ResidueField V)] (f : ZMod (3*m) → ResidueField V)

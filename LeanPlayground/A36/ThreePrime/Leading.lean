@@ -44,21 +44,16 @@ theorem reducedDFT_even (V : ValuationSubring ℂ)
   refine Fintype.sum_equiv (Equiv.neg _) _ _ fun j => ?_
   rw [Equiv.neg_apply, hs, mul_neg, neg_mul]
 
-/-- An exact mixing time with a transcendental coordinate forces a
-nonzero, even vector over a field of characteristic zero with equal
-Fourier weight. The flipped time permits the same half-density bound
-on every subset of positions with unit product. -/
-theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
-    (i : ZMod n) (hi : Transcendental ℚ (phase t i)) :
-    ∃ (V : ValuationSubring ℂ) (_ : CharZero (ResidueField V))
-      (f : ZMod n → ResidueField V) (s : ℝ),
-      (∃ j, f j ≠ 0) ∧ (∀ j, f (-j) = f j) ∧ weight f = weight (reducedDFT V f) ∧
-      (∀ d : ZMod n → ℤ, (∀ j, f j = 0 → d j = 0) →
-        ∑ j, (d j : ℝ) * eigenvalue j = 0 → ∑ j, d j = 0) ∧
-      ∀ (ι : Type) [Fintype ι] (e : ι → ZMod n), (∏ j, phase s (e j)) = 1 →
-        2 * weight (fun j => f (e j)) ≤ Fintype.card ι := by
-  obtain ⟨V, h0, hi⟩ := Balance.specializeZero hi
-  obtain ⟨s, a, b, hmix, ha, hb, hlt, hp⟩ := orient V t hu i hi hn
+/-- Keep the extreme layer on both sides of the Fourier transform. The
+frequency support is recorded pointwise, so different layers can be compared. -/
+theorem top_reduction (V : ValuationSubring ℂ) [CharZero (ResidueField V)]
+    (s : ℝ) (hmix : Uniform (phase (n := n) s)) (b : ZMod n)
+    (hb : ∀ j : ZMod n, V.valuation (phase s j) ≤ V.valuation (phase s b)) :
+    ∃ f : ZMod n → ResidueField V, (∀ j, f (-j) = f j) ∧
+      weight f = weight (reducedDFT V f) ∧
+      (∀ j, f j ≠ 0 ↔ V.valuation (phase s j) = V.valuation (phase s b)) ∧
+      ∀ j, reducedDFT V f j ≠ 0 →
+        V.valuation (transform (phase s) j) = V.valuation (phase s b) := by
   let z := phase (n := n) s
   have hzb : z b ≠ 0 := phase_ne_zero s b
   have hv (j) : V.valuation (z j / z b) ≤ 1 := by
@@ -70,7 +65,7 @@ theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
     change PrimePower.reduce V _ (hv j) ≠ 0 ↔ _
     rw [PrimePower.reduce_ne_zero_iff, Valuation.map_div,
       div_eq_one_iff_eq (V.valuation.pos_iff.mpr hzb).ne']
-  refine ⟨V, h0, f, s, ⟨b, (hf b).mpr rfl⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨f, ?_, ?_, hf, ?_⟩
   · intro j
     exact congrArg (residue V) (show Z (-j) = Z j from
       Subtype.ext (congrArg (· / z b) (phase_neg s j)))
@@ -97,6 +92,40 @@ theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
       simp_rw [mul_div_right_comm (v _) (z b), mul_div_right_comm (∑ _, _) (z b)]
       rw [← sum_mul, ← sum_mul, hpair]
       rfl
+  · intro j hj
+    let y : V := ∑ k, charLift V (j*k) * Z k
+    have hr : residue V y ≠ 0 := by
+      simpa only [reducedDFT, f, y, map_sum, map_mul] using hj
+    have hy : V.valuation (y : ℂ) = 1 :=
+      (V.valuation_eq_one_iff y).mp ((residue_ne_zero_iff_isUnit y).mp hr)
+    have he : (y : ℂ) = transform z j / z b := by
+      change V.subtype (∑ k, charLift V (j*k) * Z k) = _
+      rw [map_sum, transform, sum_div]
+      refine sum_congr rfl fun k _ => ?_
+      rw [map_mul, mul_comm (z k), mul_div_assoc]
+      rfl
+    rw [he, Valuation.map_div, div_eq_one_iff_eq (V.valuation.pos_iff.mpr hzb).ne'] at hy
+    exact hy
+
+/-- An exact mixing time with a transcendental coordinate forces a
+nonzero, even vector over a field of characteristic zero with equal
+Fourier weight. The flipped time permits the same half-density bound
+on every subset of positions with unit product. -/
+theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
+    (i : ZMod n) (hi : Transcendental ℚ (phase t i)) :
+    ∃ (V : ValuationSubring ℂ) (_ : CharZero (ResidueField V))
+      (f : ZMod n → ResidueField V) (s : ℝ),
+      (∃ j, f j ≠ 0) ∧ (∀ j, f (-j) = f j) ∧ weight f = weight (reducedDFT V f) ∧
+      (∀ d : ZMod n → ℤ, (∀ j, f j = 0 → d j = 0) →
+        ∑ j, (d j : ℝ) * eigenvalue j = 0 → ∑ j, d j = 0) ∧
+      ∀ (ι : Type) [Fintype ι] (e : ι → ZMod n), (∏ j, phase s (e j)) = 1 →
+        2 * weight (fun j => f (e j)) ≤ Fintype.card ι := by
+  obtain ⟨V, h0, hi⟩ := Balance.specializeZero hi
+  obtain ⟨s, a, b, hmix, ha, hb, hlt, hp⟩ := orient V t hu i hi hn
+  let z := phase (n := n) s
+  have hzb : z b ≠ 0 := phase_ne_zero s b
+  obtain ⟨f, hs, hw, hf, -⟩ := top_reduction V s hmix b hb
+  refine ⟨V, h0, f, s, ⟨b, (hf b).mpr rfl⟩, hs, hw, ?_, ?_⟩
   · apply face s V f b hf
     by_contra! h
     have hlt' := mul_lt_mul_of_pos_right hlt (V.valuation.pos_iff.mpr hzb)
