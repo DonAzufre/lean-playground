@@ -76,10 +76,10 @@ private lemma sparse_at_one [CharP K p] {f : K[X]}
     exact mem_support_iff.mp hi hev
 
 /-- Collect the coefficients of a single residue class as a polynomial in `X^d`. -/
-private noncomputable def row (d r : ℕ) (f : K[X]) : K[X] :=
+noncomputable def row (d r : ℕ) (f : K[X]) : K[X] :=
   ∑ j ∈ range (f.natDegree + 1), monomial j (f.coeff (r + d * j))
 
-private lemma coeff_row (hd : 0 < d) (r : ℕ) (f : K[X]) (j : ℕ) :
+lemma coeff_row (hd : 0 < d) (r : ℕ) (f : K[X]) (j : ℕ) :
     (row d r f).coeff j = f.coeff (r + d * j) := by
   simp only [row, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range,
     not_lt, ite_eq_left_iff]
@@ -98,7 +98,7 @@ private lemma row_mul (hd : 0 < d) {r : ℕ} (hr : r < d) (f : K[X]) :
   | succ j =>
     rw [Nat.mul_succ, ← Nat.add_assoc, coeff_X_pow_mul, coeff_X_mul, coeff_row hd]
 
-private lemma row_dvd (hd : 0 < d) {r : ℕ} (hr : r < d) {f : K[X]}
+lemma row_dvd (hd : 0 < d) {r : ℕ} (hr : r < d) {f : K[X]}
     (hdiv : (X ^ d - 1) ^ m ∣ f) : (X - 1) ^ m ∣ row d r f := by
   obtain ⟨g, rfl⟩ := hdiv
   refine ⟨row d r g, ?_⟩
