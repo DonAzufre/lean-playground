@@ -22,7 +22,7 @@ theorem limit_gap : (2079:ℝ)/2066 < L := by
 
 theorem bounds :
     (0.5255045858 < LOCC 3 ∧ LOCC 3 < Real.log (81/8)/(5*Real.log 2)) ∧
-    (0.3546815935 < LOCC 4 ∧ LOCC 4 ≤ Real.log (1792/375)/(4*Real.log 2)) ∧
+    (0.3546815935 < LOCC 4 ∧ LOCC 4 ≤ Real.log (10079402/2109375)/(4*Real.log 2)) ∧
     (∀ d : ℕ, 3 ≤ d → 1.0838687468 / (d-13/14) < LOCC d ∧
       LOCC d ≤ Real.log (1+2/d)/Real.log 2) ∧
     AntitoneOn LOCC (Set.Ici 2) ∧

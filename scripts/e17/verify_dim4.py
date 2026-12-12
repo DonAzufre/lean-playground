@@ -111,7 +111,7 @@ def verify(data):
     require(rows[0] == [0]*11 + [scale] and rows[-1][1:] == [0]*11,
             "unexpected endpoints")
     beta = Fraction(rows[-1][0], scale)
-    require(2 <= beta <= Fraction(252, 125), "endpoint outside the claimed bound")
+    require(2 <= beta <= Fraction(5039701, 2500000), "endpoint outside the claimed bound")
     for i, mask in enumerate(masks):
         blocks = groups(mask)
         require(Counter(map(len, blocks)) == {15: 6, 6: 8, 3: 24, 1: 6},

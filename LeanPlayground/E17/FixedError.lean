@@ -47,8 +47,8 @@ theorem LengthBound.of_sep_bound {d : ℕ} {a : ℝ} (ha : 0 < a)
   rw [mul_comm]
   exact ((le_div_iff₀ (by positivity)).mp (sub_le_comm.mp he)).trans (h r.toSepScoreAt)
 
-theorem length_four : LengthBound 4 (Real.log (1792/375) / (4 * Real.log 2)) := by
-  rw [← div_div, ← Real.log_exp (Real.log (1792/375) / 4)]
+theorem length_four : LengthBound 4 (Real.log (10079402/2109375) / (4 * Real.log 2)) := by
+  rw [← div_div, ← Real.log_exp (Real.log (10079402/2109375) / 4)]
   exact LengthBound.of_sep_bound (Real.exp_pos _) four_sep_score
 
 theorem length_three :
