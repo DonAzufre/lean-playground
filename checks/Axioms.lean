@@ -12,6 +12,7 @@ run_cmd do
   let standard := #[``propext, ``Classical.choice, ``Quot.sound]
   for decl in #[``A36.Cycle21.classification, ``A36.Cycle21.eliminate,
       ``A36.Patterns.no_survivor_fifteen, ``A36.PrimePower.sparse_product_not_dvd,
+      ``A36.transition_apply, ``A36.transition_uniform_iff,
       ``A36.uniform_iff, ``A36.uniform_three, ``A36.uniform_four,
       ``A36.PrimePower.algebraic, ``A36.Patterns.algebraic,
       ``A36.algebraic_of_uniform_primePow, ``A36.algebraic_of_uniform_twentyOne,
