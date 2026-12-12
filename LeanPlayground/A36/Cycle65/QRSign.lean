@@ -22,6 +22,10 @@ theorem qrSign_sum : ∑ i, qrSign i = 0 := by decide +kernel
 
 variable {K : Type*} [Field K]
 
+/-- A five-point Fourier mode, retaining the column as a variable. -/
+def mode (w : K) (B : ZMod 5 → ZMod 13 → K) (l : ZMod 5) (j : ZMod 13) :=
+  ∑ r, B r j * w ^ (l.val * r.val)
+
 /-- The five by thirteen Fourier transform in product coordinates. -/
 noncomputable def freq (w u : K) (F : ZMod 5 → ZMod 13 → K) (l : ZMod 5) (i : ZMod 13) :=
   ∑ j : ZMod 13, (∑ r : ZMod 5, F r j * w ^ (l.val * r.val)) * u ^ (i.val * j.val)

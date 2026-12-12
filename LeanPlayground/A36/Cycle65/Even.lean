@@ -98,9 +98,6 @@ private theorem signs {w : K} (hw : IsPrimitiveRoot w 5) :
     rw [← hs]
     ring
 
-noncomputable def mode (w : K) (F : ZMod 5 → ZMod 13 → K)
-    (l : ZMod 5) (j : ZMod 13) := ∑ r, F r j * w ^ (l.val * r.val)
-
 theorem even_identity (w : K) (hw : IsPrimitiveRoot w 5) (F : ZMod 5 → ZMod 13 → K)
     (hsym : ∀ r j, F (-r) (-j) = F r j)
     (hcol : ∀ j, weight (fun r => F r j) ≤ 2)

@@ -1,5 +1,6 @@
 module
 
+public import LeanPlayground.A36.Cycle65.QRSign
 public import LeanPlayground.A36.Cycle65.Interpolation
 public import LeanPlayground.A36.Cycle65.Independent
 import Mathlib.Tactic.Ring
@@ -24,9 +25,6 @@ variable {K : Type*} [Field K] [CharP K 13] {w : K}
   {B : ZMod 5 → ZMod 13 → K} {a b c : ℕ}
 
 noncomputable def cf (v : ZMod 13 → K) (k : ℕ) := (interpolant v).coeff k
-
-def mode (w : K) (B : ZMod 5 → ZMod 13 → K) (l : ZMod 5) (j : ZMod 13) :=
-  ∑ r, B r j * w ^ (l.val * r.val)
 
 def Widths (w : K) (B : ZMod 5 → ZMod 13 → K) (a b c : ℕ) :=
   ∀ l : ZMod 5, (if l = 0 then a else if l = 1 ∨ l = 4 then b else c) =
