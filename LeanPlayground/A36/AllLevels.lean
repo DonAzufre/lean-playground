@@ -53,7 +53,7 @@ private theorem ball_projection (x : ℂ) :
 
 /-- Summing the conjugates of a projection multiplies it by the group
 order on the ball and makes the result equivariant under each root. -/
-private theorem ball_average (x : ℂ) (n : ℕ) (hn : 0 < n) :
+theorem ball_average (x : ℂ) (n : ℕ) (hn : 0 < n) :
     ∃ (c : ℕ) (L : ℂ →+ ℂ), c ≠ 0 ∧
       (∀ a, V.valuation (L a) ≤ V.valuation x) ∧
       (∀ a, V.valuation a ≤ V.valuation x → L a = (c : ℂ) * a) ∧
