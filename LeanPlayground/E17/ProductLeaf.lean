@@ -46,7 +46,7 @@ private theorem hs2_rows (A : Matrix O H ℂ) : hs2 A = ∑ i, rowLen A i ^ 2 :=
   exact Finset.sum_congr rfl fun i _ =>
     (Real.sq_sqrt (Finset.sum_nonneg fun x _ => sq_nonneg ‖A i x‖)).symm
 
-private theorem from_diagonal {R : Bi O} (hp : R.PosSemidef)
+theorem from_diagonal {R : Bi O} (hp : R.PosSemidef)
     (A B : Matrix O H ℂ) {v : ℝ} (hv : 0 ≤ v)
     (hdiag : ∀ i, v * (R (i,i) (i,i)).re ≤
       (∑ x, ‖A i x‖^2) * (∑ x, ‖B i x‖^2)) :
