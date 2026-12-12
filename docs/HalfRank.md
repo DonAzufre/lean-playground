@@ -8,7 +8,7 @@ $$
 \varphi(n)\le 4r<n.
 $$
 
-右侧由[相位的域导子](A36.md#8-奇数环上独立相位的数目)给出。左侧来自一个与均匀混合无关的定理。只要 $\varphi(n)\ge8$ 且 $t\ne0$，[phase_lower](../LeanPlayground/A36/HalfRank/Lower.lean) 就给出 $r\ge\lfloor\varphi(n)/4\rfloor$。潜在反例的环长为含两个不同素因子的奇数，此时 $4\mid\varphi(n)$。两个界目前仍有重叠，例如 $n=77$ 时给出 $15\le r\le19$。
+右侧由[相位的域导子](A36.md#8-奇数环上独立相位的数目)给出。左侧来自一个与均匀混合无关的定理。只要 $\varphi(n)\ge8$ 且 $t\ne0$，[phase_lower](../LeanPlayground/A36/HalfRank/Lower.lean) 就给出 $r\ge\lfloor\varphi(n)/4\rfloor$。潜在反例的环长为含至少两个不同素因子的奇数，此时 $4\mid\varphi(n)$。两个界单独使用仍有重叠，例如 $n=77$ 时给出 $15\le r\le19$。[同时考察两端的赋值层](Flags.md) 则能排除这个例子以及所有至多含三种素因子的环长。
 
 ## 1. 从环上的谱到格点
 
