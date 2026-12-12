@@ -23,7 +23,7 @@ private theorem pair_pick (x y : O → H) (a : O → ℂ) (z : O × O) (u : H ×
   by_cases h : x z.1 = u.1 <;>
     simp [Matrix.kroneckerMap_apply, pick, Prod.ext_iff, h]
 
-private theorem pair_entry [Fintype H] (x y : O → H) (a : O → ℂ)
+theorem pair_entry [Fintype H] (x y : O → H) (a : O → ℂ)
     (R : Bi H) (i j : O) :
     act (pick x a) (pick y (fun _ => 1)) R (i,i) (j,j) =
       a i * R (x i, y i) (x j, y j) * star (a j) := by
