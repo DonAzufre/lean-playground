@@ -145,3 +145,29 @@ example : ∃ x : ℝ, (2079:ℝ)/2066 < x ∧ x ≤ 2 / Real.log 2 ∧
 
 #print axioms E17.limit_gap
 #print axioms E17.bounds
+
+example (d k : ℕ) (hk : 2 ≤ k) (hd : k < d)
+    (r : ℝ) (hr : 0 < r) (hr' : r < ((d:ℝ)-2)/(d-1)) :
+    let p := ((k:ℝ)-1) / ((d:ℝ)-1)
+    (Real.sqrt (p*(1-r)) + Real.sqrt ((1-p)*r))^2 * actual k -
+      (r * Real.log (((d:ℝ)-2)/r) - (1-r) * Real.log (1-r)) / Real.log 2 ≤ actual d :=
+  compression_transfer hk hd hr hr'
+
+example : 0.5255045858 < actual 3 ∧ actual 3 ≤ Real.log (81/8)/(5*Real.log 2) :=
+  bounds.1
+
+example (d : ℕ) (hd : 3 ≤ d) : 1.0510091716 / ((d:ℝ)-1) < actual d :=
+  merged_lower_all hd
+
+example : ∃ x : ℝ, 1.0838687468 < x ∧ x ≤ 2 / Real.log 2 ∧
+    (∀ d : ℕ, 2 ≤ d →
+      ((d:ℝ)-1) * actual d + 1 / (30 * ((d:ℝ)-1) * (1 + Real.log ((d:ℝ)-1))) < x) ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*actual d) atTop (𝓝 x) :=
+  ⟨L, merged_lower.2, convergence.2.1, fun _ hd => quantitative_gap hd, LOCC_convergence⟩
+
+#print axioms E17.Merge.transition
+#print axioms E17.compression_transfer
+#print axioms E17.merged_lower
+#print axioms E17.merged_lower_all
+#print axioms E17.doubling_gain
+#print axioms E17.quantitative_gap
