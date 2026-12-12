@@ -20,17 +20,18 @@ def Eliminates (n : ℕ) [NeZero n] (D : List ℕ) (K : Type*) [Field K] : Prop 
     (∀ j, g j ≠ 0 ↔ s (fold n j.val) = low) →
     (∀ r, ∑ j, f (j + r) * g j = 0) → False
 
-theorem algebraic {K : Type*} [Field K] [CharZero K] {n : ℕ} [NeZero n]
+/-- Choose the residue characteristic to suit the elimination argument. -/
+theorem algebraic (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] [CharZero K] {n : ℕ} [NeZero n]
     (D : List ℕ) (hne : D ≠ []) (facts : ∀ d ∈ D, 0 < d ∧ (n / d) * d = n)
-    (helim : ∀ V : ValuationSubring K, Eliminates n D (IsLocalRing.ResidueField V))
+    (helim : ∀ V : ValuationSubring K, CharP (IsLocalRing.ResidueField V) p →
+      Eliminates n D (IsLocalRing.ResidueField V))
     (z : ZMod n → K) (hz : ∀ j, z j ≠ 0) (hs : ∀ j, z (-j) = z j)
     (hprod : ∀ d ∈ D, ∀ r < d, ∏ j ∈ range (n / d), z (↑(r + j * d)) = 1)
     (hc : ∀ r, r ≠ 0 → ∑ j, z (j + r) / z j = 0) (i : ZMod n) :
     IsAlgebraic ℚ (z i) := by
   classical
   by_contra h
-  -- Any prime works here because the elimination is characteristic-free.
-  obtain ⟨V, _, hi⟩ := PrimePower.specialize (p := 2) (x := z i) h
+  obtain ⟨V, hchar, hi⟩ := PrimePower.specialize (p := p) (x := z i) h
   obtain ⟨d, hd⟩ := List.exists_mem_of_ne_nil _ hne
   have hm : n / d ≠ 0 := by
     intro he
@@ -72,7 +73,7 @@ theorem algebraic {K : Type*} [Field K] [CharZero K] {n : ℕ} [NeZero n]
     rw [← map_prod, hprod d hd r hr, map_one]
   have ht := survives_of_extrema hne facts v (v a) (v b) (V.valuation.pos_iff.mpr (hz a)).ne'
     hlt ha hb hv s hlow hhigh f g hf hg ⟨b, (hf b).mpr rfl⟩ ⟨a, (hg a).mpr rfl⟩ hc'
-  exact helim V s ht f g sf sg (fun j => (hf j).trans (hhigh j).symm)
+  exact helim V hchar s ht f g sf sg (fun j => (hf j).trans (hhigh j).symm)
     (fun j => (hg j).trans (hlow j).symm) hc'
 
 end A36.Patterns

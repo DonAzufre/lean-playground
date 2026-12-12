@@ -16,11 +16,13 @@ namespace A36
 
 open Finset
 
-private theorem algebraic_of_patterns {n : ℕ} [NeZero n] (D : List ℕ)
+/-- A finite support elimination in a chosen characteristic suffices. -/
+theorem algebraic_of_patterns (p : ℕ) [Fact p.Prime] {n : ℕ} [NeZero n] (D : List ℕ)
     (hne : D ≠ []) (hd : ∀ d ∈ D, 0 < d ∧ d < n ∧ (n / d) * d = n)
-    (he : ∀ V : ValuationSubring ℂ, Patterns.Eliminates n D (IsLocalRing.ResidueField V))
+    (he : ∀ V : ValuationSubring ℂ, CharP (IsLocalRing.ResidueField V) p →
+      Patterns.Eliminates n D (IsLocalRing.ResidueField V))
     (t : ℝ) (hu : Uniform (phase (n := n) t)) (i : ZMod n) : IsAlgebraic ℚ (phase t i) := by
-  refine Patterns.algebraic D hne (fun d h => ⟨(hd d h).1, (hd d h).2.2⟩) he _
+  refine Patterns.algebraic p D hne (fun d h => ⟨(hd d h).1, (hd d h).2.2⟩) he _
     (phase_ne_zero t) (phase_neg t) ?_ ((uniform_iff (norm_phase t)).mp hu) i
   intro d h r _
   obtain ⟨hpos, hlt, hmul⟩ := hd d h
@@ -31,12 +33,12 @@ private theorem algebraic_of_patterns {n : ℕ} [NeZero n] (D : List ℕ)
 
 theorem algebraic_of_uniform_fifteen (t : ℝ)
     (hu : Uniform (phase (n := 15) t)) (i : ZMod 15) : IsAlgebraic ℚ (phase t i) :=
-  algebraic_of_patterns [3, 5] (by decide) (by decide)
-    (fun _ s hs => (Patterns.no_survivor_fifteen s hs).elim) t hu i
+  algebraic_of_patterns 2 [3, 5] (by decide) (by decide)
+    (fun _ _ s hs => (Patterns.no_survivor_fifteen s hs).elim) t hu i
 
 theorem algebraic_of_uniform_twentyOne (t : ℝ)
     (hu : Uniform (phase (n := 21) t)) (i : ZMod 21) : IsAlgebraic ℚ (phase t i) :=
-  algebraic_of_patterns [3, 7] (by decide) (by decide) (fun _ => Cycle21.eliminate) t hu i
+  algebraic_of_patterns 2 [3, 7] (by decide) (by decide) (fun _ _ => Cycle21.eliminate) t hu i
 
 private theorem algebraic_step {d p : ℕ} [NeZero (d * p)] (hp : p.Prime)
     (hd : ∃ k : ℕ, d = p ^ k) (t : ℝ) (hu : Uniform (phase (n := d * p) t))
