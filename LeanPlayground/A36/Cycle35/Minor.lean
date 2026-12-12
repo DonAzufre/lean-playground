@@ -9,8 +9,8 @@ public import Mathlib.Tactic.Ring
 /-!
 # Eliminating rows using the five-point Fourier matrix
 
-In characteristic seven, every square minor of the five-point Fourier
-matrix is nonsingular. For sizes one and two, use injectivity of the
+Over any field admitting a primitive fifth root of unity, every square
+minor of the five-point Fourier matrix is nonsingular. For sizes one and two, use injectivity of the
 character. Fourier inversion reduces every larger size to these cases.
 Consequently a nonzero vector on `m + 1` specified rows killing `m` modes
 exists and has no zero entries on those rows.
@@ -116,8 +116,6 @@ private lemma small_kernel (hw : IsPrimitiveRoot w 5) {f : ZMod 5 → K}
       rcases hm with rfl | rfl <;> assumption
     exact hf i hm
 
-variable [CharP K 7]
-
 /-- Inversion handles the complementary minor when the input has at least three rows. -/
 private lemma kernel (hw : IsPrimitiveRoot w 5) {f : ZMod 5 → K}
     (I J : Finset (ZMod 5)) (hle : I.card ≤ J.card)
@@ -136,7 +134,7 @@ private lemma kernel (hw : IsPrimitiveRoot w 5) {f : ZMod 5 → K}
       obtain ⟨i, hi, rfl⟩ := mem_image.mp hj
       rw [dft_twice hw, neg_neg, hf i (mem_compl.mp hi), zero_mul]
   have h5 : (5 : K) ≠ 0 := by
-    exact_mod_cast (mt (CharP.cast_eq_zero_iff K 7 5).mp (by decide : ¬ 7 ∣ 5))
+    exact_mod_cast hw.neZero'.out
   funext i
   have h := dft_twice hw f (-i)
   rw [hF, neg_neg] at h
@@ -206,5 +204,30 @@ theorem exists_exact_neg (hw : IsPrimitiveRoot w 5) (I J : Finset (ZMod 5))
   have hpow (r : ZMod 5) : w ^ (r.val * (-l).val) = w ^ (l.val * (-r).val) := by
     rw [← e_mul hw, ← e_mul hw, mul_neg, mul_neg, mul_comm]
   simpa only [hpow] using he
+
+/-- The same combination cannot kill an additional mode, by nonsingularity
+of the square minor obtained by appending it. -/
+theorem exists_exact_neg_full (hw : IsPrimitiveRoot w 5) (I J : Finset (ZMod 5))
+    (h : I.card = J.card + 1) :
+    ∃ c : ZMod 5 → K, (∀ r, c r ≠ 0 ↔ r ∈ I) ∧
+      ∀ l : ZMod 5, (∑ r, c r * w ^ (l.val * (-r).val)) = 0 ↔ l ∈ J := by
+  obtain ⟨c, hc, hz⟩ := exists_exact_neg hw I J h
+  refine ⟨c, hc, fun l => ⟨fun hl => ?_, hz l⟩⟩
+  by_contra he
+  have hzero : c = 0 := by
+    apply kernel hw I ((insert l J).image (fun i => -i))
+    · rw [card_image_of_injective _ neg_injective, card_insert_of_notMem he, h]
+    · exact fun r hr => not_ne_iff.mp (fun hn => hr ((hc r).mp hn))
+    · intro i hi
+      obtain ⟨j, hj, rfl⟩ := mem_image.mp hi
+      have hd : (∑ r, c r * w ^ (j.val * (-r).val)) = 0 := by
+        rcases mem_insert.mp hj with rfl | hj
+        · exact hl
+        exact hz j hj
+      have hpow (r : ZMod 5) : e w (r * -j) = w ^ (j.val * (-r).val) := by
+        rw [← e_mul hw, mul_neg, mul_neg, mul_comm]
+      simpa only [dft, hpow] using hd
+  obtain ⟨r, hr⟩ := card_pos.mp (show 0 < I.card by omega)
+  exact (hc r).mpr hr (congrFun hzero r)
 
 end A36.Cycle35

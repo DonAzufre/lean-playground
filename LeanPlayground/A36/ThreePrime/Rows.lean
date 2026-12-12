@@ -83,7 +83,7 @@ private theorem poly_sum (c : ZMod q → K) (f : ZMod q → ZMod p → K) :
   rw [Finset.sum_comm]
 
 /-- Invert the transform without dividing by the group order until after taking differences. -/
-private theorem invert_modes {w : K} (hw : IsPrimitiveRoot w q)
+theorem invert_modes {w : K} (hw : IsPrimitiveRoot w q)
     (F : ZMod q → ZMod p → K) (r : ZMod q) :
     (∑ l : ZMod q, C (w ^ (l.val * (-r).val)) *
       poly (fun j => ∑ s : ZMod q, F s j * w ^ (l.val * s.val))) =
