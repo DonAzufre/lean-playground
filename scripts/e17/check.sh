@@ -7,3 +7,4 @@ lake build
 bash scripts/e17/audit.sh checks/E17.lean
 bash scripts/e17/audit.sh checks/E17Compression.lean
 python3 -I -S -B scripts/e17/verify.py scripts/e17/chain.json
+python3 -I -S -B scripts/e17/swap.py

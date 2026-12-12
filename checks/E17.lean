@@ -153,7 +153,7 @@ example (d k : ℕ) (hk : 2 ≤ k) (hd : k < d)
       (r * Real.log (((d:ℝ)-2)/r) - (1-r) * Real.log (1-r)) / Real.log 2 ≤ actual d :=
   compression_transfer hk hd hr hr'
 
-example : 0.5255045858 < actual 3 ∧ actual 3 ≤ Real.log (81/8)/(5*Real.log 2) :=
+example : 0.5255045858 < actual 3 ∧ actual 3 < Real.log (81/8)/(5*Real.log 2) :=
   bounds.1
 
 example (d : ℕ) (hd : 3 ≤ d) : 1.0510091716 / ((d:ℝ)-1) < actual d :=
@@ -171,3 +171,34 @@ example : ∃ x : ℝ, 1.0838687468 < x ∧ x ≤ 2 / Real.log 2 ∧
 #print axioms E17.merged_lower_all
 #print axioms E17.doubling_gain
 #print axioms E17.quantitative_gap
+
+example : ∃ a : ℝ, 0 < a ∧ a^5 < 81/8 ∧
+    ∀ n k : ℕ, ∀ S : Bi (Fin (2^k)), Run (Fin (2^k)) (copies 3 n) S →
+      (bellProj (Fin (2^k)) * S).trace.re ≤ a^n / (2:ℝ)^k := by
+  obtain ⟨a, ha, ha', h⟩ := strict_bell_bound
+  exact ⟨a, by linarith, ha', fun _ _ _ hs => h hs⟩
+
+example (n : ℕ) (hn : 0 < n) :
+    sSup (Merge.steeringRates n) = sSup Merge.scalarRates ∧
+    0.5255045858 < sSup (Merge.steeringRates n) ∧
+    sSup (Merge.steeringRates n) ≤ 0.525504586 ∧ sSup (Merge.steeringRates n) ≤ actual 3 :=
+  ⟨Merge.steering_supremum n hn, (Merge.steering_bounds n hn).1,
+    (Merge.steering_bounds n hn).2, Merge.steering_le_LOCC n hn⟩
+
+#print axioms E17.Merge.xor_gram
+#print axioms E17.Merge.xor_gross
+#print axioms E17.Merge.walsh_upper
+#print axioms E17.Merge.steering_supremum
+#print axioms E17.Merge.steering_bounds
+#print axioms E17.Merge.steering_le_LOCC
+#print axioms E17.FourCert.chain_swap
+#print axioms E17.Refine.pair_bound
+#print axioms E17.Refine.overlap_small
+#print axioms E17.Refine.design
+#print axioms E17.Refine.mix_limit
+#print axioms E17.Refine.amplify_test
+#print axioms E17.Refine.improved
+#print axioms E17.strict_fourth
+#print axioms E17.strict_fourth_sep
+#print axioms E17.strict_fourth_finite
+#print axioms E17.strict_bell_bound
