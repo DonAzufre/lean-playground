@@ -12,6 +12,7 @@ public import LeanPlayground.A36.Cycle55.Algebraicity
 public import LeanPlayground.A36.Uncertainty
 public import LeanPlayground.A36.FiveThree.Algebraicity
 public import LeanPlayground.A36.SevenThree.Algebraicity
+public import LeanPlayground.A36.SevenThree.Paired
 public import LeanPlayground.A36.Separation
 public import Diaz.Mirror.gelfond_schneider
 
@@ -133,6 +134,17 @@ theorem noMixing45 : NoMixing 45 :=
 theorem noMixing55 : NoMixing 55 :=
   noMixing_of_algebraic (by decide) Cycle55.algebraic
 
+/-- Seven times a power of three. Both extreme Fourier layers are needed
+for the argument with an unbounded number of ternary blocks. -/
+theorem noMixing_seven_mul_three_pow (k : ℕ) : NoMixing (7 * 3 ^ k) := by
+  cases k with
+  | zero => exact noMixing_primePow (by decide +kernel) (by decide)
+  | succ k =>
+    have hpos : 0 < 3 ^ k := by positivity
+    simpa only [pow_succ] using noMixing_of_algebraic (n := 7 * (3 ^ k * 3)) (by omega)
+      (SevenThree.paired_algebraic ⟨k, rfl⟩)
+
+/-- A shorter one-sided proof suffices for the 63-cycle. -/
 theorem noMixing63 : NoMixing 63 :=
   noMixing_of_algebraic (by decide) (SevenThree.algebraic (d := 3) (by decide) ⟨1, rfl⟩)
 
@@ -174,20 +186,22 @@ theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
 /-- Combine the length families without requiring a search bound. -/
 theorem noMixing_supported {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
-      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨ n = 63) : NoMixing n := by
-  rcases family with he | hp | ⟨m, hm, rfl⟩ | rfl | ⟨k, rfl⟩ | rfl | rfl
+      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨
+      ∃ k : ℕ, n = 7 * 3 ^ k) : NoMixing n := by
+  rcases family with he | hp | ⟨m, hm, rfl⟩ | rfl | ⟨k, rfl⟩ | rfl | ⟨k, rfl⟩
   · exact noMixing_even he hn
   · exact noMixing_primePow hp hn
   · exact noMixing_three_mul_primePow hm
   · exact noMixing35
   · exact noMixing_five_mul_three_pow k
   · exact noMixing55
-  · exact noMixing63
+  · exact noMixing_seven_mul_three_pow k
 
 /-- A version entirely in terms of Mathlib's graph, matrix and exponential. -/
 theorem cycleGraph_noMixing {n : ℕ} (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
-      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨ n = 63) (t : ℝ) (j : Fin n) :
+      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨
+      ∃ k : ℕ, n = 7 * 3 ^ k) (t : ℝ) (j : Fin n) :
     ∃ i : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
   have : NeZero n := ⟨by omega⟩
@@ -277,7 +291,7 @@ theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
 theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
     65 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
-    (∀ k : ℕ, n ≠ 5 * 3 ^ k) ∧ Transcendental ℚ t ∧
+    (∀ k : ℕ, n ≠ 5 * 3 ^ k) ∧ (∀ k : ℕ, n ≠ 7 * 3 ^ k) ∧ Transcendental ℚ t ∧
     IsAlgebraic ℚ (ThreePrime.transform (phase (n := n) t) 0 / phase t (0 : ZMod n)) ∧
     (∃ f : ZMod n → ℂ, SparseFourierWitness f) ∧
     ∀ a b c : ZMod n, eigenvalue a ≠ eigenvalue b → eigenvalue a ≠ eigenvalue c →
@@ -295,6 +309,7 @@ theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     fun hp => h (noMixing_primePow hp hn),
     fun m hm he => h (noMixing_supported hn (.inr (.inr (.inl ⟨m, hm, he⟩)))),
     fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr (.inl ⟨k, he⟩)))))),
+    fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr (.inr (.inr ⟨k, he⟩))))))),
     mixing_time_transcendental (by omega) j hu,
     algebraic_zero_ratio hodd _ (norm_phase t) (phase_neg t) hz, witness_of_mixing hn h,
     fun _ _ _ => split_of_uniform hodd ht hz⟩

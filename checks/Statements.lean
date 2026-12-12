@@ -67,3 +67,9 @@ example (t : ℝ) (j : Fin 55) :
     ∃ i : Fin 55, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph 55).adjMatrix ℂ) i j‖ ^ 2
       ≠ 1 / (55 : ℝ) := by
   simpa only [Nat.cast_ofNat] using A36.noMixing55.cycleGraph (by decide) t j
+
+example (k : ℕ) (t : ℝ) (j : Fin (7 * 3 ^ k)) :
+    ∃ i, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph (7 * 3 ^ k)).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / ((7 * 3 ^ k : ℕ) : ℝ) := by
+  have hk : 0 < 3 ^ k := by positivity
+  exact (A36.noMixing_seven_mul_three_pow k).cycleGraph (by omega) t j

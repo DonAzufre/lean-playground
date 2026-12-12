@@ -44,7 +44,12 @@ run_cmd do
       ``A36.Cycle55.impossible, ``A36.Cycle55.algebraic, ``A36.noMixing55,
       ``A36.Ternary.algebraic, ``A36.SevenThree.minor, ``A36.SevenThree.impossible,
       ``A36.SevenThree.algebraic, ``A36.noMixing63, ``A36.noMixing_of_lt_65,
-      ``A36.mixing_iff_of_lt_65, ``A36.cycleGraph_mixing_iff_of_lt_65] do
+      ``A36.mixing_iff_of_lt_65, ``A36.cycleGraph_mixing_iff_of_lt_65,
+      ``A36.ThreePrime.two_ends, ``A36.ThreePrime.slice_capacity,
+      ``A36.Ternary.reduction, ``A36.Ternary.block_moments, ``A36.SevenThree.mode,
+      ``A36.SevenThree.label_pair, ``A36.SevenThree.constraint, ``A36.SevenThree.classify,
+      ``A36.SevenThree.extreme_bounds, ``A36.SevenThree.collision,
+      ``A36.SevenThree.paired_algebraic, ``A36.noMixing_seven_mul_three_pow] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do
