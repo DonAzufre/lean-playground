@@ -16,13 +16,17 @@ Uniqueness forces any two nonempty such children to have the same mask.
 @[expose] public noncomputable section
 namespace E17.Grid
 
-private def Proper (p : W) : Prop :=
+/-- A support missing at least two positions. -/
+def Proper (p : W) : Prop :=
   mask p ≠ 511 ∧ ¬ ∃ x : G, ∀ z, p z ≠ 0 ↔ z ≠ x
 
-private def Stable (p q : W) : Prop :=
+/-- A full support on either side excludes both full and eight-point supports
+on the opposite side. -/
+def Stable (p q : W) : Prop :=
   (mask q = 511 → Proper p) ∧ (mask p = 511 → Proper q)
 
-private def UniqueSix : Prop :=
+/-- With a fixed full partner, the missing permutation is unique. -/
+def UniqueSix : Prop :=
   ∀ p r q : W, Plan p q → Plan r q → mask q = 511 →
     (∃ e : Equiv.Perm (Fin 3), ∀ i j, p (i,e j) ≠ 0 ↔ i ≠ j) →
     (∃ e : Equiv.Perm (Fin 3), ∀ i j, r (i,e j) ≠ 0 ↔ i ≠ j) → mask p = mask r
@@ -86,7 +90,7 @@ private theorem stable_sum (uniq : UniqueSix) (h : Plan p q) (g : Plan r q)
   · exact (ih.2 a).2 ⟨x,hx⟩
   · exact (ig.2 b).2 ⟨x,hx⟩
 
-private theorem stable (uniq : UniqueSix) (h : Plan p q) : Stable p q := by
+theorem stable (uniq : UniqueSix) (h : Plan p q) : Stable p q := by
   induction h with
   | leaf _ _ hl =>
     rcases hl with hn|⟨_,_,_,_,_,_,hp,hq,_⟩
@@ -97,10 +101,20 @@ private theorem stable (uniq : UniqueSix) (h : Plan p q) : Stable p q := by
     have hs := stable_sum uniq h.swap g.swap (And.symm ih) (And.symm ig)
     exact And.symm hs
 
-theorem no_root (uniq : ∀ p r q : W, Plan p q → Plan r q → mask q = 511 →
-    (∃ e : Equiv.Perm (Fin 3), ∀ i j, p (i,e j) ≠ 0 ↔ i ≠ j) →
-    (∃ e : Equiv.Perm (Fin 3), ∀ i j, r (i,e j) ≠ 0 ↔ i ≠ j) → mask p = mask r) :
-    ¬ Plan (fun _ => 1) (fun _ => 1) :=
+/-- The table permits eight and nine occupied entries against a full
+partner. The strengthened induction excludes both cases. -/
+theorem six_or_zero_of_full (uniq : UniqueSix) (h : Plan p q) (hq : mask q = 511) :
+    p = 0 ∨ ∃ e : Equiv.Perm (Fin 3), ∀ i j, p (i,e j) ≠ 0 ↔ i ≠ j := by
+  have hp := (stable uniq h).1 hq
+  have ht := h.support
+  rw [hq] at ht
+  rcases full_cases ht with hz|hf|hs|he
+  · exact .inl ((mask_eq_zero p).mp hz)
+  · exact (hp.1 hf).elim
+  · exact .inr hs
+  · exact (hp.2 he).elim
+
+theorem no_root (uniq : UniqueSix) : ¬ Plan (fun _ => 1) (fun _ => 1) :=
   fun h => ((stable uniq h).1 mask_one).1 mask_one
 
 end E17.Grid

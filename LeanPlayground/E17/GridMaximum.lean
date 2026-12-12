@@ -88,6 +88,25 @@ theorem unique_six (p r q : W) (h : Plan p q) (g : Plan r q) (hq : mask q = 511)
   obtain ⟨k,rfl⟩ := e.surjective j
   rw [hit,hf,he]
 
+theorem Plan.stable (h : Plan p q) : Stable p q := Grid.stable unique_six h
+
+/-- The only nonempty support opposite all nine entries is the complement
+of a permutation. Swapping the parties gives the other orientation. -/
+theorem Plan.six_of_full (h : Plan p q) (hp : p ≠ 0) (hq : mask q = 511) :
+    ∃ e : Equiv.Perm (Fin 3), ∀ i j, p (i,e j) ≠ 0 ↔ i ≠ j :=
+  (six_or_zero_of_full unique_six h hq).resolve_left hp
+
+/-- In coordinates matching the missing permutation, every two-by-two
+principal minor of the full partner is strictly positive. -/
+theorem Plan.full_minor (h : Plan p q) (hq : mask q = 511) {e : Equiv.Perm (Fin 3)}
+    (hp : ∀ i j, p (i,e j) ≠ 0 ↔ i ≠ j) {i j : Fin 3} (hij : i ≠ j) :
+    q (i,e j) * q (j,e i) < q (i,e i) * q (j,e j) := by
+  obtain ⟨k,hik,hjk⟩ :=
+    (show ∀ i j : Fin 3, ∃ k, i ≠ k ∧ j ≠ k by decide) i j
+  have hn := (all_entries q).mp hq
+  exact ((h.reindex (Equiv.refl _) e).margin hp hij hik hjk).2
+    (hn _) (hn _) (hn _)
+
 theorem impossible : ¬Plan (fun _ => 1) (fun _ => 1) :=
   no_root unique_six
 

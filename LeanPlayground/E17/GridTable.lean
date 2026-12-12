@@ -42,7 +42,7 @@ private theorem ok_right (b : ℕ) (hb : b < 512) : ok b 0 := by
   have h : ∀ i : Fin 512, ok i.val 0 := by decide +kernel
   exact h ⟨b,hb⟩
 
-private theorem bitmap_mem (b : ℕ) (l : List ℕ) : (bitmap l).testBit b = true ↔ b ∈ l := by
+theorem bitmap_mem (b : ℕ) (l : List ℕ) : (bitmap l).testBit b = true ↔ b ∈ l := by
   induction l with
   | nil => simp [bitmap]
   | cons i l ih =>
