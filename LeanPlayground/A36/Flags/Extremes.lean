@@ -26,6 +26,7 @@ variable {n : ℕ} [NeZero n]
 structure Band (S T : Finset (ZMod n)) (a : ℕ) : Prop where
   size : S.card = T.card
   even : ∀ j, -j ∈ T ↔ j ∈ T
+  reflected : ∀ j, -j ∈ S ↔ j ∈ S
   sparse : ∀ (p d : ℕ) [NeZero p], 1 < p → d * p = n → ∀ i : ZMod n,
     2 * #{j : ZMod p | i + (d : ZMod n) * (j.val : ZMod n) ∈ S} ≤ p
   space : ∃ f : Fin a → ZMod n → ℂ, LinearIndependent ℂ f ∧
@@ -65,9 +66,11 @@ private theorem top_band (V W : ValuationSubring ℂ) [CharZero (ResidueField W)
   change (univ.filter fun j => W.valuation x < W.valuation (transform z j)) = _ at cw
   rw [cz,cw] at hc
   obtain ⟨hsize,f,hf,he,hS,hT⟩ := hc
-  refine ⟨hsize, ?_, ?_, ?_⟩
+  refine ⟨hsize, ?_, ?_, ?_, ?_⟩
   · intro j
     simp only [topSet, mem_filter, mem_univ, transform_even (phase_neg t)]
+  · intro j
+    simp only [topSet, mem_filter, mem_univ, phase_neg t]
   · intro p d _ hp hd i
     have hl (j : ZMod n) : M⁻¹ ≤ V.valuation (phase t j) := by
       have := lo j
