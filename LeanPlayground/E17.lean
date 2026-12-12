@@ -7,5 +7,6 @@ public import LeanPlayground.E17.MergeXor
 public import LeanPlayground.E17.ChainSeparation
 public import LeanPlayground.E17.MergeDelay
 public import LeanPlayground.E17.FixedError
-public import LeanPlayground.E17.BoxRate
+public import LeanPlayground.E17.BoxCoverRate
 public import LeanPlayground.E17.SingleCopy
+public import LeanPlayground.E17.SparseZeroRate

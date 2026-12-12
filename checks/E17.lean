@@ -410,3 +410,54 @@ example (d : ℕ) (hd : 2 ≤ d) :
 #print axioms E17.single_prepares
 #print axioms E17.single_closure
 #print axioms E17.qutrit_single
+
+/-- Two copies of the qutrit input give an exact Bell pair under SEP.
+The first-operation restriction on LOCC has a positive error floor here. -/
+example :
+    (∃ (I : Type) (_ : Fintype I) (A B : I → Matrix (Fin 2) (word 3 2) ℂ),
+      ProductTP A B ∧ (∀ i, RowSparse (A i)) ∧ (∀ i, RowSparse (B i)) ∧
+      (∑ i, act (A i) (B i) (copies 3 2)) = bellProj (Fin 2)) ∧
+    ∀ δ : ℝ, Box.frontPrepares 3 2 2 1 δ ↔ 1/8 ≤ δ := by
+  refine ⟨sparse_exact_output (k := 1) (by decide : 2 ≤ 3) (by norm_num), ?_⟩
+  intro δ
+  rw [Box.binary_error (by decide : 2 < 3)]
+  norm_num [Box.binaryValue, Box.average]
+
+example (d n : ℕ) (hd : 2 ≤ d) :
+    (ProductRows.ProductBlock d n 1 0 ↔ 2 ≤ ((d:ℝ)/(d-1))^n) ∧
+    (sparseBlock d n 1 0 ↔ 2 ≤ ((d:ℝ)/(d-1))^n) :=
+  ⟨product_one_iff hd, sparse_one_iff hd⟩
+
+example (d : ℕ) (hd : 2 ≤ d) :
+    sSup (insert 0 {r : ℝ | 0 ≤ r ∧ ∀ᶠ n : ℕ in atTop, sparseBlock d n ⌊r*n⌋₊ 0}) =
+      Real.log ((d:ℝ)/(d-1)) / Real.log 2 := sparse_zero_rate hd
+
+example (d : ℕ) (hd : 2 < d) (M : ℕ → ℕ) (hm : ∀ a : ℝ, 0 < a → a < 1 →
+    Tendsto (fun n => (M n:ℝ) * a^n) atTop (𝓝 0)) (hm' : ∀ n, 1 ≤ M n) :
+    fixedRate (Box.covered d M) = 1/((d:ℝ)-1) ∧ fixedRate (Box.covered d M) < actual d := by
+  rw [Box.cover_rate hd hm hm', ← Box.binary_rate hd]
+  exact ⟨rfl, Box.rate_lt le_rfl hd⟩
+
+#print axioms E17.binary_hash
+#print axioms E17.design_one
+#print axioms E17.design_power
+#print axioms E17.Design.condition
+#print axioms E17.Sampler.exact
+#print axioms E17.sparse_exact
+#print axioms E17.sparse_one_iff
+#print axioms E17.product_one_iff
+#print axioms E17.qutrit_two_exact
+#print axioms E17.testClose.eq_bell
+#print axioms E17.sparse_exact_output
+#print axioms E17.sparse_zero_achievable
+#print axioms E17.sparse_zero_rate
+#print axioms E17.product_zero_rate
+#print axioms E17.Box.filter_average
+#print axioms E17.Box.partition
+#print axioms E17.Box.score_sum
+#print axioms E17.Box.filter_cover
+#print axioms E17.Box.covered.bound
+#print axioms E17.Box.binary_decay
+#print axioms E17.Box.cover_decay
+#print axioms E17.Box.cover_impossible
+#print axioms E17.Box.cover_rate
