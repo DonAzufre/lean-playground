@@ -37,16 +37,14 @@ private theorem split_sum (g : word d 2 × word d 2 → ℂ) :
   rw [← e.sum_comp g, Fintype.sum_prod_type]
   rfl
 
-theorem mixed_zero (hd : 2 ≤ d) (A B : Matrix (Fin 2) (word d 2) ℂ) (i j : Fin 2)
-    (he : act A B (copies d 2) (i,j) (i,j) = 0) :
-    ∀ a b u v, Mixed (row A i) (row B j) a b u v = 0 := by
-  intro a b u v
-  have hz := zero_row (copies_state hd 2).1 (Matrix.kronecker A B) (i,j) he
-    ((a,u,()),(b,v,()))
+theorem mixed_entry (hd : 2 ≤ d) (A B : Matrix (Fin 2) (word d 2) ℂ) (i j : Fin 2)
+    (a b u v : Fin d) :
+    Mixed (row A i) (row B j) a b u v =
+      ((d:ℂ)*(d-1))^2 * (Matrix.kronecker A B * copies d 2) (i,j) ((a,u,()),(b,v,())) := by
   let f (p q : Fin d × Fin d) := row A i p.1 q.1 * row B j p.2 q.2
   have hs : (∑ p : Fin d × Fin d, rho d p (a,b) *
-      ∑ q : Fin d × Fin d, rho d q (u,v) * f p q) = 0 := by
-    refine Eq.trans ?_ hz
+      ∑ q : Fin d × Fin d, rho d q (u,v) * f p q) =
+      (Matrix.kronecker A B * copies d 2) (i,j) ((a,u,()),(b,v,())) := by
     rw [Matrix.mul_apply, split_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [Finset.mul_sum]
@@ -54,12 +52,16 @@ theorem mixed_zero (hd : 2 ≤ d) (A B : Matrix (Fin 2) (word d 2) ℂ) (i j : F
     change _ = f p q * (rho d p (a,b) * (rho d q (u,v) * trivialPair ((),()) ((),())))
     simp only [trivialPair, Matrix.one_apply_eq, mul_one]
     ring
-  have h₁ := contract hd a b (fun p => ∑ q, rho d q (u,v) * f p q)
-  rw [hs, mul_zero] at h₁
-  have h₂ := congrArg ((d:ℂ) * (d-1) * ·) h₁
-  rw [mul_zero, mul_sub ((d:ℂ) * (d-1)), contract hd u v (f (a,b)), contract hd u v (f (b,a))] at h₂
-  change 0 = f (a,b) (u,v) - f (a,b) (v,u) - (f (b,a) (u,v) - f (b,a) (v,u)) at h₂
-  rw [h₂]
+  rw [sq, mul_assoc, ← hs, contract hd, mul_sub, contract hd, contract hd]
   unfold Mixed f
   ring
+
+theorem mixed_zero (hd : 2 ≤ d) (A B : Matrix (Fin 2) (word d 2) ℂ) (i j : Fin 2)
+    (he : act A B (copies d 2) (i,j) (i,j) = 0) :
+    ∀ a b u v, Mixed (row A i) (row B j) a b u v = 0 := by
+  intro a b u v
+  have hz := zero_row (copies_state hd 2).1 (Matrix.kronecker A B) (i,j) he
+    ((a,u,()),(b,v,()))
+  rw [mixed_entry hd, hz, mul_zero]
+
 end E17.Double

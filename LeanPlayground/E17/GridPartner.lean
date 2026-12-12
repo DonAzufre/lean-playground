@@ -25,7 +25,7 @@ private theorem copyRow_mul {H : Type} (M : Matrix (Fin 2 × Fin 2) H ℂ)
     (copyRow * M) (i,j) z = if i = j then M (0,0) z else 0 := by
   by_cases h : i = j <;> simp [Matrix.mul_apply, copyRow, h, ite_mul]
 
-private theorem kr_rows {H : Type} [Fintype H] {R : Matrix H H ℂ}
+theorem kr_rows {H : Type} [Fintype H] {R : Matrix H H ℂ}
     (hp : R.PosSemidef) (K : Matrix (Fin 2 × Fin 2) H ℂ)
     (he : (K * R * Kᴴ).trace.re * 2 = overlap (K * R * Kᴴ)) :
     ∀ i j z, (K * R) (i,j) z = if i = j then (K * R) (0,0) z else 0 := by

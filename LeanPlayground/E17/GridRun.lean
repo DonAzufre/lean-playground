@@ -54,7 +54,7 @@ theorem Tree.run (h : Tree P U V S) :
   | round ha hb _ ih =>
     exact Run.round ha hb fun i j => by rw [act_act]; exact ih i j
 
-private theorem of_run {R : Bi H} (h : Run (Fin 2) R S)
+theorem of_run {R : Bi H} (h : Run (Fin 2) R S)
     (he : R = act U V (copies 3 2)) : Tree (fun _ _ => True) U V S := by
   induction h with
   | done R e =>
@@ -134,15 +134,15 @@ private theorem sum_right {p : W} {q : I → W} (hp : 0 ≤ p) (h : ∀ i, Plan 
     exact .leaf hp le_rfl (.inl fun _ y _ hy => (hy rfl).elim)
   | @insert i s hi ih => rw [Finset.sum_insert hi]; exact .right (h i) ih
 
-private def loss (R : Bi (Fin 2)) := R.trace.re * 2 - overlap R
+def loss (R : Bi (Fin 2)) := R.trace.re * 2 - overlap R
 
-private theorem loss_nonneg {R : Bi (Fin 2)} (h : Tree P U V R) : 0 ≤ loss R := by
+theorem loss_nonneg {R : Bi (Fin 2)} (h : Tree P U V R) : 0 ≤ loss R := by
   have hp := (copies_state (by decide : 2 ≤ 3) 2).1.mul_mul_conjTranspose_same
     (Matrix.kronecker U V)
   apply sub_nonneg.mpr
   simpa only [Fintype.card_fin, Nat.cast_ofNat, mul_comm] using (overlap_bounds (h.run.psd hp)).2
 
-private theorem loss_sum (T : I → Bi (Fin 2)) : loss (∑ i, T i) = ∑ i, loss (T i) := by
+theorem loss_sum (T : I → Bi (Fin 2)) : loss (∑ i, T i) = ∑ i, loss (T i) := by
   have he : overlap (∑ i, T i) = ∑ i, overlap (T i) := by
     unfold overlap
     simp only [Matrix.sum_apply, ← Complex.re_sum]
@@ -150,7 +150,7 @@ private theorem loss_sum (T : I → Bi (Fin 2)) : loss (∑ i, T i) = ∑ i, los
     exact Finset.sum_comm_cycle
   simp only [loss, Matrix.trace_sum, Complex.re_sum, he, Finset.sum_sub_distrib, Finset.sum_mul]
 
-private theorem eq_zero {f : I → ℝ} (hf : ∀ i, 0 ≤ f i) (hs : ∑ i, f i = 0) (i : I) :
+theorem eq_zero {f : I → ℝ} (hf : ∀ i, 0 ≤ f i) (hs : ∑ i, f i = 0) (i : I) :
     f i = 0 :=
   (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hf j)).mp hs i (Finset.mem_univ _)
 

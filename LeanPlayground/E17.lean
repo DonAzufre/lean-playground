@@ -13,3 +13,7 @@ public import LeanPlayground.E17.SparseZeroRate
 public import LeanPlayground.E17.TwoQutrit
 public import LeanPlayground.E17.SmallThreshold
 public import LeanPlayground.E17.GridSeparation
+public import LeanPlayground.E17.GridSeven
+public import LeanPlayground.E17.GridCongruence
+public import LeanPlayground.E17.PureCriterion
+public import LeanPlayground.E17.WedgePath

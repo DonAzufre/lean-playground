@@ -29,7 +29,7 @@ private theorem swap_copies (d n : ℕ) (x y : word d n × word d n) :
     · simp only [rho, Matrix.smul_apply, wedge, Matrix.of_apply, and_comm]
     · exact ih _ _
 
-private theorem swap_loss {d n : ℕ}
+theorem swap_loss {d n : ℕ}
     (A B : Matrix (Fin 2) (word d n) ℂ) :
     (act B A (copies d n)).trace.re * 2 - overlap (act B A (copies d n)) =
       (act A B (copies d n)).trace.re * 2 - overlap (act A B (copies d n)) := by
