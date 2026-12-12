@@ -92,8 +92,8 @@ variable [Fintype H] [DecidableEq H]
 
 omit [Fintype I] in
 theorem complete_compress {L : Type} [Fintype L]
-    (f : L → Option I → H → ℝ)
-    (hf : ∀ t u : Option I, ∀ x : H,
+    (f : L → I → H → ℝ)
+    (hf : ∀ t u : I, ∀ x : H,
       ∑ l, f l t x * f l u x = if t = u then 1 else 0) :
     Complete (fun l => compress (f l)) := by
   unfold Complete
