@@ -1,14 +1,14 @@
 module
 
 public import LeanPlayground.E17.EntropyEstimate
-public import LeanPlayground.E17.Strict
+public import LeanPlayground.E17.DistanceRate
 
 /-!
-# Numerical consequences of a proposed coherent compression inequality
+# Numerical consequences of a coherent compression inequality
 
-This file is separate from the unconditional proof in ResultsSummary.
-The hypothesis Transition is explicit throughout. The argument for it
-is in docs/E17-compression.md and has not been formalized in Lean.
+This arithmetic calculation takes Transition as a parameter. The
+operational proof in MergeTransition discharges it. MergeNumerics
+uses the same transfer with tighter rational certificates.
 -/
 
 @[expose] public noncomputable section
@@ -18,7 +18,7 @@ def keepProb (d k : ℕ) (r : ℝ) : ℝ :=
   let p := ((k:ℝ)-1) / ((d:ℝ)-1)
   (Real.sqrt (p*(1-r)) + Real.sqrt ((1-p)*r))^2
 
-/-- The unformalized step is the operational rate comparison. -/
+/-- The rate comparison proved in E17.Merge.transition. -/
 def Transition : Prop :=
   ∀ d k : ℕ, 2 ≤ k → k < d → ∀ r : ℝ, 0 < r → r < ((d:ℝ)-2)/((d:ℝ)-1) →
     keepProb d k r * D k - mergeCost d r ≤ D d

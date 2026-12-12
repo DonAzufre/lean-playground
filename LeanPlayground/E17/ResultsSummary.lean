@@ -2,6 +2,7 @@ module
 
 public import LeanPlayground.E17.Strict
 public import LeanPlayground.E17.Bounds
+public import LeanPlayground.E17.MergeBounds
 
 /-! Quantitative bounds and strict comparisons for the operational rate. -/
 
@@ -17,13 +18,18 @@ theorem limit_gap : (2079:ℝ)/2066 < L := by
   linarith
 
 theorem bounds :
-    ((92:ℝ)/183 ≤ LOCC 3 ∧ LOCC 3 ≤ Real.log (81/8)/(5*Real.log 2)) ∧
-    (∀ d : ℕ, 4 ≤ d → (2079:ℝ)/2066 / (d-1) ≤ LOCC d ∧
+    (0.5255045858 < LOCC 3 ∧ LOCC 3 ≤ Real.log (81/8)/(5*Real.log 2)) ∧
+    (∀ d : ℕ, 3 ≤ d → 1.0510091716 / (d-1) < LOCC d ∧
       LOCC d ≤ Real.log (1+2/d)/Real.log 2) ∧
     StrictMonoOn (fun d : ℕ => ((d:ℝ)-1) * LOCC d) (Set.Ici 2) ∧
-    (2079:ℝ)/2066 < L ∧ L ≤ 2/Real.log 2 ∧
-    Tendsto (fun d : ℕ => (d:ℝ)*LOCC d) atTop (𝓝 L) :=
-  ⟨⟨qutrit_interval.2.1, qutrit_interval.2.2.1⟩, fun _ hd => higher_interval hd,
-    LOCC_strict, limit_gap, convergence.2.1, LOCC_convergence⟩
+    (∀ d : ℕ, 2 ≤ d →
+      ((d:ℝ)-1) * LOCC d + 1 / (30 * ((d:ℝ)-1) * (1 + Real.log ((d:ℝ)-1))) < L) ∧
+    1.0838687468 < L ∧ L ≤ 2/Real.log 2 ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*LOCC d) atTop (𝓝 L) := by
+  refine ⟨⟨merged_lower.1, qutrit_interval.2.2.1⟩, fun d hd => ⟨merged_lower_all hd, ?_⟩,
+    LOCC_strict, fun _ hd => quantitative_gap hd, merged_lower.2, convergence.2.1, LOCC_convergence⟩
+  have h : 2 ≤ d := by omega
+  rw [LOCC_eq h]
+  exact distill_upper d h
 
 end E17
