@@ -30,23 +30,35 @@ theorem SepScore.pow (h : SepScore n k s) {t : ℕ} (ht : 0 < t) :
     rw [Nat.mul_succ, Nat.mul_succ, pow_succ]
     exact (ih (Nat.pos_of_ne_zero hz)).mul h
 
-/-- No asymptotic notation and no multiplicative prefactor. -/
-theorem SepScore.bound (h : SepScore n k s) :
-    s ≤ Real.exp ((n:ℝ) * Real.log (81/8) / 5) := by
-  let a := (n:ℝ) * Real.log (81/8) / 5
-  change s ≤ Real.exp a
+/-- Independent products of a complete product-Kraus family remove any
+length-independent prefactor in a two-trace estimate. -/
+theorem SepScore.bound_of_budget (h : SepScore n k s) {a C : ℝ}
+    (ha : 0 < a) (hc : 1 ≤ C)
+    (hb : ∀ {m l : ℕ} {z : ℝ}, TwoTraces (copies 3 m) l z → z ≤ C * a^m) :
+    s ≤ a^n := by
   by_contra! hlt
-  have ha : 1 < s / Real.exp a := (one_lt_div (Real.exp_pos _)).mpr hlt
-  obtain ⟨t, ht⟩ := pow_unbounded_of_one_lt 4 ha
+  have hu : 1 < s / a^n := (one_lt_div (by positivity)).mpr hlt
+  obtain ⟨t, ht⟩ := pow_unbounded_of_one_lt C hu
   have ht' : 0 < t := by
     by_contra! hz
     rw [Nat.eq_zero_of_le_zero hz, pow_zero] at ht
-    norm_num at ht
-  have hx := strong_budget (fourth_purity (n*t)) (h.pow ht').budget
-  rw [Nat.cast_mul, show (n:ℝ) * t * Real.log (81/8) / 5 = t * a by unfold a; ring,
-    Real.exp_nat_mul] at hx
+    exact ht.not_ge hc
+  have hx := hb (h.pow ht').budget
+  rw [pow_mul] at hx
   rw [div_pow, lt_div_iff₀ (by positivity)] at ht
   exact ht.not_ge hx
+
+/-- No asymptotic notation and no multiplicative prefactor. -/
+theorem SepScore.bound (h : SepScore n k s) :
+    s ≤ Real.exp ((n:ℝ) * Real.log (81/8) / 5) := by
+  have he (m : ℕ) : Real.exp ((m:ℝ) * Real.log (81/8) / 5) =
+      Real.exp (Real.log (81/8) / 5) ^ m := by
+    rw [mul_div_assoc, Real.exp_nat_mul]
+  rw [he]
+  apply h.bound_of_budget (Real.exp_pos _) (by norm_num : (1:ℝ) ≤ 4)
+  intro m l z hz
+  rw [← he]
+  exact strong_budget (fourth_purity m) hz
 
 theorem SepScore.fidelity (h : SepScore n k s) :
     s / (2:ℝ)^k ≤ Real.exp ((n:ℝ) * Real.log (81/8) / 5 - k * Real.log 2) := by
