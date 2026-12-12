@@ -172,7 +172,7 @@ example (d k : ℕ) (hk : 2 ≤ k) (hd : k < d)
       (r * Real.log (((d:ℝ)-2)/r) - (1-r) * Real.log (1-r)) / Real.log 2 ≤ actual d :=
   compression_transfer hk hd hr hr'
 
-example : 0.5255045858 < actual 3 ∧ actual 3 < Real.log (81/8)/(5*Real.log 2) :=
+example : 0.5255045858 < actual 3 ∧ actual 3 < 0.667970000439 :=
   bounds.1
 
 example (d : ℕ) (hd : 3 ≤ d) : 1.0510091716 / ((d:ℝ)-1) < actual d :=

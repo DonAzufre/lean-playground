@@ -1,8 +1,21 @@
 # 为什么三维蒸馏率严格低于第四矩上界
 
-[问题和速率定义](E17.md) · [原第四矩证明](E17-converse.md) · [严格上界的 Lean 入口](../LeanPlayground/E17/RefinedConverse.lean)
+[问题和速率定义](E17.md) · [原第四矩证明](E17-converse.md) · [定性证明](../LeanPlayground/E17/RefinedConverse.lean) · [显式上界](../LeanPlayground/E17/ExplicitConverse.lean)
 
-设输入是 $n$ 份三维反对称态，目标是 $k$ 对 Bell 态。记 $F$ 为对完整输出做归一化 Bell 投影测试的通过概率，$s=2^k F$ 为未归一化分数。[RefinedConverse](../LeanPlayground/E17/RefinedConverse.lean) 给出如下结论。
+设输入是 $n$ 份三维反对称态，目标是 $k$ 对 Bell 态。记 $F$ 为对完整输出做归一化 Bell 投影测试的通过概率，$s=2^k F$ 为未归一化分数。[ExplicitConverse](../LeanPlayground/E17/ExplicitConverse.lean) 给出与输入长度、目标长度和协议树无关的显式底数
+
+$$
+b_* = 0.99999999952,\qquad a_*=(81b_*/8)^{1/5}.
+$$
+
+对所有有限完备的可分操作，包括有限轮双向 LOCC，都有 $s\le a_*^n$，即 $F\le a_*^n/2^k$。因此
+
+$$
+D_3\le D_3^{\mathrm{SEP}}\le \log_2 a_* < 0.667970000439
+< \frac{\log_2(81/8)}5.
+$$
+
+前六节说明定性证明，第 7 节给出常数的推导。
 
 | Lean 定理 | 结论 |
 | --- | --- |
@@ -10,8 +23,10 @@
 | `E17.strict_fourth_sep` | 有限完备可分操作的两种速率 `rate sepBlock` 和 `fixedRate sepBlock` 都严格低于同一阈值。 |
 | `E17.strict_fourth_finite` | 存在 $27/17\le a<(81/8)^{1/5}$，使每个 `SepScore` 都满足 $s\le a^n$。 |
 | `E17.strict_bell_bound` | 存在上述范围内的统一底数 $a$，使所有有限轮 LOCC 协议均满足 $F\le a^n/2^k$。 |
+| `E17.explicit_qutrit` | LOCC 和可分操作的固定长度速率均不超过 $\log_2 a_*$。 |
+| `E17.explicit_sep_score` | 任意有限块长下，完备可分操作都满足 $s\le a_*^n$。 |
 
-这里的 $a$ 与输入长度、输出长度、协议树都无关。Lean 证明了严格间隔的存在性，未给出间隔的数值下界。$27/17$ 用于证明中选取截断参数，不能据此推断可达速率。三维精确值仍待确定。
+$27/17$ 用于证明中选取截断参数，不能据此推断可达速率。三维精确值仍待确定。
 
 ## 1. 只需改进一部分支撑向量的第四矩
 
@@ -181,4 +196,67 @@ $$
 
 最后，记该分支的未归一化输出为 $Y$。原截断估计给出 $s(Y)\le2f+2L\operatorname{Tr}Y$。完备性在 $R$ 和恒等矩阵上分别给出 $\sum\operatorname{Tr}Y=1$ 与 $\sum u=r^2$，故 $s\le4a^n$。[RefineFinite](../LeanPlayground/E17/RefineFinite.lean) 对同一个可分协议独立重复 $p$ 次，得到 $s^p\le4a^{np}$，消去常数 4 后即为 $s\le a^n$。
 
-因此目标速率严格超过 $\log_2 a$ 时，Bell 测试通过概率随 $n$ 指数衰减。由 $\log_2 a<\log_2(81/8)/5$ 得到开头的严格速率界。
+因此目标速率严格超过 $\log_2 a$ 时，Bell 测试通过概率随 $n$ 指数衰减。由 $\log_2 a<\log_2(81/8)/5$ 得到定性的严格速率界。
+
+## 7. 从星形交换到显式上界
+
+**星形交换的 Poincaré 不等式。** 令 $E(u)=\sum_x|u_x|^2$，$S_{ij}$ 表示交换字符串的第 $i,j$ 位，$S_{ii}=I$。若 $u$ 在每个轨道上的和为零，[PoincareSharp](../LeanPlayground/E17/PoincareSharp.lean) 的 `sharp_star` 证明
+
+$$
+E(u)\le\frac12\sum_{j=1}^m E(u-S_{0j}u).
+$$
+
+证明对活动位置集 $s$ 的大小 $q$ 归纳。记 $H_s$ 为对 $s$ 内所有交换不变的函数空间。固定中心 $i\in s$，置 $B_i=\sum_{k\in s}S_{ik}$、$\Delta_i=qI-B_i$。交换自伴且保范，故 $\frac12\sum_{k\in s}E(u-S_{ik}u)=\langle u,\Delta_i u\rangle$，这里内积取实部。归纳目标是对 $u\perp H_s$ 证明 $\langle u,\Delta_i u\rangle\ge E(u)$。当 $s$ 是全部位置时，逐轨道求和为零恰好给出这一正交性。
+
+$q=1$ 时 $u=0$。否则选一个叶子 $j$，把 $u=p+v$ 正交分解到 $W=H_{s\setminus\{i\}}+H_{s\setminus\{j\}}$ 及其正交补。关键是
+
+$$
+r=(\Delta_i-I)p\in H_{s\setminus\{i\}}.
+$$
+
+事实上，写 $p=a+b$，其中 $a,b$ 分属上述两个空间。[PoincareSplit](../LeanPlayground/E17/PoincareSplit.lean) 证明 $B_i a\in H_s$，因为把位置 $i$ 与每个位置各交换一次，就遍历了 $i$ 在 $s$ 内的全部可能去向。又有 $B_i b=(q-1)b+S_{ij}b$，且 $S_{ij}b$ 在中心以外不变，故上式成立。于是 $B_i r\in H_s$，而 $H_s\subseteq W$ 及 $u\perp H_s$ 保证 $p\perp H_s$。由 $B_i$ 自伴得
+
+$$
+E(r)=(q-1)\langle p,r\rangle-\langle p,B_i r\rangle
+=(q-1)\langle p,r\rangle\ge0.
+$$
+
+因此 $\langle p,\Delta_i p\rangle\ge E(p)$。因 $\Delta_i p=p+r\in W$，与 $v$ 的交叉项为零。对 $v\perp H_{s\setminus\{j\}}$ 删去叶子 $j$ 后用归纳假设，再加回非负的交换项，即得结论。
+
+**正反两轮的收缩。** 记 $G_j(u)=E(u-S_{0j}u)$。由第 4 节的单层公式，
+
+$$
+E(w)-E(T_j w)=\frac{9999}{10^8}G_j(w)=9999\,E(w-T_jw).
+$$
+
+[RefineSweep](../LeanPlayground/E17/RefineSweep.lean) 把各层的损失与同一个起点 $u$ 比较。设执行第 $j$ 个交换前已经执行了 $h\le1024$ 层，从 $u$ 得到向量 $w$。对位移求和用 Cauchy–Schwarz，再对交换差用加权平方不等式，得到
+
+$$
+9999 E(u-w)\le h\,[E(u)-E(w)],\qquad
+G_j(u)\le\tfrac54G_j(w)+20 E(u-w).
+$$
+
+右式第一项至多为第 $j$ 层损失的 $12600$ 倍，第二项至多为此前总损失的 $3$ 倍。对一轮覆盖每个叶子一次的乘积 $U$ 求和，得
+
+$$
+\sum_j G_j(u)\le (12600+3m)[E(u)-E(Uu)]
+\le15750[E(u)-E(Uu)].
+$$
+
+结合 Poincaré 不等式，一轮后能量至多为原来的 $1-1/7875$。每层保持轨道和，反向一轮仍可用同一估计。因此 $E(K^\dagger K u)\le(1-1/4000)E(u)$。
+
+**显式次数和速率。** 令 $D=3^{1025}$。对任一坐标向量 $e_y$，$e_y-Pe_y$ 的轨道和为零，能量至多为 1，且每层固定 $Pe_y$。[RefineSpeed](../LeanPlayground/E17/RefineSpeed.lean) 逐列应用收缩，再对全部 $D^2$ 个矩阵元用 Cauchy–Schwarz，得到
+
+$$
+\left(\sum_{x,y}|(A_{24}-P)_{xy}|\right)^2
+\le D^3(1-1/4000)^{2^{24}}\le1.
+$$
+
+所以第 4 节可取 $\ell=24$。[RefineNumbers](../LeanPlayground/E17/RefineNumbers.lean) 在对数域验证最后一步，并用 $(17/18)^{25}\le0.24$ 得到第 5 节的
+
+$$
+t=(1026^6+1)(17/18)^{1025}\le2^{-24}
+\le b_*^{1024\cdot 2\cdot 2^{24}}.
+$$
+
+代回式 (2) 和第 3 节的放大估计，得到 $\tau_T(v)\le b_*^n$。因 $a_*\ge27/17$，第 6 节可直接取 $c=b_*$、$a=a_*$。[ExplicitConverse](../LeanPlayground/E17/ExplicitConverse.lean) 据此消去有限块长估计中的常数 4。速率的小数上界及其严格优于原阈值的比较，分别由 `rate_decimal` 和 `decimal_improves` 用带余项的对数估计核验。
