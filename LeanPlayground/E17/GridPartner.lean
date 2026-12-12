@@ -2,6 +2,7 @@ module
 
 public import LeanPlayground.E17.GridLeaf
 public import LeanPlayground.E17.GridLink
+public import LeanPlayground.E17.RankOneBell
 
 /-!
 # Exact branches with two occupied columns on Alice's side
@@ -58,31 +59,7 @@ private theorem linked_norm {u v w z : G} (h : Linked u v w z) :
   rw [norm_mul, norm_mul, rho_norm h.1.1 h.2.1, rho_norm h.1.2 h.2.2]
   norm_num [trivialPair]
 
-private abbrev Small := Matrix (Fin 2) (Fin 2) ℂ
-
-private def square (M : Small) := ‖M 0 0‖^2 + ‖M 0 1‖^2 + ‖M 1 0‖^2 + ‖M 1 1‖^2
-
-/-- Two rank-at-most-one summands of a scalar matrix have the same
-Frobenius norm. Either they cancel, or their diagonals are swapped. -/
-private theorem equal_square {M N : Small} (hM : M 0 0 * M 1 1 = M 0 1 * M 1 0)
-    (hN : N 0 0 * N 1 1 = N 0 1 * N 1 0)
-    (h : ∀ i j, M i j + N i j = if i = j then M 0 0 + N 0 0 else 0) :
-    square M = square N := by
-  have h₁ : M 0 1 = -N 0 1 := eq_neg_of_add_eq_zero_left (by simpa using h 0 1)
-  have h₂ : M 1 0 = -N 1 0 := eq_neg_of_add_eq_zero_left (by simpa using h 1 0)
-  have h₃ : M 1 1 + N 1 1 = M 0 0 + N 0 0 := by simpa using h 1 1
-  rw [h₁,h₂,neg_mul_neg,← hN] at hM
-  have hp : (M 0 0 + N 0 0) * (M 0 0 - N 1 1) = 0 := by
-    linear_combination hM - M 0 0 * h₃
-  unfold square
-  rw [h₁,h₂,norm_neg,norm_neg]
-  rcases mul_eq_zero.mp hp with hz|hz
-  · have hn := eq_neg_of_add_eq_zero_left (h₃.trans hz)
-    rw [eq_neg_of_add_eq_zero_left hz,hn,norm_neg,norm_neg]
-  · have hn := sub_eq_zero.mp hz
-    have hh : M 1 1 = N 0 0 := by linear_combination h₃ + hz
-    rw [hn,hh]
-    ring
+open RankOneBell (Small square equal_square)
 
 private theorem weights_norm (A : Matrix (Fin 2) Site ℂ) (u : G) :
     weights A u = ‖A 0 (site u)‖^2 + ‖A 1 (site u)‖^2 := by
