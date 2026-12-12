@@ -38,6 +38,8 @@ run_cmd do
       ``A36.complementary_cut, ``A36.not_both_algebraic_of_odd, ``A36.split_of_uniform,
       ``A36.noMixing_of_no_split, ``A36.cycleGraph_mixing_iff_of_lt_55,
       ``A36.remaining_of_mixing,
+      ``A36.Tangent.adjacent_ratio, ``A36.Tangent.distinct_adjacent, ``A36.Tangent.prescribe,
+      ``A36.Tangent.full_isotropic, ``A36.Tangent.rank_bound,
       ``A36.PrimeGrid.necessary, ``A36.Cycle35.exists_exact_neg_full,
       ``A36.FiveRows.width_odd, ``A36.FiveRows.rows_strong,
       ``A36.Cycle55.histogram, ``A36.Cycle55.count_impossible,

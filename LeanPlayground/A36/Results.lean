@@ -16,6 +16,8 @@ public import LeanPlayground.A36.SevenThree.Algebraicity
 public import LeanPlayground.A36.SevenThree.Paired
 public import LeanPlayground.A36.Separation
 public import LeanPlayground.A36.LayerPairing
+public import LeanPlayground.A36.Tangent.Rank
+public import LeanPlayground.A36.Tangent.Gaps
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
