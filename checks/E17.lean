@@ -5,6 +5,25 @@ import LeanPlayground.E17
 open E17 Filter
 open scoped Topology ComplexOrder
 
+/-- Verify the entry formula against the normalized antisymmetric projector. -/
+example (d : ℕ) : rho d =
+    ((d : ℂ) * (d-1))⁻¹ • ((1 : Bi (Fin d)) -
+      Matrix.of (fun x y => if x = Prod.swap y then (1:ℂ) else 0)) := by
+  ext x y
+  simp [rho, wedge, Matrix.one_apply, Prod.ext_iff]
+
+/-- The output target has exactly 2^k equal Schmidt coefficients. -/
+example (k : ℕ) (x y : Fin (2^k) × Fin (2^k)) :
+    bellProj (Fin (2^k)) x y =
+      if x.1 = x.2 ∧ y.1 = y.2 then ((2:ℂ)^k)⁻¹ else 0 := by
+  simp [bellProj, bellVector, Matrix.vecMulVec_apply, Complex.real_smul,
+    apply_ite (star : ℂ → ℂ)]
+  split_ifs <;> simp_all
+
+example (d : ℕ) (hd : 2 ≤ d) (n k : ℕ) (S : Bi (Fin (2^k)))
+    (h : Run (Fin (2^k)) (copies d n) S) : S.PosSemidef ∧ S.trace = 1 :=
+  ⟨h.psd (copies_state hd n).1, h.trace_eq.trans (copies_state hd n).2⟩
+
 /-- State the rate without Score, D or a rate functional as parameters. -/
 private noncomputable def actual (d : ℕ) : ℝ :=
   sSup (insert 0 {r : ℝ | 0 ≤ r ∧ ∀ δ : ℝ, 0 < δ →
