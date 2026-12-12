@@ -16,5 +16,6 @@ public import LeanPlayground.E17.GridSeparation
 public import LeanPlayground.E17.GridSeven
 public import LeanPlayground.E17.GridCongruence
 public import LeanPlayground.E17.PureCriterion
-public import LeanPlayground.E17.GridViable
+public import LeanPlayground.E17.GridSliceGram
 public import LeanPlayground.E17.PurePair
+public import LeanPlayground.E17.GridSquare
