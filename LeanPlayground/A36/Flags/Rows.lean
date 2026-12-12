@@ -144,12 +144,12 @@ private theorem row_support (ht : ∀ l, transform f l ≠ 0 → l ∈ T)
   rw [row_transform]
   exact (mem_filter.mp hk).2
 
-/-- A nonzero coefficient on row zero needs at least one member of its
+/-- A nonzero coefficient on any row needs at least one member of its
 frequency triple. -/
-theorem row_zero (ht : ∀ l, transform f l ≠ 0 → l ∈ T) (j : ZMod m) :
-    transform (fun x => f (pos 0 x)) j ≠ 0 → j ∈ tiles T 1 := by
+theorem row_nonempty (i : ZMod 3) (ht : ∀ l, transform f l ≠ 0 → l ∈ T) (j : ZMod m) :
+    transform (fun x => f (pos i x)) j ≠ 0 → j ∈ tiles T 1 := by
   intro hj
-  have h := row_support ht j 0 hj
+  have h := row_support ht j i hj
   have hb : weight (rowMode f j) ≤ 3 := (card_le_univ _).trans_eq (ZMod.card 3)
   exact mem_filter.mpr ⟨mem_univ j, by omega⟩
 
