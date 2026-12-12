@@ -6,3 +6,4 @@ public import LeanPlayground.E17.Separation
 public import LeanPlayground.E17.MergeXor
 public import LeanPlayground.E17.ChainSeparation
 public import LeanPlayground.E17.MergeDelay
+public import LeanPlayground.E17.FixedError

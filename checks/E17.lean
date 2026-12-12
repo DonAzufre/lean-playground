@@ -294,3 +294,18 @@ example (N : ℕ) (hN : 4 ≤ N) :
 #print axioms E17.Estimate.delayed_compatible
 #print axioms E17.Estimate.delayed_profile
 #print axioms E17.Estimate.compatible_iff
+
+example {n k : ℕ} {δ : ℝ} (hδ : δ < 1) (h : preparesClosure 4 n k δ) :
+    (k:ℝ) ≤ n * (Real.log (24/5)/(4*Real.log 2)) - Real.log (1-δ)/Real.log 2 :=
+  length_four hδ h
+
+example : ∃ R : ℝ, R < Real.log (81/8)/(5*Real.log 2) ∧
+    ∀ x δ : ℝ, R < x → δ < 1 →
+    ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, x * n ≤ (k:ℝ) → ¬ preparesClosure 3 n k δ := by
+  obtain ⟨R,hR,h⟩ := length_three
+  exact ⟨R,hR,fun _ _ hx hδ => h.eventually_impossible hx hδ⟩
+
+#print axioms E17.length_negativity
+#print axioms E17.length_three
+#print axioms E17.length_four
+#print axioms E17.LengthBound.eventually_impossible
