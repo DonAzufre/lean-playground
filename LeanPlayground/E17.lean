@@ -10,3 +10,4 @@ public import LeanPlayground.E17.FixedError
 public import LeanPlayground.E17.BoxCoverRate
 public import LeanPlayground.E17.SingleCopy
 public import LeanPlayground.E17.SparseZeroRate
+public import LeanPlayground.E17.TwoQutrit

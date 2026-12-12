@@ -461,3 +461,21 @@ example (d : ℕ) (hd : 2 < d) (M : ℕ → ℕ) (hm : ∀ a : ℝ, 0 < a → a 
 #print axioms E17.Box.cover_decay
 #print axioms E17.Box.cover_impossible
 #print axioms E17.Box.cover_rate
+
+/-- An actual two-way protocol beats the best binary first filter.
+No claim of optimality for the unrestricted protocol. -/
+example : (∃ S, Run (Fin 2) (copies 3 2) S ∧
+    ∀ M, M.PosSemidef → (1-M).PosSemidef →
+      |(M * (S - bellProj (Fin 2))).trace.re| ≤ (3-2*Real.sqrt 2)/8) ∧
+    (3-2*Real.sqrt 2)/8 < 0.021447 ∧ ¬Box.frontPrepares 3 2 2 1 0.021447 :=
+  ⟨two_qutrit, two_qutrit_gap⟩
+
+#print axioms E17.Box.complete_filter
+#print axioms E17.Two.energy
+#print axioms E17.Two.complete
+#print axioms E17.Two.pick_round
+#print axioms E17.Two.term
+#print axioms E17.Two.reply_sum
+#print axioms E17.Two.score
+#print axioms E17.two_qutrit
+#print axioms E17.two_qutrit_gap
