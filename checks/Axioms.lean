@@ -41,7 +41,10 @@ run_cmd do
       ``A36.PrimeGrid.necessary, ``A36.Cycle35.exists_exact_neg_full,
       ``A36.Cycle55.width_odd, ``A36.Cycle55.rows_strong,
       ``A36.Cycle55.histogram, ``A36.Cycle55.count_impossible,
-      ``A36.Cycle55.impossible, ``A36.Cycle55.algebraic, ``A36.noMixing55] do
+      ``A36.Cycle55.impossible, ``A36.Cycle55.algebraic, ``A36.noMixing55,
+      ``A36.Ternary.algebraic, ``A36.SevenThree.minor, ``A36.SevenThree.impossible,
+      ``A36.SevenThree.algebraic, ``A36.noMixing63, ``A36.noMixing_of_lt_65,
+      ``A36.mixing_iff_of_lt_65, ``A36.cycleGraph_mixing_iff_of_lt_65] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

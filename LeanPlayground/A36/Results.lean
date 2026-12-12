@@ -11,6 +11,7 @@ public import LeanPlayground.A36.Cycle35.Algebraicity
 public import LeanPlayground.A36.Cycle55.Algebraicity
 public import LeanPlayground.A36.Uncertainty
 public import LeanPlayground.A36.FiveThree.Algebraicity
+public import LeanPlayground.A36.SevenThree.Algebraicity
 public import LeanPlayground.A36.Separation
 public import Diaz.Mirror.gelfond_schneider
 
@@ -132,6 +133,9 @@ theorem noMixing45 : NoMixing 45 :=
 theorem noMixing55 : NoMixing 55 :=
   noMixing_of_algebraic (by decide) Cycle55.algebraic
 
+theorem noMixing63 : NoMixing 63 :=
+  noMixing_of_algebraic (by decide) (SevenThree.algebraic (d := 3) (by decide) ⟨1, rfl⟩)
+
 /-- In every remaining case a counterexample would furnish a complex
 Fourier witness satisfying the integer relations among the eigenvalues. -/
 theorem witness_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n) (h : ¬ NoMixing n) :
@@ -170,18 +174,20 @@ theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
 /-- Combine the length families without requiring a search bound. -/
 theorem noMixing_supported {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
-      n = 35 ∨ ∃ k : ℕ, n = 5 * 3 ^ k) : NoMixing n := by
-  rcases family with he | hp | ⟨m, hm, rfl⟩ | rfl | ⟨k, rfl⟩
+      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨ n = 63) : NoMixing n := by
+  rcases family with he | hp | ⟨m, hm, rfl⟩ | rfl | ⟨k, rfl⟩ | rfl | rfl
   · exact noMixing_even he hn
   · exact noMixing_primePow hp hn
   · exact noMixing_three_mul_primePow hm
   · exact noMixing35
   · exact noMixing_five_mul_three_pow k
+  · exact noMixing55
+  · exact noMixing63
 
 /-- A version entirely in terms of Mathlib's graph, matrix and exponential. -/
 theorem cycleGraph_noMixing {n : ℕ} (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
-      n = 35 ∨ ∃ k : ℕ, n = 5 * 3 ^ k) (t : ℝ) (j : Fin n) :
+      n = 35 ∨ (∃ k : ℕ, n = 5 * 3 ^ k) ∨ n = 55 ∨ n = 63) (t : ℝ) (j : Fin n) :
     ∃ i : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
   have : NeZero n := ⟨by omega⟩
@@ -194,16 +200,22 @@ theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : No
   exact noMixing_of_family lo (cover n (List.mem_range.mpr hi) lo)
 
 /-- Only membership in the families is checked by finite computation. -/
-theorem noMixing_of_lt_55 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 55) : NoMixing n := by
-  have cover : ∀ m ∈ List.range 55, 5 ≤ m →
-      Even m ∨ IsPrimePow m ∨ (m % 3 = 0 ∧ IsPrimePow (m / 3)) ∨ m = 35 ∨ m = 45 := by
+theorem noMixing_of_lt_65 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 65) : NoMixing n := by
+  have cover : ∀ m ∈ List.range 65, 5 ≤ m →
+      Even m ∨ IsPrimePow m ∨ (m % 3 = 0 ∧ IsPrimePow (m / 3)) ∨
+      m = 35 ∨ m = 45 ∨ m = 55 ∨ m = 63 := by
     decide +kernel
-  rcases cover n (List.mem_range.mpr hi) lo with he | hp | ⟨hd, hm⟩ | rfl | rfl
+  rcases cover n (List.mem_range.mpr hi) lo with he | hp | ⟨hd, hm⟩ | rfl | rfl | rfl | rfl
   · exact noMixing_even he lo
   · exact noMixing_primePow hp lo
   · exact noMixing_supported lo (.inr (.inr (.inl ⟨n/3, hm, by omega⟩)))
   · exact noMixing35
   · exact noMixing45
+  · exact noMixing55
+  · exact noMixing63
+
+theorem noMixing_of_lt_55 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 55) : NoMixing n :=
+  noMixing_of_lt_65 lo (by omega)
 
 open scoped Real
 
@@ -215,25 +227,29 @@ theorem mixing_four (j i : ZMod 4) :
     ‖transition 4 (π / 4) i j‖ ^ 2 = 1 / (4 : ℝ) :=
   (transition_uniform_iff _ j).mpr uniform_four i
 
-/-- Complete classification through length 54, from any specified starting vertex. -/
-theorem mixing_iff_of_lt_55 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 55) (j : ZMod n) :
+/-- Complete classification through length 64, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_65 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 65) (j : ZMod n) :
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
   constructor
   · rintro ⟨t, ht⟩
     by_contra h
-    obtain ⟨i, hi⟩ := noMixing_of_lt_55 (by omega) hi t j
+    obtain ⟨i, hi⟩ := noMixing_of_lt_65 (by omega) hi t j
     exact hi (ht i)
   · rintro (rfl | rfl)
     · exact ⟨2 * π / 9, by simpa using mixing_three j⟩
     · exact ⟨π / 4, by simpa using mixing_four j⟩
 
+theorem mixing_iff_of_lt_55 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 55) (j : ZMod n) :
+    (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  mixing_iff_of_lt_65 lo (by omega) j
+
 theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j : ZMod n) :
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
-  mixing_iff_of_lt_55 lo (by omega) j
+  mixing_iff_of_lt_65 lo (by omega) j
 
-/-- Classification through 54 in the all-vertices formulation of A36.
+/-- Classification through 64 in the all-vertices formulation of A36.
 The witnessing time is common to all starting vertices. -/
-theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
+theorem cycleGraph_mixing_iff_of_lt_65 {n : ℕ} (lo : 3 ≤ n) (hi : n < 65) :
     (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
         1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
@@ -241,7 +257,7 @@ theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
   · rintro ⟨t, ht⟩
     by_contra h
     have : NeZero n := ⟨by omega⟩
-    obtain ⟨i, hi⟩ := (noMixing_of_lt_55 (by omega) hi).cycleGraph lo t 0
+    obtain ⟨i, hi⟩ := (noMixing_of_lt_65 (by omega) hi).cycleGraph lo t 0
     exact hi (ht i 0)
   · rintro (rfl | rfl)
     · refine ⟨2 * π / 9, fun i j => ?_⟩
@@ -251,10 +267,16 @@ theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
       rw [show (SimpleGraph.cycleGraph 4).adjMatrix ℂ = adjacency 4 from adjacency_cycleGraph 1]
       simpa only [Nat.cast_ofNat, transition] using! mixing_four j i
 
+theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  cycleGraph_mixing_iff_of_lt_65 lo (by omega)
+
 /-- Necessary conditions for any still-unexcluded mixing event. -/
 theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
-    56 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
+    65 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
     (∀ k : ℕ, n ≠ 5 * 3 ^ k) ∧ Transcendental ℚ t ∧
     IsAlgebraic ℚ (ThreePrime.transform (phase (n := n) t) 0 / phase t (0 : ZMod n)) ∧
     (∃ f : ZMod n → ℂ, SparseFourierWitness f) ∧
@@ -268,12 +290,11 @@ theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
   have ht : t ≠ 0 := by
     rintro rfl
     exact not_uniform_zero (by omega) hz
-  have h55 : n ≠ 55 := by rintro rfl; exact h noMixing55
-  have hle : 55 ≤ n := le_of_not_gt fun hi => h (noMixing_of_lt_55 hn hi)
-  exact ⟨by omega, hodd,
+  have hle : 65 ≤ n := le_of_not_gt fun hi => h (noMixing_of_lt_65 hn hi)
+  exact ⟨hle, hodd,
     fun hp => h (noMixing_primePow hp hn),
     fun m hm he => h (noMixing_supported hn (.inr (.inr (.inl ⟨m, hm, he⟩)))),
-    fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr ⟨k, he⟩))))),
+    fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr (.inl ⟨k, he⟩)))))),
     mixing_time_transcendental (by omega) j hu,
     algebraic_zero_ratio hodd _ (norm_phase t) (phase_neg t) hz, witness_of_mixing hn h,
     fun _ _ _ => split_of_uniform hodd ht hz⟩
