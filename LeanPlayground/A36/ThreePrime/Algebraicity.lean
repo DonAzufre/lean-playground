@@ -27,7 +27,7 @@ theorem algebraic {d p : ℕ} [NeZero (d*p)] [NeZero p] [Fact p.Prime]
   let F := fun r j => f (grid hc (r,j))
   have hcol (r r' : ZMod 3) (j : ZMod (d*p)) (hr : F r j ≠ 0)
       (hr' : F r' j ≠ 0) : r = r' := by
-    have h := hthin _ (fun l => grid hc (l,j)) (grid_prod_col hc s j)
+    have h := hthin _ (fun l => grid hc (l,j)) (grid_prod_col hc (by decide) s j)
     rw [ZMod.card] at h
     have hsize : weight (fun l => F l j) ≤ 1 := by
       change 2 * weight (fun l => F l j) ≤ 3 at h

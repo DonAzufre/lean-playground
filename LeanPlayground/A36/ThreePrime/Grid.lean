@@ -3,10 +3,10 @@ module
 public import LeanPlayground.A36.Spectrum
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-/-! # Rectangular coordinates for a cycle of length `3p`
+/-! # Rectangular coordinates for a cycle of length `q · p`
 
 The coordinates are scaled by the complementary factors. Thus the Fourier
-kernel separates into characters of orders `3` and `p` without inverse factors.
+kernel separates into characters of orders `q` and `p` without inverse factors.
 -/
 
 @[expose] public section
@@ -22,42 +22,41 @@ private theorem primitive_stride {n a b : ℕ} [NeZero n] [NeZero b]
       h.dvd_mul_right]
   exact ⟨(hpow a).mpr (dvd_refl a), fun k => (hpow k).mp⟩
 
-variable {p : ℕ} [NeZero p]
+variable {p q : ℕ} [NeZero p] [NeZero q]
 
-/-- The index of the pair `(r,s)` is `p*r + 3*s` modulo `3*p`. -/
-noncomputable def grid (hp : Nat.Coprime 3 p) : ZMod 3 × ZMod p ≃ ZMod (3 * p) :=
-  Equiv.ofBijective (fun i => ↑(p * i.1.val + 3 * i.2.val : ℕ)) (by
+/-- The index of the pair `(r,s)` is `p*r + q*s` modulo `q*p`. -/
+noncomputable def grid (hp : Nat.Coprime q p) : ZMod q × ZMod p ≃ ZMod (q * p) :=
+  Equiv.ofBijective (fun i => ↑(p * i.1.val + q * i.2.val : ℕ)) (by
     refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨?_, by simp [ZMod.card]⟩
     intro i j he
     apply Prod.ext
-    · apply ((ZMod.isUnit_iff_coprime p 3).mpr hp.symm).mul_left_cancel
-      have h := congrArg (ZMod.castHom (dvd_mul_right 3 p) (ZMod 3)) he
+    · apply ((ZMod.isUnit_iff_coprime p q).mpr hp.symm).mul_left_cancel
+      have h := congrArg (ZMod.castHom (dvd_mul_right q p) (ZMod q)) he
       simpa only [map_add, map_mul, map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_zmod_val,
         ZMod.natCast_self, zero_mul, add_zero] using h
-    · apply ((ZMod.isUnit_iff_coprime 3 p).mpr hp).mul_left_cancel
-      have h := congrArg (ZMod.castHom (dvd_mul_left p 3) (ZMod p)) he
+    · apply ((ZMod.isUnit_iff_coprime q p).mpr hp).mul_left_cancel
+      have h := congrArg (ZMod.castHom (dvd_mul_left p q) (ZMod p)) he
       simpa only [map_add, map_mul, map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_zmod_val,
         ZMod.natCast_self, zero_mul, zero_add] using h)
 
-theorem grid_apply (hp : Nat.Coprime 3 p) (i : ZMod 3 × ZMod p) :
-    grid hp i = ↑(p * i.1.val + 3 * i.2.val : ℕ) := rfl
+theorem grid_apply (hp : Nat.Coprime q p) (i : ZMod q × ZMod p) :
+    grid hp i = ↑(p * i.1.val + q * i.2.val : ℕ) := rfl
 
-/-- The Fourier matrix on the grid is a tensor product of two prime-length kernels
-when `p` is prime. The factorization itself only uses coprimality. -/
-theorem grid_character (hp : Nat.Coprime 3 p) :
-    ∃ u v : ℂ, IsPrimitiveRoot u 3 ∧ IsPrimitiveRoot v p ∧
-      ∀ i j : ZMod 3 × ZMod p, character (grid hp i * grid hp j) =
+/-- The Fourier kernel on the grid factors for any two coprime orders. -/
+theorem grid_character (hp : Nat.Coprime q p) :
+    ∃ u v : ℂ, IsPrimitiveRoot u q ∧ IsPrimitiveRoot v p ∧
+      ∀ i j : ZMod q × ZMod p, character (grid hp i * grid hp j) =
         u ^ (i.1.val * j.1.val) * v ^ (i.2.val * j.2.val) := by
-  refine ⟨_, _, primitive_stride (n := 3 * p) rfl hp,
-    primitive_stride (n := 3 * p) (Nat.mul_comm 3 p) hp.symm, fun i j => ?_⟩
+  refine ⟨_, _, primitive_stride (n := q * p) rfl hp,
+    primitive_stride (n := q * p) (Nat.mul_comm q p) hp.symm, fun i j => ?_⟩
   rw [← AddChar.map_nsmul_eq_pow, ← AddChar.map_nsmul_eq_pow, ← AddChar.map_add_eq_mul,
     nsmul_eq_mul, nsmul_eq_mul, grid_apply, grid_apply]
   congr 1
-  have hn : (3 : ZMod (3 * p)) * p = 0 := by
-    simpa only [Nat.cast_mul, Nat.cast_ofNat] using ZMod.natCast_self (3 * p)
+  have hn : (q : ZMod (q * p)) * p = 0 := by
+    simpa only [Nat.cast_mul, Nat.cast_ofNat] using ZMod.natCast_self (q * p)
   push_cast
   linear_combination
-    ((i.1.val : ZMod (3 * p)) * j.2.val + (i.2.val : ZMod (3 * p)) * j.1.val) * hn
+    ((i.1.val : ZMod (q * p)) * j.2.val + (i.2.val : ZMod (q * p)) * j.1.val) * hn
 
 private theorem stride_neg {m n k : ℕ} [NeZero n] (h : m * n = k) (r : ZMod n) :
     (m : ZMod k) * ((-r).val : ZMod k) = -((m : ZMod k) * r.val) := by
@@ -67,12 +66,12 @@ private theorem stride_neg {m n k : ℕ} [NeZero n] (h : m * n = k) (r : ZMod n)
   have hm : (m : ZMod k) * n = 0 := by rw [← Nat.cast_mul, h, ZMod.natCast_self]
   rw [ZMod.val_neg_of_ne_zero, Nat.cast_sub r.val_lt.le, mul_sub, hm, zero_sub]
 
-theorem grid_neg (hp : Nat.Coprime 3 p) (i : ZMod 3 × ZMod p) :
+theorem grid_neg (hp : Nat.Coprime q p) (i : ZMod q × ZMod p) :
     grid hp (-i) = -grid hp i := by
   simp only [grid_apply, Prod.fst_neg, Prod.snd_neg, Nat.cast_add, Nat.cast_mul,
-    stride_neg (Nat.mul_comm p 3), stride_neg (rfl : 3 * p = 3 * p), neg_add]
+    stride_neg (Nat.mul_comm p q), stride_neg (rfl : q * p = q * p), neg_add]
 
-private theorem prod_stride {m n k : ℕ} [NeZero n] [NeZero k] (h : m * n = k)
+theorem prod_stride {m n k : ℕ} [NeZero n] [NeZero k] (h : m * n = k)
     (hn : 1 < n) (t : ℝ) (a : ZMod k) :
     ∏ j : ZMod n, phase t (a + (m : ZMod k) * (j.val : ZMod k)) = 1 := by
   have hm : 0 < m := Nat.pos_of_ne_zero fun he => by
@@ -92,23 +91,23 @@ private theorem prod_stride {m n k : ℕ} [NeZero n] [NeZero k] (h : m * n = k)
   · rw [mul_comm (m : ZMod k)]
 
 /-- Multiplying all phases in a fixed row gives one. -/
-theorem grid_prod_row (hp : Nat.Coprime 3 p) (hp1 : 1 < p) (t : ℝ) (r : ZMod 3) :
+theorem grid_prod_row (hp : Nat.Coprime q p) (hp1 : 1 < p) (t : ℝ) (r : ZMod q) :
     ∏ j : ZMod p, phase t (grid hp (r, j)) = 1 := by
   simp only [grid_apply, Nat.cast_add, Nat.cast_mul]
-  exact prod_stride (rfl : 3 * p = 3 * p) hp1 t _
+  exact prod_stride (rfl : q * p = q * p) hp1 t _
 
 /-- Multiplying all phases in a fixed column gives one. -/
-theorem grid_prod_col (hp : Nat.Coprime 3 p) (t : ℝ) (j : ZMod p) :
-    ∏ r : ZMod 3, phase t (grid hp (r, j)) = 1 := by
-  simp only [grid_apply, Nat.cast_add, Nat.cast_mul, add_comm ((p : ZMod (3 * p)) * _)]
-  exact prod_stride (Nat.mul_comm p 3) (by decide) t _
+theorem grid_prod_col (hp : Nat.Coprime q p) (hq : 1 < q) (t : ℝ) (j : ZMod p) :
+    ∏ r : ZMod q, phase t (grid hp (r, j)) = 1 := by
+  simp only [grid_apply, Nat.cast_add, Nat.cast_mul, add_comm ((p : ZMod (q * p)) * _)]
+  exact prod_stride (Nat.mul_comm p q) hq t _
 
 /-- A row of length `d*p` splits into `d` blocks, each with phase product one. -/
 theorem grid_prod_block {d p : ℕ} [NeZero (d * p)] [NeZero p]
-    (hp : Nat.Coprime 3 (d * p)) (hp1 : 1 < p) (t : ℝ) (r : ZMod 3) (s : ℕ) (hs : s < d) :
+    (hp : Nat.Coprime q (d * p)) (hp1 : 1 < p) (t : ℝ) (r : ZMod q) (s : ℕ) (hs : s < d) :
     ∏ j : ZMod p, phase t (grid hp (r, ↑(s + d * j.val : ℕ))) = 1 := by
-  let a : ZMod (3 * (d * p)) := ↑(d * p * r.val + 3 * s : ℕ)
-  rw [← prod_stride (Nat.mul_assoc 3 d p) hp1 t a]
+  let a : ZMod (q * (d * p)) := ↑(d * p * r.val + q * s : ℕ)
+  rw [← prod_stride (Nat.mul_assoc q d p) hp1 t a]
   refine Finset.prod_congr rfl fun j _ => ?_
   have h : s + d * j.val < d * p := calc
     _ < d + d * j.val := Nat.add_lt_add_right hs _
