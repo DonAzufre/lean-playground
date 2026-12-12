@@ -23,17 +23,23 @@ private theorem extract_root {t : ℝ} (ht : 0 < t) (ht' : t < 1) (a : ℕ) (ha 
     Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (Real.log_neg ht ht') ha'), ?_⟩
   rw [← Real.exp_nat_mul, mul_div_cancel₀ _ ha'.ne', Real.exp_log ht]
 
-private theorem decay_mixer (m : ℕ) :
-    ∃ k : ℕ, ∀ {n : ℕ} (v : word 3 n → ℂ), sqLen v = 1 → small v →
+theorem decay_mixer_at (m k : ℕ) (h : ∑ p, ‖err m k p‖ ≤ 1) :
+    ∀ {n : ℕ} (v : word 3 n → ℂ), sqLen v = 1 → small v →
       (test (mixer m) v) ^ (2 * 2^k : ℕ) ≤
         ((((m:ℝ)+2)^6+1) * (17/18:ℝ)^(m+1))^n := by
-  obtain ⟨k, I, fin, w, u, z, hu, hz, hw, he⟩ := approx m
-  refine ⟨k, ?_⟩
+  obtain ⟨I, fin, w, u, z, hu, hz, hw, he⟩ := approx_at m k h
   intro n v hv hs
   have h := expansion_bound _ w u z hu hz he v hv hs
   rw [show Fintype.card (Rep m) = m+1 by simp [Rep]] at h
   exact (square_test _ v hv k).trans (h.trans (pow_le_pow_left₀ (mul_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _) (by positivity))
     (mul_le_mul_of_nonneg_right hw (by positivity)) n))
+
+private theorem decay_mixer (m : ℕ) :
+    ∃ k : ℕ, ∀ {n : ℕ} (v : word 3 n → ℂ), sqLen v = 1 → small v →
+      (test (mixer m) v) ^ (2 * 2^k : ℕ) ≤
+        ((((m:ℝ)+2)^6+1) * (17/18:ℝ)^(m+1))^n := by
+  obtain ⟨k, h⟩ := err_small m
+  exact ⟨k, decay_mixer_at m k h⟩
 
 private theorem cost_lt :
     ((((2^10 : ℕ) : ℝ)+2)^6+1) * (17/18:ℝ)^((2^10:ℕ)+1) < 1 := by

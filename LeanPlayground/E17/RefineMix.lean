@@ -17,13 +17,13 @@ open Matrix Filter Topology
 
 variable {m : ℕ}
 
-private def sweep (is : List (Fin m)) : Op (Row m) := (is.map layer).prod
+def sweep (is : List (Fin m)) : Op (Row m) := (is.map layer).prod
 
-private theorem exch_twice (i : Fin m) (x : Row m) : exch i (exch i x) = x := by
+theorem exch_twice (i : Fin m) (x : Row m) : exch i (exch i x) = x := by
   funext a
   simp [exch]
 
-private def flip (i : Fin m) : Row m ≃ Row m :=
+def flip (i : Fin m) : Row m ≃ Row m :=
   ⟨exch i, exch i, exch_twice i, exch_twice i⟩
 
 private theorem layer_self (i : Fin m) : (layer i)ᴴ = layer i := by
@@ -32,28 +32,28 @@ private theorem layer_self (i : Fin m) : (layer i)ᴴ = layer i := by
     constructor <;> intro he <;> rw [← he, exch_twice]
   simp [layer, h, eq_comm (a := y) (b := x), apply_ite (star : ℂ → ℂ)]
 
-private theorem sweep_cons (i : Fin m) (is : List (Fin m)) :
+theorem sweep_cons (i : Fin m) (is : List (Fin m)) :
     sweep (i :: is) = layer i * sweep is := by simp [sweep]
 
-private theorem sweep_reverse (is : List (Fin m)) : sweep is.reverse = (sweep is)ᴴ := by
+theorem sweep_reverse (is : List (Fin m)) : sweep is.reverse = (sweep is)ᴴ := by
   induction is with
   | nil => simp [sweep]
   | cons i is ih =>
     rw [sweep_cons, conjTranspose_mul, layer_self, ← ih]
     simp [sweep]
 
-private theorem sweep_mixer (m : ℕ) :
+theorem sweep_mixer (m : ℕ) :
     (mixer m)ᴴ * mixer m = sweep ((List.finRange m).reverse ++ List.finRange m) := by
   have e (l k : List (Fin m)) : sweep (l ++ k) = sweep l * sweep k := by
     simp [sweep]
   rw [e, sweep_reverse]
   rfl
 
-private theorem layer_apply (i : Fin m) (u : Row m → ℂ) (x : Row m) :
+theorem layer_apply (i : Fin m) (u : Row m → ℂ) (x : Row m) :
     (layer i *ᵥ u) x = 9999 / 10000 * u x + 1 / 10000 * u (exch i x) := by
   simp [layer, mulVec, dotProduct, add_mul, ite_mul, Finset.sum_add_distrib]
 
-private def energy (u : Row m → ℂ) := ∑ x, ‖u x‖ ^ 2
+def energy (u : Row m → ℂ) := ∑ x, ‖u x‖ ^ 2
 
 private theorem loss_pair (a b : ℂ) :
     ‖9999 / 10000 * a + 1 / 10000 * b‖ ^ 2 =
@@ -64,7 +64,7 @@ private theorem loss_pair (a b : ℂ) :
   norm_num [Complex.div_re, Complex.div_im, Complex.normSq_apply]
   ring
 
-private theorem loss_layer (i : Fin m) (u : Row m → ℂ) :
+theorem loss_layer (i : Fin m) (u : Row m → ℂ) :
     energy u - energy (layer i *ᵥ u) =
       9999 / 100000000 * ∑ x, ‖u x - u (exch i x)‖ ^ 2 := by
   have e : ∑ x, ‖u (exch i x)‖ ^ 2 = energy u :=
@@ -74,12 +74,12 @@ private theorem loss_layer (i : Fin m) (u : Row m → ℂ) :
     ← Finset.mul_sum, e]
   ring
 
-private theorem layer_decr (i : Fin m) (u : Row m → ℂ) :
+theorem layer_decr (i : Fin m) (u : Row m → ℂ) :
     energy (layer i *ᵥ u) ≤ energy u := by
   rw [← sub_nonneg, loss_layer]
   exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
-private theorem sweep_decr (is : List (Fin m)) (u : Row m → ℂ) :
+theorem sweep_decr (is : List (Fin m)) (u : Row m → ℂ) :
     energy (sweep is *ᵥ u) ≤ energy u := by
   induction is with
   | nil => simp [sweep]
@@ -162,7 +162,7 @@ private theorem powers_vanish (is : List (Fin m)) (u : Row m → ℂ) :
   simp only [Function.comp_apply, E, succ, sub_self] at h
   exact (sweep_vanish is v h).2
 
-private theorem layer_sum
+theorem layer_sum
     (i : Fin m) (u : Row m → ℂ) (x : Row m) :
     ∑ y ∈ orbit x, (layer i *ᵥ u) y = ∑ y ∈ orbit x, u y := by
   have he : ∑ y ∈ orbit x, u (exch i y) = ∑ y ∈ orbit x, u y := by
@@ -172,7 +172,7 @@ private theorem layer_sum
   simp only [layer_apply, Finset.sum_add_distrib, ← Finset.mul_sum, he]
   ring
 
-private theorem sweep_sum
+theorem sweep_sum
     (is : List (Fin m)) (u : Row m → ℂ) (x : Row m) :
     ∑ y ∈ orbit x, (sweep is *ᵥ u) y = ∑ y ∈ orbit x, u y := by
   induction is with
@@ -180,7 +180,7 @@ private theorem sweep_sum
   | cons i is ih =>
     rw [sweep_cons, ← mulVec_mulVec, layer_sum, ih]
 
-private theorem powers_sum
+theorem powers_sum
     (is : List (Fin m)) (n : ℕ) (u : Row m → ℂ) (x : Row m) :
     ∑ y ∈ orbit x, (sweep is ^ n *ᵥ u) y = ∑ y ∈ orbit x, u y := by
   induction n with
@@ -188,7 +188,7 @@ private theorem powers_sum
   | succ n ih =>
     rw [pow_succ', ← mulVec_mulVec, sweep_sum, ih]
 
-private theorem sweep_limit
+theorem sweep_limit
     (is : List (Fin m)) (hfull : ∀ i, i ∈ is) (u : Row m → ℂ) (x : Row m) :
     Tendsto (fun n : ℕ => (sweep is ^ n *ᵥ u) x) atTop
       (𝓝 (((orbit x).card : ℂ)⁻¹ * ∑ y ∈ orbit x, u y)) := by

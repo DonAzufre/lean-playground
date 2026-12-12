@@ -17,10 +17,10 @@ open Matrix Filter Topology
 
 variable {m : ℕ}
 
-private def err (m k : ℕ) (p : Row m × Row m) : ℂ :=
+def err (m k : ℕ) (p : Row m × Row m) : ℂ :=
   (((mixer m)ᴴ * mixer m) ^ (2 ^ k : ℕ)) p.1 p.2 - symProj m p.1 p.2
 
-private theorem err_small (m : ℕ) : ∃ k, ∑ p, ‖err m k p‖ ≤ 1 := by
+theorem err_small (m : ℕ) : ∃ k, ∑ p, ‖err m k p‖ ≤ 1 := by
   have h (p : Row m × Row m) : Tendsto (fun k => ‖err m k p‖) atTop (𝓝 0) :=
     tendsto_iff_norm_sub_tendsto_zero.mp (mix_limit m p.1 p.2)
   have hs := tendsto_finsetSum (f := fun p k => ‖err m k p‖) (a := fun _ => (0 : ℝ))
@@ -45,15 +45,14 @@ private theorem err_entry (k : ℕ) (x y : Row m) :
   simp only [Fintype.sum_prod_type, basisRow_entry]
   simp [mul_ite]
 
-theorem approx (m : ℕ) :
-    ∃ (k : ℕ) (I : Type) (_ : Fintype I) (w : I → ℂ) (u v : I → Rep m → Qut → ℂ),
+theorem approx_at (m k : ℕ) (hk : ∑ p, ‖err m k p‖ ≤ 1) :
+    ∃ (I : Type) (_ : Fintype I) (w : I → ℂ) (u v : I → Rep m → Qut → ℂ),
       (∀ i j, sqLen (u i j) = 1) ∧ (∀ i j, sqLen (v i j) = 1) ∧
       (∑ i, ‖w i‖) ≤ ((m : ℝ) + 2) ^ 6 + 1 ∧
       ∀ x y : Row m, (((mixer m)ᴴ * mixer m) ^ (2 ^ k : ℕ)) x y =
         ∑ i, w i * (∏ j, u i j (x j)) * (∏ j, v i j (y j)) := by
-  obtain ⟨k, hk⟩ := err_small m
   obtain ⟨I, _, w, u, v, hu, hv, hw, he⟩ := design m
-  refine ⟨k, I ⊕ (Row m × Row m), inferInstance, Sum.elim w (err m k),
+  refine ⟨I ⊕ (Row m × Row m), inferInstance, Sum.elim w (err m k),
     Sum.elim u (fun p => basisRow p.1), Sum.elim v (fun p => basisRow p.2), ?_, ?_, ?_, ?_⟩
   · rintro (i | p)
     · exact hu i
@@ -67,5 +66,14 @@ theorem approx (m : ℕ) :
     simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, ← he, err_entry]
     unfold err
     ring
+
+theorem approx (m : ℕ) :
+    ∃ (k : ℕ) (I : Type) (_ : Fintype I) (w : I → ℂ) (u v : I → Rep m → Qut → ℂ),
+      (∀ i j, sqLen (u i j) = 1) ∧ (∀ i j, sqLen (v i j) = 1) ∧
+      (∑ i, ‖w i‖) ≤ ((m : ℝ) + 2) ^ 6 + 1 ∧
+      ∀ x y : Row m, (((mixer m)ᴴ * mixer m) ^ (2 ^ k : ℕ)) x y =
+        ∑ i, w i * (∏ j, u i j (x j)) * (∏ j, v i j (y j)) := by
+  obtain ⟨k, hk⟩ := err_small m
+  exact ⟨k, approx_at m k hk⟩
 
 end E17.Refine

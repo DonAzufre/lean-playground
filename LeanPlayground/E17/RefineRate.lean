@@ -39,7 +39,7 @@ private theorem cutoff {b : ℝ} (hb : 0 < b) (hb' : b < 1) :
   have : (27/17)^5 * 8 / 81 ≤ c := le_max_right _ _
   linarith
 
-private theorem budget_aux {a c : ℝ} (ha : 27/17 ≤ a) (he : a^5 * 8 = c * 3^4)
+theorem budget_aux {a c : ℝ} (ha : 27/17 ≤ a) (he : a^5 * 8 = c * 3^4)
     (hpur : ∀ (n : ℕ) (v : word 3 n → ℂ), small v →
       (8 : ℝ)^n * eighth (code (basis3 n) v) ≤ c^n * (hs2 (code (basis3 n) v))^4)
     {n k : ℕ} {s : ℝ} (hs : TwoTraces (copies 3 n) k s) :
@@ -57,7 +57,7 @@ private theorem budget_aux {a c : ℝ} (ha : 27/17 ≤ a) (he : a^5 * 8 = c * 3^
     (div_le_div_of_nonneg_right (pow_le_pow_left₀ (by norm_num) ha n) (by positivity))
     (mul_nonneg (hs2_nonneg A) (hs2_nonneg B))) hf
 
-private theorem rate_bound {ok : ℕ → ℕ → ℝ → Prop}
+theorem rate_bound {ok : ℕ → ℕ → ℝ → Prop}
     (h : ∀ n k ε, ok n k ε → budgetBlock n k ε)
     {a : ℝ} (ha : 27/17 ≤ a)
     (hb : ∀ {n k : ℕ} {s : ℝ}, TwoTraces (copies 3 n) k s → s ≤ 4 * a^n) :
