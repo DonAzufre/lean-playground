@@ -48,7 +48,7 @@ def NoMixing (n : ℕ) [NeZero n] : Prop :=
 
 ## 构建与核验
 
-安装 [elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。Lean 和 mathlib 均固定在 v4.36.0。
+项目使用本地检查，不自动运行 GitHub Actions。安装 [elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。Lean 和 mathlib 均固定在 v4.36.0。
 
 ```sh
 lake exe cache get
