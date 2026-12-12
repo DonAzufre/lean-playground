@@ -1,6 +1,6 @@
 # 从独立相位到多素因子环长的全时刻排除
 
-[主定理](../LeanPlayground/A36/Results.lean) `cycleGraph_noMixing_four_factors` 证明，对任意 $n\ge 5$，只要 $n$ 是偶数、至多有四种不同素因子，或有五种不同素因子且能被 3 整除，就没有实数时刻能使环图从任一起点精确均匀混合。各素因子的指数没有上限。
+[主定理](../LeanPlayground/A36/Results.lean) `cycleGraph_noMixing_five_factors` 证明，对任意 $n\ge 5$，只要 $n$ 是偶数或至多有五种不同素因子，就没有实数时刻能使环图从任一起点精确均匀混合。各素因子的指数没有上限。
 
 下面集中讲奇数且至少有两种素因子的情形。偶数和素数幂见[基础导读](A36.md)。假设时刻 $t$ 均匀混合，令 $z_j=\exp(it\lambda_j)$，傅里叶变换 $F$ 不归一化。时刻零已排除，且此时 $4\mid\varphi(n)$、$\varphi(n)\ge8$。[超越次数下界](HalfRank.md) 保证 $z$ 中至少能选出 $r=\varphi(n)/4$ 个代数独立的坐标。下文也允许 $r$ 更大。
 
@@ -145,6 +145,42 @@ $$
 
 四种或五种不同奇素因子时，按从小到大排列后用前四个或前五个奇素数逐项比较，分别与第一式或第二式矛盾。见 [Four](../LeanPlayground/A36/Flags/Four.lean) 和 [FiveShape](../LeanPlayground/A36/Flags/FiveShape.lean)。
 
-## 8. 还需要排除哪些环长
+## 8. 四方向方法和模 3 方法合用时的界
 
 若 $n\ge5$ 时能混合，$n$ 必为奇数。若 $3\nmid n$，至少有五种不同素因子，故 $n\ge5\cdot7\cdot11\cdot13\cdot17=85085$。若 $3\mid n$，至少有六种，故 $n\ge255255$。这些界未判定任何超出覆盖范围的环一定能混合。对应的必要条件、无限族定理和有限范围完整分类见 [Results](../LeanPlayground/A36/Results.lean)。
+
+## 9. 任意奇素数的行分解与五种素因子
+
+[Rows](../LeanPlayground/A36/Rows/) 把第 7 节的方法推广到 $n=mp$，其中 $p=2r+1$ 为奇素数，允许 $p\mid m$。本节 $r$ 只表示非中央行的反射对数。
+
+把空间坐标写为 $i+px$，频率坐标写为 $j+mk$。固定 $j$ 时，原变换的这 $p$ 个频率来自各行傅里叶系数的一个 $p$ 点变换，输入先各乘一个非零相因子。令 $u_i$ 为至少含 $i$ 个 $T$ 中频率的组数。若已经有 $l$ 行恒为零，根据[素数阶加法不确定性](../LeanPlayground/A36/Flags/Prime.lean)，每个剩余行的变换都只可能使用这 $u_{l+1}$ 组。详见 [Basic](../LeanPlayground/A36/Rows/Basic.lean)。
+
+写 $s=|S|=|T|$，$x$ 为第 0 行的空间支撑大小，$a$ 为第 2 节的独立函数个数。把长度为 $p$ 的幂的频率线分为 $p$ 点小组，各组超额相加只会增大。故 [Size](../LeanPlayground/A36/Rows/Size.lean) 给出
+
+$$
+x\le m/2,\quad m\ge u_1\ge\cdots\ge u_p\ge0,\quad
+\sum_{i=1}^p u_i=s\le rm,\qquad \sum_{i=r+2}^p u_i\ge2a-1.
+$$
+
+令 $f(u)=u/(2m-u)$，$C(u)=(xu+\sqrt{mxu})/(2m)$。由第 7 节的两个界，中央行至多贡献 $C(u)$ 个独立方向，空间支撑大小为 $y$ 的非中央行至多贡献 $yf(u)$ 个。对每对非中央行只需取一行，因为它消失时另一行随之消失。每次限制后，剩余维数就是该限制的核的维数。将 $r$ 个代表循环移位再平均，每个观察次序上对应的平均行大小都是 $(s-x)/(2r)$。详见 [Peel](../LeanPlayground/A36/Rows/Peel.lean)、[Order](../LeanPlayground/A36/Rows/Order.lean) 和 [Noncentral](../LeanPlayground/A36/Rows/Noncentral.lean)。
+
+将中央行放在开头或末尾，得到[同一个维数的两个上界](../LeanPlayground/A36/Rows/Bounds.lean)
+
+$$
+\begin{aligned}
+2ra&\le 2r C(u_1)+(s-x)\sum_{j=1}^r f(u_{2j}),\\
+2ra&\le 2r C(u_p)+(s-x)\sum_{j=1}^r f(u_{2j-1}).
+\end{aligned}
+$$
+
+相加后可用 $f$ 的凸性。若尾部 $r$ 项的和至少是 $rmt$，其中 $0\le t\le1/2$，则
+
+$$
+\sum_{i=1}^p f(u_i)\le \frac{2r-(2r+1)t}{2-t}.
+$$
+
+具体做法是在 $u_{r+1}$ 处分段，两边分别用割线给出上界。见 [Ratio](../LeanPlayground/A36/Rows/Ratio.lean) 和 [Average](../LeanPlayground/A36/Rows/Average.lean)。
+
+[Threshold](../LeanPlayground/A36/Rows/Threshold.lean) 由此得到几个可直接使用的界。当 $p=5$ 且 $m\ge17017$ 时，单用第一种顺序即可得到 $1000a<330m$。当 $m\ge40000$ 时，$p=7$ 给出 $2000a<1120m$，而任意 $p\ge7$ 都有 $2000a<385rm$。把同样的界用于另一端，结合 $\varphi(n)\le4(a+b)$，在恰好五种不同素因子时，分别取最小素因子为 $5,7,11,13$ 或至少 $17$，与[欧拉函数的下界](../LeanPlayground/A36/Rows/Totient.lean) 逐一矛盾。最小素因子为 3 的情况已在第 7 节处理。
+
+[no_five](../LeanPlayground/A36/Rows/Exclude.lean) 因此排除全部五素因子环长。综上，任何 $n\ge5$ 的潜在反例至少含六种不同奇素因子，故 $n\ge3\cdot5\cdot7\cdot11\cdot13\cdot17=255255$。一般问题仍需排除这些剩余环长。
