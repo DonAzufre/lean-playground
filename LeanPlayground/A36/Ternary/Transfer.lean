@@ -1,24 +1,24 @@
 module
 
 public import LeanPlayground.A36.ThreePrime.Transfer
-public import LeanPlayground.A36.FiveThree.Block
+public import LeanPlayground.A36.Ternary.Block
 
 /-!
-# The five-row obstruction at a power of three
+# An arbitrary number of rows at a power of three
 
 Each residue class modulo `d` contributes at most one coordinate per
 row. Reduce a nonempty array in characteristic three, then restrict to
-one nonempty block of three columns. The five multiplicity estimates
+one nonempty block of three columns. The multiplicity estimates
 descend to this block with their exponents divided by `d`.
 -/
 
 @[expose] public section
 
-namespace A36.FiveThree
+namespace A36.Ternary
 
 open Finset IsLocalRing Polynomial PrimePower ThreePrime
 
-variable {K : Type*} [Field K] {d : ℕ} [NeZero (d * 3)]
+variable {K : Type} [Field K] {d : ℕ} [NeZero (d * 3)]
 
 private theorem split_index (j : ZMod (d * 3)) :
     ∃ i : ZMod 3, (↑(j.val % d + d * i.val : ℕ) : ZMod (d * 3)) = j := by
@@ -46,36 +46,37 @@ private theorem row_weight (F : ZMod (d * 3) → K)
   rw [hil] at hi
   exact hi.symm.trans hl
 
-/-- A five-row array with at most one entry per triple and at most two
-per column cannot be nonempty and have equal Fourier weight. -/
-theorem transfer [CharZero K] (hd : ∃ k : ℕ, d = 3 ^ k)
-    (w u : K) (hw : IsPrimitiveRoot w 5) (hu : IsPrimitiveRoot u (d * 3))
-    (F : ZMod 5 → ZMod (d * 3) → K) (hpos : ∃ r j, F r j ≠ 0)
+/-- If the two moments are impossible, no sparse nonempty grid with these
+row and column bounds can preserve its Fourier weight. -/
+theorem transfer [CharZero K] {q : ℕ} [NeZero q] (hcore : Obstruction q d)
+    (hn : ¬ 3 ∣ q) (hd : ∃ k : ℕ, d = 3 ^ k)
+    (w u : K) (hw : IsPrimitiveRoot w q) (hu : IsPrimitiveRoot u (d * 3))
+    (F : ZMod q → ZMod (d * 3) → K) (hpos : ∃ r j, F r j ≠ 0)
     (hrow : ∀ r, ∀ s < d, weight (fun i : ZMod 3 => F r ↑(s + d * i.val)) ≤ 1)
-    (hcol : ∀ j, weight (fun r => F r j) ≤ 2)
-    (T : ZMod 5 → ℕ) (hsize : ∑ l, T l = weight (Function.uncurry F))
-    (hfreq : ∀ l : ZMod 5, weight (fun i : ZMod (d * 3) => ∑ j : ZMod (d * 3),
-      (∑ r : ZMod 5, F r j * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) = T l) :
+    (hcol : ∀ j, weight (fun r => F r j) ≤ q / 2)
+    (T : ZMod q → ℕ) (hsize : ∑ l, T l = weight (Function.uncurry F))
+    (hfreq : ∀ l : ZMod q, weight (fun i : ZMod (d * 3) => ∑ j : ZMod (d * 3),
+      (∑ r : ZMod q, F r j * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) = T l) :
     False := by
   classical
   let : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have hsum : ∑ l, T l ≤ 5 * d := by
+  have hsum : ∑ l, T l ≤ q * d := by
     rw [hsize]
     calc
       _ = ∑ r, weight (F r) := by
         simp only [weight, card_filter, Fintype.sum_prod_type, Function.uncurry_apply_pair]
         rfl
-      _ ≤ ∑ _ : ZMod 5, d := sum_le_sum fun r _ => row_weight (F r) (hrow r)
+      _ ≤ ∑ _ : ZMod q, d := sum_le_sum fun r _ => row_weight (F r) (hrow r)
       _ = _ := by rw [sum_const, card_univ, ZMod.card, smul_eq_mul]
   obtain ⟨V, c, f, hchar, hc, hf, ⟨r, j, hrj⟩, hsupp⟩ := rescale_grid 3 F hpos
-  let W : V := ⟨w, root_mem V (by decide : 0 < 5) hw.pow_eq_one⟩
-  have hW : IsPrimitiveRoot (residue V W) 5 :=
-    primitive_reduce (p := 3) V (by decide : ¬ 3 ∣ 5) W hw
+  let W : V := ⟨w, root_mem V (NeZero.pos q) hw.pow_eq_one⟩
+  have hW : IsPrimitiveRoot (residue V W) q :=
+    primitive_reduce (p := 3) V hn W hw
   have hdpos : 0 < d := Nat.pos_of_mul_pos_right (NeZero.pos (d * 3))
   let s := j.val % d
   have hs : s < d := Nat.mod_lt _ hdpos
   let B := fun a (i : ZMod 3) => residue V (f a ↑(s + d * i.val))
-  refine block hdpos hW T hsum B ?_ ?_ ?_ ?_
+  refine block hcore hdpos hW T hsum B ?_ ?_ ?_ ?_
   · obtain ⟨i, hi⟩ := split_index j
     exact ⟨r, i, by simpa only [B, s, hi] using hrj⟩
   · intro a
@@ -86,4 +87,4 @@ theorem transfer [CharZero K] (hd : ∃ k : ℕ, d = 3 ^ k)
     have h := transfer_mode hd V W u hu F f c hc hf l _ (hfreq l)
     exact block_dvd hd _ h s hs
 
-end A36.FiveThree
+end A36.Ternary

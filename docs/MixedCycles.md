@@ -68,7 +68,7 @@ $$
 - 只有一个时，$x$ 是一个非零字符的常数倍。必有一个别的模式满足 $T_\ell\le d$。于是 $\sigma$ 的傅里叶变换在某个非零频率上为零。取三次幂会把频率乘以 3，遍历模 5 的所有非零频率。傅里叶反演给出 $\sigma$ 为常数，同一列有五个非零项。
 - 有两个时，其余模式的大小都不超过 $d$。五行中有两行列标相同，记为 $s$。向量 $y-sx$ 在这两行都为零，且仅用两个傅里叶模式。两个不同的五阶字符的线性组合若在两点为零就恒为零。因此所有非空行都选了列 $s$，最多两行。对 $x$ 本身再用一次相同的唯一性，就得 $x=0$。
 
-两种情形都矛盾。见 [Block](../LeanPlayground/A36/FiveThree/Block.lean)、[Single](../LeanPlayground/A36/FiveThree/Single.lean) 与 [Core](../LeanPlayground/A36/FiveThree/Core.lean)。指数为零的 $C_5$ 由素数幂定理处理。
+两种情形都矛盾。见 [Block](../LeanPlayground/A36/Ternary/Block.lean)、[Single](../LeanPlayground/A36/FiveThree/Single.lean) 与 [Core](../LeanPlayground/A36/FiveThree/Core.lean)。指数为零的 $C_5$ 由素数幂定理处理。
 
 ## 5. 35 点环
 

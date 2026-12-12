@@ -29,7 +29,7 @@ run_cmd do
       ``A36.ThreePrime.collapsePower, ``A36.ThreePrime.transfer, ``A36.ThreePrime.algebraic,
       ``A36.noMixing_three_mul_primePow, ``A36.noMixing33,
       ``A36.Cycle35.count, ``A36.Cycle35.transfer, ``A36.Cycle35.algebraic, ``A36.noMixing35,
-      ``A36.FiveThree.impossible, ``A36.FiveThree.transfer, ``A36.FiveThree.algebraic,
+      ``A36.FiveThree.impossible, ``A36.Ternary.transfer, ``A36.FiveThree.algebraic,
       ``A36.noMixing_five_mul_three_pow, ``A36.noMixing45, ``A36.noMixing_supported,
       ``A36.noMixing_of_lt_55, ``A36.mixing_iff_of_lt_55,
       ``linearIndependent_exp', ``A36.transition_ne_zero_of_algebraic,
