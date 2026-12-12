@@ -50,9 +50,26 @@ private theorem tiny_form {m a r u x : ℝ} {p : ℕ} (hp : 0 < p)
         field_simp
   exact h'.not_ge (h.trans h1)
 
+/-- A bound which can be summed against two traces, with no assumption
+on the order of local measurements. -/
+def TwoTraces {H : Type} [Fintype H] [DecidableEq H]
+    (R : Bi H) (k : ℕ) (s : ℝ) : Prop :=
+  ∀ a b : ℝ, 0 ≤ a → 0 ≤ b →
+    (∀ {O : Type} [Fintype O] [DecidableEq O] (A B : Matrix O H ℂ),
+      Fintype.card O = 2 ^ k →
+      overlap (act A B R) ≤ a * (act A B R).trace.re + b * (act A B 1).trace.re) →
+    s ≤ a * R.trace.re + b * (1 : Bi H).trace.re
+
+def budgetBlock (n k : ℕ) (ε : ℝ) : Prop :=
+  ∃ s, TwoTraces (copies 3 n) k s ∧ (2:ℝ)^k * (1 - ε) ≤ s
+
+theorem block.budget {n k : ℕ} {ε : ℝ} (h : block 3 n k ε) : budgetBlock n k ε := by
+  obtain ⟨s,hs,he⟩ := h
+  exact ⟨s, fun _ _ ha hb hl => hs.two_traces (copies_state (by decide) n).1 ha hb hl, he⟩
+
 /-- A finite-block converse that needs only constant fidelity. -/
-theorem moment_block {p n k : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
-    (hcut : CutEstimate p c n) (h : block 3 n k (1/2)) :
+theorem budget_block {p n k : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
+    (hcut : CutEstimate p c n) (h : budgetBlock n k (1/2)) :
     ((2:ℝ)^k)^(p+1) * c^n < (16:ℝ)^(p+1) * ((3:ℝ)^n)^p := by
   by_contra! hsize
   let m := (2:ℝ)^k
@@ -62,7 +79,7 @@ theorem moment_block {p n k : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
   have hρ := copies_state (d := 3) (by decide) n
   obtain ⟨s, hs, hle⟩ := h
   have hb : s ≤ m/8 * (copies 3 n).trace.re + (m/(8*r^2)) * (1 : Bi (word 3 n)).trace.re := by
-    apply Score.two_traces hρ.1 (by positivity) (by positivity) _ hs
+    apply hs _ _ (by positivity) (by positivity)
     intro O fin dec A B size
     have : Nonempty O := Fintype.card_pos_iff.mp (by rw [size]; positivity)
     have hO : (Fintype.card O : ℝ) = m := by simp [size, m]
@@ -84,15 +101,12 @@ theorem moment_block {p n k : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
   change m * (1 - 1/2) ≤ s at hle
   linarith
 
-theorem moment_rate {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
+theorem budget_upper {x : ℝ} (hx : Achievable budgetBlock x) {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
     (hcut : ∀ n, CutEstimate p c n)
-    (hn : 0 ≤ (p:ℝ) * Real.log 3 - Real.log c) :
-    D 3 ≤ ((p:ℝ) * Real.log 3 - Real.log c) / (((p:ℝ)+1) * Real.log 2) := by
+    :
+    x ≤ ((p:ℝ) * Real.log 3 - Real.log c) / (((p:ℝ)+1) * Real.log 2) := by
   have htwo := Real.log_pos (by norm_num : (1:ℝ) < 2)
   have hden : 0 < ((p:ℝ)+1) * Real.log 2 := by positivity
-  apply csSup_le (s := insert 0 {r | Achievable (block 3) r}) ⟨0,Set.mem_insert _ _⟩
-  rintro x (rfl | hx)
-  · exact div_nonneg hn hden.le
   rw [le_div_iff₀ hden]
   by_contra! hlt
   have ht : Tendsto (fun n : ℕ =>
@@ -101,11 +115,39 @@ theorem moment_rate {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
     tendsto_natCast_atTop_atTop.const_mul_atTop (sub_pos.mpr hlt)
   obtain ⟨n, hbig, k, hk, h⟩ := ((ht.eventually (eventually_gt_atTop
     (((p:ℝ)+1) * Real.log 16))).and (hx.2 (1/2) (by norm_num))).exists
-  have hl := Real.log_lt_log (by positivity) (moment_block hp hc (hcut n) h)
+  have hl := Real.log_lt_log (by positivity) (budget_block hp hc (hcut n) h)
   rw [Real.log_mul (by positivity) (by positivity),
     Real.log_mul (by positivity) (by positivity)] at hl
   simp only [Real.log_pow, Nat.cast_add, Nat.cast_one] at hl
   linarith only [hbig, hl, mul_le_mul_of_nonneg_right hk hden.le]
+
+theorem moment_block {p n k : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
+    (hcut : CutEstimate p c n) (h : block 3 n k (1/2)) :
+    ((2:ℝ)^k)^(p+1) * c^n < (16:ℝ)^(p+1) * ((3:ℝ)^n)^p :=
+  budget_block hp hc hcut h.budget
+
+theorem rate_le_budget {ok : ℕ → ℕ → ℝ → Prop}
+    (h : ∀ n k ε, ok n k ε → budgetBlock n k ε)
+    {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c) (hcut : ∀ n, CutEstimate p c n)
+    (hn : 0 ≤ (p:ℝ) * Real.log 3 - Real.log c) :
+    rate ok ≤ ((p:ℝ) * Real.log 3 - Real.log c) / (((p:ℝ)+1) * Real.log 2) := by
+  have htwo := Real.log_pos (by norm_num : (1:ℝ) < 2)
+  have hden : 0 < ((p:ℝ)+1) * Real.log 2 := by positivity
+  apply csSup_le (s := insert 0 {r | Achievable ok r}) ⟨0,Set.mem_insert _ _⟩
+  rintro x (rfl | hx)
+  · exact div_nonneg hn hden.le
+  have hy : Achievable budgetBlock x := by
+    refine ⟨hx.1, fun ε hε => ?_⟩
+    filter_upwards [hx.2 ε hε] with n hh
+    obtain ⟨k,hk,hok⟩ := hh
+    exact ⟨k,hk,h n k ε hok⟩
+  exact budget_upper hy hp hc hcut
+
+theorem moment_rate {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
+    (hcut : ∀ n, CutEstimate p c n)
+    (hn : 0 ≤ (p:ℝ) * Real.log 3 - Real.log c) :
+    D 3 ≤ ((p:ℝ) * Real.log 3 - Real.log c) / (((p:ℝ)+1) * Real.log 2) :=
+  rate_le_budget (ok := block 3) (fun _ _ _ h => h.budget) hp hc hcut hn
 
 /-- Turn an estimate for pure vectors in the support and one for the local
 compression into the uniform bound on the mixed-state quadratic form. -/
