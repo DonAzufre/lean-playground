@@ -9,3 +9,4 @@ bash scripts/e17/audit.sh checks/E17Compression.lean
 python3 -I -S -B scripts/e17/verify.py scripts/e17/chain.json
 python3 -I -S -B scripts/e17/swap.py
 python3 -I -S -B scripts/e17/verify_dim4.py
+python3 -I -S -B scripts/e17/grid.py --check
