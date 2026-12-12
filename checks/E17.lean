@@ -42,3 +42,18 @@ example : ∃ x : ℝ, 1 ≤ x ∧ x ≤ 2 / Real.log 2 ∧
 #print axioms E17.third_purity
 #print axioms E17.third_upper
 #print axioms E17.qutrit_bounds
+
+example : 1/2 ≤ actual 3 ∧ actual 3 ≤ Real.log (81/8) / (5*Real.log 2) ∧
+    Real.log (81/8) / (5*Real.log 2) < 167/250 := qutrit_fourth
+
+example : fixedRate sepBlock ≤ Real.log (81/8) / (5*Real.log 2) :=
+  sep_fixed_upper
+
+#print axioms E17.FourCert.chain
+#print axioms E17.fourth_purity
+#print axioms E17.fourth_upper
+#print axioms E17.sep_fourth_upper
+#print axioms E17.sep_fixed_upper
+#print axioms E17.fourth_strict
+#print axioms E17.fourth_interval
+#print axioms E17.qutrit_fourth
