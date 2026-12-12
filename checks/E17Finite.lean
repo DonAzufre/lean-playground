@@ -135,3 +135,14 @@ example {J I L : Type} [Fintype J] [DecidableEq J] [Fintype I] [Fintype L]
 #print axioms E17.Grid.effect_frame
 #print axioms E17.Grid.frame_balance
 #print axioms E17.Grid.frame_square
+
+example : ¬Grid.Assembly 1 1 ∧ ¬Grid.RegularPair 1 1 :=
+  ⟨Grid.no_assembly,Grid.no_regular_root⟩
+
+#print axioms E17.Grid.DiagonalPlan.align
+#print axioms E17.Grid.DiagonalPlan.merge
+#print axioms E17.Grid.RegularPair.add_left
+#print axioms E17.Grid.RegularPair.add_right
+#print axioms E17.Grid.no_regular_root
+#print axioms E17.Grid.Assembly.diagonal
+#print axioms E17.Grid.no_assembly
