@@ -6,6 +6,9 @@ public import LeanPlayground.A36.Small
 public import LeanPlayground.A36.Transcendence
 public import LeanPlayground.A36.Even
 public import LeanPlayground.A36.ThreePrime.Algebraicity
+public import LeanPlayground.A36.Cycle35.Algebraicity
+public import LeanPlayground.A36.Uncertainty
+public import LeanPlayground.A36.ZeroRatio
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
@@ -94,6 +97,21 @@ theorem noMixing_three_mul_primePow {m : ℕ} [NeZero (3*m)] (hm : IsPrimePow m)
 theorem noMixing33 : NoMixing 33 :=
   noMixing_three_mul_primePow (m := 11) (by decide +kernel)
 
+theorem noMixing35 : NoMixing 35 :=
+  noMixing_of_algebraic (by decide) Cycle35.algebraic
+
+/-- In every remaining case a counterexample would furnish a complex
+Fourier witness satisfying the integer relations among the eigenvalues. -/
+theorem witness_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n) (h : ¬ NoMixing n) :
+    ∃ f : ZMod n → ℂ, SparseFourierWitness f := by
+  have h6 : n ≠ 6 := by
+    rintro rfl
+    exact h (noMixing_even (by decide) hn)
+  unfold NoMixing at h
+  push Not at h
+  obtain ⟨t, j, hu⟩ := h
+  exact witness_of_uniform (by omega) t ((transition_uniform_iff t j).mp hu)
+
 /-- Collect the original families in the classification through length 32. -/
 theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ n = 15 ∨ n = 21) : NoMixing n := by
@@ -111,7 +129,7 @@ theorem cycleGraph_noMixing {n : ℕ} (hn : 5 ≤ n)
   have : NeZero n := ⟨by omega⟩
   exact (noMixing_of_family hn family).cycleGraph (by omega) t j
 
-/-- A finite coverage check. The first length outside these families is 33. -/
+/-- The original finite coverage check, retained independently of later cases. -/
 theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : NoMixing n := by
   have cover : ∀ m ∈ List.range 33, 5 ≤ m →
       Even m ∨ IsPrimePow m ∨ m = 15 ∨ m = 21 := by decide +kernel
