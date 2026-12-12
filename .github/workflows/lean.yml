@@ -24,3 +24,5 @@ jobs:
         with:
           use-mathlib-cache: true
           build: true
+      - name: Audit transitive axiom dependencies
+        run: lake env lean checks/Axioms.lean
