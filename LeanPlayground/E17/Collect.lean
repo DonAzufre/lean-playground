@@ -1,6 +1,8 @@
-import LeanPlayground.E17.Blocks
-import LeanPlayground.E17.Deletion
-import LeanPlayground.E17.Trials
+module
+
+public import LeanPlayground.E17.Blocks
+public import LeanPlayground.E17.Deletion
+public import LeanPlayground.E17.Trials
 
 /-!
 # Collecting a fixed number of successful local conversions
@@ -10,7 +12,7 @@ leaves it untouched on a failed measurement and moves one more system into it
 on success. Once the quota is met we discard all the unprocessed inputs.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 open Matrix
 open scoped ComplexOrder

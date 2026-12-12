@@ -1,4 +1,6 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-!
 # Deleting a coordinate by two-way local measurements
@@ -9,7 +11,7 @@ dimension d. On failure Bob writes the discarded coordinate to the first
 basis state, so that the failed outcome is part of the complete instrument.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix

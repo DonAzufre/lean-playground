@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Results
-import LeanPlayground.E17.Output
+module
+
+public import LeanPlayground.E17.Results
+public import LeanPlayground.E17.Output
 
 /-!
 # Operational meaning of the score
@@ -10,7 +12,7 @@ on the closure of the set of finite protocols can also be approximated
 by a finite protocol to any desired accuracy.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 /-- Exactly k Bell pairs as target, including the case k = 0. -/

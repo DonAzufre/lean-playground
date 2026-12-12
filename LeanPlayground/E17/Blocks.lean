@@ -1,11 +1,13 @@
-import LeanPlayground.E17.Protocol
-import LeanPlayground.E17.Cost
-import LeanPlayground.E17.Registers
-import LeanPlayground.E17.Bell
+module
+
+public import LeanPlayground.E17.Protocol
+public import LeanPlayground.E17.Cost
+public import LeanPlayground.E17.Registers
+public import LeanPlayground.E17.Bell
 
 /-! Positive states, a multi-copy converse and the Bell-pair base case. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 open scoped ComplexOrder
 

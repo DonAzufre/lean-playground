@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Operational
-import LeanPlayground.E17.Truncate
+module
+
+public import LeanPlayground.E17.Operational
+public import LeanPlayground.E17.Truncate
 
 /-!
 # Fixed target length and operational trace distance
@@ -9,7 +11,7 @@ supremum agrees with requesting exactly floor(r n) Bell pairs. This proof
 also covers the closure of the protocol outputs in operational distance.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 open Filter
 open scoped Topology

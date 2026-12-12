@@ -1,4 +1,6 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-!
 # A positive decomposition of the partial transpose
@@ -8,7 +10,7 @@ register turns swap into the rank-one operator on the unnormalised Bell vector.
 Its line and orthogonal complement give the two signs of the partial transpose.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace E17
 

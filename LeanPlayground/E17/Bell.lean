@@ -1,6 +1,8 @@
-import LeanPlayground.E17.Registers
-import LeanPlayground.E17.Tensor
-import Mathlib.Tactic.FinCases
+module
+
+public import LeanPlayground.E17.Registers
+public import LeanPlayground.E17.Tensor
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Extracting Bell pairs in dimension two
@@ -9,7 +11,7 @@ A real skew unitary on Bob's qubit converts the singlet into the conventional
 Bell state. The block conversion uses only local tensor products of unitaries.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix

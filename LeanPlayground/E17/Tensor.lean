@@ -1,15 +1,17 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-! Regrouping registers, tensor products of positive operators and PPT bounds. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 open Matrix
 open scoped ComplexOrder Kronecker
 
 variable {H J K L : Type}
 
-private abbrev shuffle (H J : Type) := Equiv.prodProdProdComm H J H J
+abbrev shuffle (H J : Type) := Equiv.prodProdProdComm H J H J
 
 theorem par_eq (R : Bi H) (S : Bi J) :
     par R S = (R ⊗ₖ S).submatrix (shuffle H J) (shuffle H J) := rfl

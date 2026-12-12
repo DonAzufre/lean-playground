@@ -1,10 +1,12 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-! The local basis of a block of copies is a product, including a trivial
 register at block length zero. Bundling its finite enumeration makes all the
 successor equations definitional, even for the matrix multiplications. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 structure Register where

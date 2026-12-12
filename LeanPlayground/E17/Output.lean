@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Protocol
-import LeanPlayground.E17.Fidelity
+module
+
+public import LeanPlayground.E17.Protocol
+public import LeanPlayground.E17.Fidelity
 
 /-!
 # Operational outputs of adaptive protocols
@@ -9,7 +11,7 @@ matrices implements forgetting the public transcript. The two translations
 below compare this semantics with the score used in rate calculations.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace E17
 open Matrix

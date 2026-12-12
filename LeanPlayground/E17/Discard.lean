@@ -1,4 +1,6 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-!
 # Discarding and reindexing local registers
@@ -8,7 +10,7 @@ complete local instrument. On a tensor product, every pair of outcomes
 leaves the second state unchanged up to the probability of the outcome.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix

@@ -1,4 +1,6 @@
-import LeanPlayground.E17.Basic
+module
+
+public import LeanPlayground.E17.Basic
 
 /-!
 # Complete local instruments
@@ -8,7 +10,7 @@ registers. If Bob's instrument is chosen after learning Alice's outcome,
 the sum of the output traces still equals the input trace.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix

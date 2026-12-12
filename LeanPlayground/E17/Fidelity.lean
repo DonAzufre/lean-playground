@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Tensor
-import Mathlib.Tactic.Linarith
+module
+
+public import LeanPlayground.E17.Tensor
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Bell fidelity and operational trace distance
@@ -8,7 +10,7 @@ We describe closeness by the maximum probability difference over binary
 measurements. The estimates below are independent of the output dimension.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix
@@ -30,7 +32,7 @@ private theorem test_le_trace {K : Type} [Fintype K] [DecidableEq K]
 
 variable {H : Type} [Fintype H] [DecidableEq H]
 
-private def bellVector (H : Type) [DecidableEq H] : H × H → ℂ :=
+def bellVector (H : Type) [DecidableEq H] : H × H → ℂ :=
   fun u => if u.1 = u.2 then 1 else 0
 
 /-- The normalised rank-one projector onto the maximally entangled vector. -/

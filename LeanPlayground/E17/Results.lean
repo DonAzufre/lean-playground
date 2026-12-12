@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Collect
-import LeanPlayground.E17.Asymptotics
+module
+
+public import LeanPlayground.E17.Collect
+public import LeanPlayground.E17.Asymptotics
 
 /-!
 # Two-way distillation on antisymmetric states
@@ -8,7 +10,7 @@ The arguments here instantiate the rate lemmas with finite trees of local
 instruments. In particular neither the one-copy conversion nor the multi-copy
 converse is assumed as a hypothesis of the limit theorem.
 -/
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 open Filter
 open scoped Topology

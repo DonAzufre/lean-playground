@@ -1,4 +1,6 @@
-import LeanPlayground.E17.Blocks
+module
+
+public import LeanPlayground.E17.Blocks
 
 /-!
 # Retaining a prescribed number of Bell pairs
@@ -7,7 +9,7 @@ The parties measure the excess registers and retain the others. Even if we
 only count matching outcomes, the normalised Bell score does not decrease.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace E17
 
 open Matrix

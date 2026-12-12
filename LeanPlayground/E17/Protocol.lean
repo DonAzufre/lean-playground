@@ -1,7 +1,9 @@
-import LeanPlayground.E17.Instrument
-import LeanPlayground.E17.Transport
-import LeanPlayground.E17.Discard
-import LeanPlayground.E17.Tensor
+module
+
+public import LeanPlayground.E17.Instrument
+public import LeanPlayground.E17.Transport
+public import LeanPlayground.E17.Discard
+public import LeanPlayground.E17.Tensor
 
 /-!
 # Adaptive two-way protocols
@@ -13,7 +15,7 @@ allow either party to act alone. All scores use unnormalised input matrices:
 the probability of a branch is already in its trace. The score at the root
 divided by 2^k is a lower bound on the squared fidelity with k Bell pairs.
 -/
-noncomputable section
+@[expose] public noncomputable section
 
 namespace E17
 open Matrix

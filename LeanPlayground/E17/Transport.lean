@@ -1,5 +1,7 @@
-import LeanPlayground.E17.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import LeanPlayground.E17.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Partial transpose through local operations
@@ -8,7 +10,7 @@ The positive and negative certificates are kept separate. Testing them on
 the sum and difference of two basis vectors suffices for the Bell bound.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace E17
 open scoped ComplexOrder
