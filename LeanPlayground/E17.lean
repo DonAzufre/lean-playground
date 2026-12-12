@@ -1,4 +1,4 @@
 module
 
-public import LeanPlayground.E17.FourthMoment
+public import LeanPlayground.E17.StrongConverse
 public import LeanPlayground.E17.SecondMoment

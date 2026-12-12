@@ -57,3 +57,20 @@ example : fixedRate sepBlock ≤ Real.log (81/8) / (5*Real.log 2) :=
 #print axioms E17.fourth_strict
 #print axioms E17.fourth_interval
 #print axioms E17.qutrit_fourth
+
+example {n k : ℕ} {S : Bi (Fin (2^k))} (h : Run _ (copies 3 n) S) :
+    (bellProj (Fin (2^k)) * S).trace.re ≤
+      Real.exp ((n:ℝ) * Real.log (81/8) / 5 - k * Real.log 2) :=
+  h.bell_bound
+
+example {n k : ℕ} {δ : ℝ} (h : preparesClosure 3 n k δ) :
+    1 - Real.exp ((n:ℝ) * Real.log (81/8) / 5 - k * Real.log 2) ≤ δ :=
+  closure_error h
+
+#print axioms E17.Run.productTP
+#print axioms E17.SepScore.mul
+#print axioms E17.SepScore.bound
+#print axioms E17.Run.bell_bound
+#print axioms E17.sep_error
+#print axioms E17.closure_error
+#print axioms E17.strong_converse
