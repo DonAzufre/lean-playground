@@ -2,7 +2,7 @@
 
 [结论表](../README.md) · [协议定义](../LeanPlayground/E17/TwoBasic.lean) · [最终定理](../LeanPlayground/E17/TwoQutrit.lean) · [检查文件](../checks/E17.lean)
 
-输入是 $\alpha_3^{\otimes2}$，目标是 $\Phi_2$，误差按所有二元测试定义。这一有限长度问题能直接比较三种操作条件。
+输入是 $\alpha_3^{\otimes2}$，目标是 $\Phi_2$，误差按所有二元测试定义。这一有限长度问题能直接比较不同操作条件。
 
 | 操作 | 迹距离 | Lean 定理 |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 一般有限轮双向 LOCC | 可达误差 $\le (3-2\sqrt2)/8\approx0.02144661$ | [two_qutrit](../LeanPlayground/E17/TwoQutrit.lean) |
 | 完备的可分操作，双方每行至多一个非零元 | 最小值 $0$ | [sparse_exact_output](../LeanPlayground/E17/SparseZeroRate.lean) |
 
-第二行给出具体协议。尚未确定该模型的最小误差。第三行使用联合选择的乘积 Kraus 算子族，能否用局域消息树达到零误差仍待证明。
+第二行给出具体协议，其最小误差尚未确定。第三行使用联合选择的乘积 Kraus 算子族。[局域树的限制](E17-grid.md) 表明，即使每条终端记录只要求某一方的算子至多有两个非零列，仍无法在有限轮内精确制备目标。允许双方在同一条记录上都使用更多列时，[一般情形的候选证明](E17-geometry.md) 还有待验证。对于 $d\ge4$，则已有[不限制终端算子的严格误差下界](E17-double.md)。
 
 ## 1. Alice 同时保留六个字串
 
