@@ -53,7 +53,7 @@ theorem orient (V : ValuationSubring ℂ) (t : ℝ) (hu : Uniform (phase (n := n
   · rw [hneg, hneg, Valuation.map_inv, Valuation.map_inv, ← mul_inv_rev]
     exact (one_le_inv₀ (mul_pos (hv _) (hv _))).mpr h
 
-private theorem half {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+theorem half {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
     {ι : Type*} [Fintype ι] (v : ι → Γ) {L M : Γ}
     (hL : 0 < L) (hlt : L < M) (hprod : 1 ≤ L * M)
     (hmin : ∀ i, L ≤ v i) (hv : ∏ i, v i = 1) :
