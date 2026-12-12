@@ -10,7 +10,7 @@ namespace E17
 variable {H J O : Type} [DecidableEq H] [DecidableEq J]
   {R : Bi H} {T : Bi J} {c r b s : ℝ}
 
-private theorem pair_event (A : Sampler O R c r) (B : Sampler O T b s)
+theorem pair_event (A : Sampler O R c r) (B : Sampler O T b s)
     (i j : O) (u v : H × J) :
     (∑ l : A.I × B.I, if (A.x l.1 i, B.x l.2 i) = u ∧
         (A.y l.1 j, B.y l.2 j) = v then A.w l.1 * B.w l.2 else 0) =
@@ -25,7 +25,7 @@ private theorem pair_event (A : Sampler O R c r) (B : Sampler O T b s)
   simp only [Prod.ext_iff, ite_mul, mul_ite, zero_mul, mul_zero]
   split_ifs <;> first | rfl | tauto
 
-private theorem event_nonneg (A : Sampler O R c r) (i j : O) (u v : H) :
+theorem event_nonneg (A : Sampler O R c r) (i j : O) (u v : H) :
     0 ≤ ∑ l, if A.x l i = u ∧ A.y l j = v then A.w l else 0 :=
   Finset.sum_nonneg fun l _ => ite_nonneg (A.nonneg l) le_rfl
 
@@ -51,7 +51,7 @@ def Sampler.tensor (A : Sampler O R c r) (B : Sampler O T b s) (hc : 0 ≤ c) (h
     rw [pair_event A B i j u v]
     exact mul_le_mul (A.diff i j h ..) (B.diff i j h ..) (event_nonneg ..) hr
 
-private def unitSampler (O : Type) : Sampler O trivialPair 1 1 where
+def unitSampler (O : Type) : Sampler O trivialPair 1 1 where
   I := Unit
   w _ := 1
   x _ _ := ()

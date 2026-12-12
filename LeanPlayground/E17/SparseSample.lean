@@ -16,16 +16,16 @@ namespace E17
 
 namespace SparseSample
 
-private abbrev Edge (d : ℕ) := {z : Fin d × Fin d // z.1 ≠ z.2}
+abbrev Edge (d : ℕ) := {z : Fin d × Fin d // z.1 ≠ z.2}
 private abbrev Ω (d : ℕ) (O : Type) := Bool × (O → Bool) × Edge d
 
 variable {d : ℕ} {O : Type}
 
-private def left (e : Edge d) (b : Bool) := if b then e.val.2 else e.val.1
-private def right (e : Edge d) (b : Bool) := if b then e.val.1 else e.val.2
-private def sign (b : Bool) : ℂ := if b then -1 else 1
+def left (e : Edge d) (b : Bool) := if b then e.val.2 else e.val.1
+def right (e : Edge d) (b : Bool) := if b then e.val.1 else e.val.2
+def sign (b : Bool) : ℂ := if b then -1 else 1
 
-private theorem signed_entry (e : Edge d) (b c : Bool) :
+theorem signed_entry (e : Edge d) (b c : Bool) :
     sign b * rho d (left e b, right e b) (left e c, right e c) * star (sign c) =
       (((d:ℝ) * (d-1))⁻¹ : ℝ) := by
   have h := e.property
@@ -45,7 +45,7 @@ private theorem sum_edges (f : Fin d → Fin d → ℝ) :
   · intro e
     exact (ite_eq_right e.property).symm
 
-private theorem total_edges (d : ℕ) :
+theorem total_edges (d : ℕ) :
     (∑ _ : Edge d, (1 : ℝ)) = (d:ℝ) * (d-1) := by
   rw [sum_edges (fun _ _ : Fin d => (1 : ℝ))]
   have h (x : Fin d) : (∑ y : Fin d, if x = y then (0:ℝ) else 1) = (d:ℝ) - 1 := by
@@ -55,10 +55,10 @@ private theorem total_edges (d : ℕ) :
   simp [h]
   ring
 
-private def hit (u v : Fin d) (p q : Bool) : ℝ :=
+def hit (u v : Fin d) (p q : Bool) : ℝ :=
   ∑ e : Edge d, if left e p = u ∧ right e q = v then 1 else 0
 
-private theorem hit_same (u v : Fin d) (p : Bool) :
+theorem hit_same (u v : Fin d) (p : Bool) :
     hit u v p p = if u = v then 0 else 1 := by
   cases p
   · simp only [hit, left, right, Bool.false_eq_true, ite_false]
@@ -77,7 +77,7 @@ private theorem hit_same (u v : Fin d) (p : Bool) :
     simp [h, Finset.sum_ite_irrel]
     simp [eq_comm]
 
-private theorem hit_cross (u v : Fin d) (p : Bool) :
+theorem hit_cross (u v : Fin d) (p : Bool) :
     hit u v p (!p) = if u = v then (d:ℝ) - 1 else 0 := by
   have h : (∑ x : Fin d, ∑ y : Fin d, if x = y then 0 else
       if x = u ∧ x = v then (1:ℝ) else 0) = if u = v then (d:ℝ) - 1 else 0 := by
