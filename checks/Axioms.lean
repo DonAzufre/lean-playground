@@ -39,7 +39,7 @@ run_cmd do
       ``A36.noMixing_of_no_split, ``A36.cycleGraph_mixing_iff_of_lt_55,
       ``A36.remaining_of_mixing,
       ``A36.PrimeGrid.necessary, ``A36.Cycle35.exists_exact_neg_full,
-      ``A36.Cycle55.width_odd, ``A36.Cycle55.rows_strong,
+      ``A36.FiveRows.width_odd, ``A36.FiveRows.rows_strong,
       ``A36.Cycle55.histogram, ``A36.Cycle55.count_impossible,
       ``A36.Cycle55.impossible, ``A36.Cycle55.algebraic, ``A36.noMixing55,
       ``A36.Ternary.algebraic, ``A36.SevenThree.minor, ``A36.SevenThree.impossible,
@@ -49,7 +49,8 @@ run_cmd do
       ``A36.Ternary.reduction, ``A36.Ternary.block_moments, ``A36.SevenThree.mode,
       ``A36.SevenThree.label_pair, ``A36.SevenThree.constraint, ``A36.SevenThree.classify,
       ``A36.SevenThree.extreme_bounds, ``A36.SevenThree.collision,
-      ``A36.SevenThree.paired_algebraic, ``A36.noMixing_seven_mul_three_pow] do
+      ``A36.SevenThree.paired_algebraic, ``A36.noMixing_seven_mul_three_pow,
+      ``A36.layer_pairing, ``A36.top_pairing, ``A36.FiveRows.bounds] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

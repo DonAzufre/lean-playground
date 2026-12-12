@@ -9,7 +9,7 @@ public import LeanPlayground.A36.Cycle55.Bridge
 
 namespace A36.Cycle55
 
-open Finset
+open Finset FiveRows
 
 /-- The 55-cycle satisfies the coprime grid hypotheses. Every row mode
 has width at most its slice size before reduction. Their sum is at most

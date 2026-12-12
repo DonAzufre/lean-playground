@@ -1,10 +1,10 @@
 module
 
-public import LeanPlayground.A36.Cycle55.Width
+public import LeanPlayground.A36.FiveRows.Width
 public import LeanPlayground.A36.FiveThree.Single
 public import LeanPlayground.A36.ThreePrime.Rows
 
-/-! # Zero mode on the five-by-eleven grid
+/-! # Zero mode on the five-by-p grid
 
 When the zeroth mode vanishes, each occupied column contains a pair
 of opposite coefficients. Combining two reflected nonzero modes
@@ -13,12 +13,12 @@ isolates exactly the pairs whose row sum avoids a chosen value.
 
 @[expose] public section
 
-namespace A36.Cycle55
+namespace A36.FiveRows
 
 open Finset FiveThree PrimePower Polynomial
 open scoped Classical
 
-variable {K : Type*} [Field K]
+variable {K : Type*} [Field K] {p : ℕ} [NeZero p]
 
 private theorem restrict_sum (x : ZMod 5 → K) (y : ZMod 5 → K)
     (hy : ∀ r, x r = 0 → y r = 0) :
@@ -51,7 +51,8 @@ private theorem pair (x : ZMod 5 → K) (hc : weight x ≤ 2)
   exact ⟨r, s, hrs, heq, (hh r).mpr (.inl rfl), (hh s).mpr (.inr rfl),
     add_eq_zero_iff_eq_neg.mp h⟩
 
-private theorem center [CharP K 11] (x : ZMod 5 → K) (hc : weight x ≤ 2)
+omit [NeZero p] in
+private theorem center [CharP K p] (hp : 2 < p) (x : ZMod 5 → K) (hc : weight x ≤ 2)
     (h : ∑ r, x r = 0) (hs : ∀ r, x (-r) = x r) : ∀ r, x r = 0 := by
   intro i
   by_contra hi
@@ -67,7 +68,7 @@ private theorem center [CharP K 11] (x : ZMod 5 → K) (hc : weight x ≤ 2)
         exact False.elim (hrs (hf r s h1 h2))
     exact h1
   have h2 : (2 : K) ≠ 0 := by
-    exact_mod_cast (mt (CharP.cast_eq_zero_iff K 11 2).mp (by decide : ¬ 11 ∣ 2))
+    exact_mod_cast (mt (CharP.cast_eq_zero_iff K p 2).mp (Nat.not_dvd_of_pos_of_lt (by decide) hp))
   have hr0 : 2 * x r = 0 := by
     have hh := hs r
     rw [hsym, hneg] at hh
@@ -125,10 +126,10 @@ private theorem detected {w : K} (hw : IsPrimitiveRoot w 5) (x : ZMod 5 → K)
       x r * (chi hw (l * r) - chi hw (l * s)) * (1 - q) by ring]
   simp [hne, hr, hq]
 
-private theorem sum_bound [CharP K 11] (u v : ZMod 11 → K)
+private theorem sum_bound [Fact p.Prime] [CharP K p] (u v : ZMod p → K)
     (h : width u = width v) (q : K) :
     weight (fun j => u j + q * v j) = 0 ∨
-      12 ≤ weight (fun j => u j + q * v j) + width u := by
+      p + 1 ≤ weight (fun j => u j + q * v j) + width u := by
   by_cases hx : ∃ j, u j + q * v j ≠ 0
   · right
     apply ThreePrime.row_weight hx
@@ -144,21 +145,21 @@ private theorem sum_bound [CharP K 11] (u v : ZMod 11 → K)
 /-- When mode zero vanishes, occupied columns are pairs off the central
 column. Removing all pairs of a given row sum still gives either empty
 support or the lower bound associated to every nonzero mode. -/
-theorem zero [CharP K 11] (w : K) (hw : IsPrimitiveRoot w 5)
-    (B : ZMod 5 → ZMod 11 → K) (A : ZMod 5 → ℕ)
+theorem zero [Fact p.Prime] [CharP K p] (hp : 2 < p) (w : K) (hw : IsPrimitiveRoot w 5)
+    (B : ZMod 5 → ZMod p → K) (A : ZMod 5 → ℕ)
     (hA : ∀ l, A l = width (fun j => ∑ r : ZMod 5, B r j * w ^ (l.val * r.val)))
     (hcol : ∀ j, weight (fun r => B r j) ≤ 2)
     (hsym : ∀ r j, B (-r) (-j) = B r j) (ha : A 0 = 0) :
     (∀ r, B r 0 = 0) ∧ (∀ j, weight (fun r => B r j) ≠ 1) ∧
       (∀ l : ZMod 5, l ≠ 0 → ∀ t : ZMod 5,
         let m := #{j | ∃ r s, B r j ≠ 0 ∧ B s j ≠ 0 ∧ r ≠ s ∧ r + s ≠ t}
-        m = 0 ∨ 12 ≤ m + A l) := by
-  have hsum (j : ZMod 11) : ∑ r, B r j = 0 := by
+        m = 0 ∨ p + 1 ≤ m + A l) := by
+  have hsum (j : ZMod p) : ∑ r, B r j = 0 := by
     rw [hA, width_zero_iff] at ha
     simpa using ha j
-  refine ⟨center (fun r => B r 0) (hcol 0) (hsum 0) (fun r => by simpa using hsym r 0),
+  refine ⟨center hp (fun r => B r 0) (hcol 0) (hsum 0) (fun r => by simpa using hsym r 0),
     fun j => no_single _ (hsum j), fun l hl t => ?_⟩
-  let F (k : ZMod 5) (j : ZMod 11) := ∑ r, B r j * chi hw (k * r)
+  let F (k : ZMod 5) (j : ZMod p) := ∑ r, B r j * chi hw (k * r)
   have hneg : F (-l) = fun j => F l (-j) := by
     funext j
     refine Fintype.sum_equiv (Equiv.neg _) _ _ fun r => ?_
@@ -173,4 +174,4 @@ theorem zero [CharP K 11] (w : K) (hw : IsPrimitiveRoot w 5)
   rw [he, ← hA'] at h
   exact h
 
-end A36.Cycle55
+end A36.FiveRows

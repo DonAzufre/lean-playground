@@ -88,13 +88,13 @@ $$
 
 ## 6. 55 点环
 
-[PrimeGrid](../LeanPlayground/A36/PrimeGrid.lean) 把 $55=5\cdot11$ 化成特征 11 下的五行十一列阵列。取五点傅里叶变换后，每个模式是一个十一项向量 $v$。非零时定义它的宽度为 $11-\operatorname{ord}_{X=1}\sum_j v_j X^j$，零向量的宽度规定为零。由第 2 节，宽度不超过相应特征零频率片的大小。循环一阶差分将正宽度减一，并交换反射的奇偶性，所以非零的偶向量宽度为奇数。见 [Width](../LeanPlayground/A36/Cycle55/Width.lean)。
+[PrimeGrid](../LeanPlayground/A36/PrimeGrid.lean) 把 $55=5\cdot11$ 化成特征 11 下的五行十一列阵列。取五点傅里叶变换后，每个模式是一个十一项向量 $v$。非零时定义它的宽度为 $11-\operatorname{ord}_{X=1}\sum_j v_j X^j$，零向量的宽度规定为零。由第 2 节，宽度不超过相应特征零频率片的大小。循环一阶差分将正宽度减一，并交换反射的奇偶性，所以非零的偶向量宽度为奇数。见 [Width](../LeanPlayground/A36/FiveRows/Width.lean)。
 
 适当选取本原五次单位根后，五个宽度依次为 $a,b,c,c,b$，其中 $b\ge c$。每列至多两项，故 $a+2b+2c\le22$。每行至多五项，而非空行至少有 $12-\max(a,b)$ 项，所以 $\max(a,b)\ge7$。还要利用下列限制。
 
-- 选定两行，若某列在这两行恰有一项，消去零模式后的行组合非零。这两行至少覆盖 $12-b$ 列。对三行也可消去两个模式。在 $(a,b,c)=(3,7,2)$ 时，消去两个宽度 7 的模式后，唯一宽度 3 的项保证组合不为零，故每三行至少覆盖九列。见 [Rows](../LeanPlayground/A36/Cycle55/Rows.lean)。
-- 若 $a=0$，每个非空列恰有两项，且中央列为空。任给 $t\in\mathbb Z/5$，把两个宽度 $c$ 的模式线性组合，就能消掉行号之和为 $t$ 的列。余下非空列的数目要么是零，要么至少为 $12-c$。见 [Zero](../LeanPlayground/A36/Cycle55/Zero.lean)。
-- 最小的一对宽度满足 $c\ge1$。若 $c=1$，这两个模式为非零常向量，每列支撑只能是 $\{0\}$ 或不含零的二元集。若再有 $\max(a,b)<11$，则第零行也必须为空。见 [Constant](../LeanPlayground/A36/Cycle55/Constant.lean)。
+- 选定两行，若某列在这两行恰有一项，消去零模式后的行组合非零。这两行至少覆盖 $12-b$ 列。对三行也可消去两个模式。在 $(a,b,c)=(3,7,2)$ 时，消去两个宽度 7 的模式后，唯一宽度 3 的项保证组合不为零，故每三行至少覆盖九列。见 [Rows](../LeanPlayground/A36/FiveRows/Rows.lean)。
+- 若 $a=0$，每个非空列恰有两项，且中央列为空。任给 $t\in\mathbb Z/5$，把两个宽度 $c$ 的模式线性组合，就能消掉行号之和为 $t$ 的列。余下非空列的数目要么是零，要么至少为 $12-c$。见 [Zero](../LeanPlayground/A36/FiveRows/Zero.lean)。
+- 最小的一对宽度满足 $c\ge1$。若 $c=1$，这两个模式为非零常向量，每列支撑只能是 $\{0\}$ 或不含零的二元集。若再有 $\max(a,b)<11$，则第零行也必须为空。见 [Constant](../LeanPlayground/A36/FiveRows/Constant.lean)。
 
 [Histogram](../LeanPlayground/A36/Cycle55/Histogram.lean) 把 16 种列支撑按反射归为十类。中央列为空时，反射不变的两个二元集各出现偶数次。上述约束只依赖各类的出现次数。[Count](../LeanPlayground/A36/Cycle55/Count.lean) 先分出 $c=1$ 且 $\max(a,b)<11$、$b\le4$、$(a,b)=(7,5)$ 三种情形。余下必有 $b\ge7$，再分 $a=0,1,3$。六种情形都由整数不等式排除。整个计数过程由 Lean 核验。
 
