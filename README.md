@@ -2,36 +2,39 @@
 
 [题面](https://openquantumproblems.com/p/E17) · [定理入口](LeanPlayground/E17/ResultsSummary.lean) · [独立题面检查](checks/E17.lean) · [证明导读](docs/E17.md)
 
-令 $\alpha_d=(I-F)/(d(d-1))$，其中 $F$ 交换两方的寄存器。令 $D_d$ 为从独立的 $\alpha_d$ 输入经双向 LOCC 蒸馏 Bell 对的渐近速率。单位是每份输入的 ebit。
+令 $\alpha_d=(I-F)/(d(d-1))$，其中 $F$ 交换两方的寄存器。令 $D_d$ 为从独立的 $\alpha_d$ 输入经双向 LOCC 蒸馏 Bell 对的渐近速率，单位是每份输入的 ebit。
 
-**当前进展**　Lean 已验证下列区间与严格不等式。$D_3$、一般 $D_d$ 和极限 $L$ 的精确数值仍未确定。
+**已证明收敛，精确值仍未知。** 本分支在 Lean 中证明了以下无条件结论。$D_3$、一般 $D_d$ 和极限 $L$ 的数值尚未由上下界唯一确定。
 
 | 量 | 本分支证明的结果 |
 | --- | --- |
-| $D_3$ | $\displaystyle \frac{92}{183}\le D_3\le\frac{\log_2(81/8)}{5}$，约为 $[0.502732,0.667970]$ |
-| $D_d$，$d\ge4$ | $\displaystyle \frac{2079}{2066(d-1)}\le D_d\le\log_2(1+2/d)$ |
-| $(d-1)D_d$ | 从 $d=2$ 起严格递增。任何有限维度都达不到它的上确界 |
-| $\displaystyle L=\lim_{d\to\infty}dD_d$ | $\displaystyle L=\sup_{d\ge2}(d-1)D_d,\qquad\frac{2079}{2066}<L\le\frac{2}{\ln 2}$ |
+| $D_3$ | $\displaystyle 0.5255045858 < D_3 < \frac{\log_2(81/8)}5$，右端约为 $0.667970000577$ |
+| $D_d$，$d\ge3$ | $\displaystyle \frac{1.0510091716}{d-1}<D_d\le\log_2(1+2/d)$ |
+| $S_d=(d-1)D_d$ | 从 $d=2$ 起严格递增，且 $\displaystyle L-S_d>\frac1{30(d-1)(1+\ln(d-1))}$ |
+| $\displaystyle L=\lim_{d\to\infty}dD_d$ | $\displaystyle L=\sup_{d\ge2} S_d,\qquad 1.0838687468<L\le\frac{2}{\ln 2}$ |
 
-下界来自有限轮协议。协议从同一批输入中制备所需的辅助纠缠。三维上界还给出有限块估计。若用 $n$ 份三维输入制备 $k$ 对 Bell 态，输出通过理想 Bell 投影测试的概率至多为 $(81/8)^{n/5}2^{-k}$。
+**下界**来自 [相干压缩协议](docs/E17-compression.md)。协议从同一批输入制备辅助 Bell 对。对 $2\le k<d$，记 $p=(k-1)/(d-1)$。任取 $0<r<(d-2)/(d-1)$ 都有
+
+$$
+D_d\ge\left(\sqrt{p(1-r)}+\sqrt{(1-p)r}\right)^2 D_k-h_2(r)-r\log_2(d-2).
+$$
+
+**三维上界**还给出[有限长度结论](LeanPlayground/E17/RefinedConverse.lean)。存在统一常数 $a>0$，满足 $a^5<81/8$。从 $n$ 份三维输入制备 $k$ 对 Bell 态时，任何有限轮协议的输出通过 Bell 投影测试的概率至多为 $a^n 2^{-k}$。此处证明了严格改进的存在性，没有给出 $a$ 的具体小数值。
 
 ## 本地复核
 
-工具链与 mathlib 均锁定到 `v4.36.0`。首次使用可用 `lake exe cache get` 获取 mathlib 缓存。已安装 Lean、Lake 和 Python 3 后，在仓库根目录运行
+工具链与 mathlib 均锁定到 `v4.36.0`。首次使用可运行 `lake exe cache get` 获取 mathlib 缓存。安装 Lean、Lake 和 Python 3 后，在仓库根目录运行
 
 ```bash
 bash scripts/e17/check.sh
 ```
 
-脚本执行 `lake build`、`lake env lean checks/E17.lean` 和独立整数消元。第四矩证书的全部矩阵等式由 Lean 内核检查。Python 脚本不参与 Lean 证明。
+脚本执行完整构建、两组独立题面和公理检查，并用整数消元复核第四矩比较的 14 个半正定矩阵。Lean 内核会独立验证所有矩阵证书。只检查相干压缩下界及其速率公式可用 `bash scripts/e17/check-compression.sh`。所有检查均在本机运行。
 
-## 阅读顺序
+## 证明导读
 
 1. [速率、操作类与相关工作](docs/E17.md) 给出题面到 Lean 的对应关系。
-2. [有限轮协议与严格增长](docs/E17-protocols.md) 解释如何选择保留的子空间，以及如何结算辅助 Bell 对。
-3. [第四矩和强逆界](docs/E17-converse.md) 从一个 $81\times81$ 局部矩阵推导任意副本数的界。
-4. [行稀疏可分操作](docs/E17-sparse.md) 给出一个受限模型的精确解。该模型允许联合选择乘积 Kraus 算子，不能直接提供 LOCC 下界。
-
-## 单列的研究笔记
-
-[相干压缩的纸面推导](docs/E17-compression.md) 讨论一种更高产量的协议。对应的 [Lean 数值推论](LeanPlayground/E17/MergeImplication.lean) 明确依赖尚未形式化的 `Transition`。它独立于上面的无条件定理，可用 `bash scripts/e17/check-compression.sh` 单独核对。
+2. [相干压缩和净速率](docs/E17-compression.md) 推导保留概率、误差、辅助成本和有理数证书。[早期有限批次协议](docs/E17-protocols.md) 另行证明逐维严格增长。
+3. [第四矩和强逆界](docs/E17-converse.md) 从一个 $81\times81$ 局部矩阵推导任意副本数的界。[交换项与严格改进](docs/E17-refinement.md) 解释如何排除等号。
+4. [二元联合信号](docs/E17-steering.md) 给出特定实振幅模型的精确优化结论。这个模型的上界不能用于任意 LOCC 协议。
+5. [行稀疏可分操作](docs/E17-sparse.md) 给出另一个受限模型的精确解。它允许联合选择乘积 Kraus 算子，不能直接提供 LOCC 下界。
