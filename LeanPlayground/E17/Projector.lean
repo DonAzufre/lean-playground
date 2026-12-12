@@ -3,11 +3,11 @@ module
 public import LeanPlayground.E17.Forms
 
 /-!
-# The scaled projection for blocks of qutrit pairs
+# The scaled projection for blocks of antisymmetric pairs
 
 On a single pair the antisymmetric operator is identity minus swap.
-Thus three times the normalized state is an orthogonal projection.
-Tensoring preserves the projection identity, with one factor of three
+Multiplying the normalized state by its rank gives an orthogonal
+projection. Tensoring preserves this identity, with one rank factor
 per pair.
 -/
 
@@ -31,11 +31,19 @@ private theorem wedge_square (d : ℕ) : wedge d * wedge d = (2 : ℂ) • wedge
   rw [hw, sub_mul, one_mul, mul_sub, mul_one, hf, ← neg_sub 1 (flipOp (Fin d)),
     sub_neg_eq_add, two_smul]
 
-private theorem rho_square_three : (3 : ℂ) • (rho 3 * rho 3) = rho 3 := by
+/-- Rank of the antisymmetric subspace, as a real scalar. -/
+def pairRank (d : ℕ) : ℝ := (d:ℝ) * (d-1) / 2
+
+private theorem rho_square {d : ℕ} (hd : 2 ≤ d) :
+    (pairRank d : ℂ) • (rho d * rho d) = rho d := by
+  have h : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have h' : (d : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (show d ≠ 1 by omega))
   unfold rho
   rw [Matrix.smul_mul, Matrix.mul_smul, wedge_square, smul_smul, smul_smul, smul_smul]
   congr 1
-  norm_num
+  unfold pairRank
+  push_cast
+  field_simp
 
 private theorem par_square {H J : Type} [Fintype H] [Fintype J]
     (R : Bi H) (S : Bi J) (a b : ℂ) :
@@ -47,16 +55,21 @@ private theorem par_square {H J : Type} [Fintype H] [Fintype J]
   change a*b * ((R*R) (i.1.1,i.2.1) (j.1.1,j.2.1) * (S*S) (i.1.2,i.2.2) (j.1.2,j.2.2)) = _
   ring
 
-theorem copies_square_three (n : ℕ) :
-    (3 : ℂ)^n • (copies 3 n * copies 3 n) = copies 3 n := by
+theorem copies_square {d : ℕ} (hd : 2 ≤ d) (n : ℕ) :
+    (pairRank d : ℂ)^n • (copies d n * copies d n) = copies d n := by
   induction n with
   | zero =>
-    change (3 : ℂ)^0 • (trivialPair * trivialPair) = trivialPair
+    change (pairRank d : ℂ)^0 • (trivialPair * trivialPair) = trivialPair
     simp [trivialPair]
   | succ n ih =>
-    change (3 : ℂ)^(n+1) • (par (rho 3) (copies 3 n) * par (rho 3) (copies 3 n)) =
-      par (rho 3) (copies 3 n)
-    rw [pow_succ', par_square, rho_square_three, ih]
+    change (pairRank d : ℂ)^(n+1) • (par (rho d) (copies d n) * par (rho d) (copies d n)) =
+      par (rho d) (copies d n)
+    rw [pow_succ', par_square, rho_square hd, ih]
+
+theorem copies_square_three (n : ℕ) :
+    (3 : ℂ)^n • (copies 3 n * copies 3 n) = copies 3 n := by
+  simpa only [show pairRank 3 = 3 by norm_num [pairRank], Complex.ofReal_ofNat] using
+    copies_square (by decide : 2 ≤ 3) n
 
 private theorem hs_trace {H : Type} [Fintype H] (A B : Matrix H H ℂ) :
     (Aᴴ * B).trace = star (fun i : H × H => A i.1 i.2) ⬝ᵥ (fun i => B i.1 i.2) := by
@@ -66,22 +79,31 @@ private theorem hs_trace {H : Type} [Fintype H] (A B : Matrix H H ℂ) :
 
 /-- The Hilbert-Schmidt norm of the image is controlled exactly by
 the quadratic form of the input state. -/
+theorem hs2_apply_copies_rank {d : ℕ} (hd : 2 ≤ d) (n : ℕ) (Z : Matrix (word d n) (word d n) ℂ) :
+    (pairRank d)^n * hs2 (applyOp (copies d n) Z) = form (copies d n) Z := by
+  let R := copies d n
+  let v : word d n × word d n → ℂ := fun i => Z i.1 i.2
+  have hh : Rᴴ = R := (copies_state hd n).1.isHermitian.eq
+  have he : (pairRank d : ℂ)^n • (star (R *ᵥ v) ⬝ᵥ (R *ᵥ v)) = star v ⬝ᵥ (R *ᵥ v) := by
+    rw [Matrix.star_mulVec, hh, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
+      ← dotProduct_smul, ← Matrix.smul_mulVec, copies_square hd]
+  rw [hs2, form, hs_trace, hs_trace]
+  change (pairRank d)^n * (star (R *ᵥ v) ⬝ᵥ (R *ᵥ v)).re = (star v ⬝ᵥ (R *ᵥ v)).re
+  rw [← he, ← Complex.ofReal_pow,
+    smul_eq_mul, Complex.re_ofReal_mul]
+
 theorem hs2_apply_copies (n : ℕ) (Z : Matrix (word 3 n) (word 3 n) ℂ) :
     (3 : ℝ)^n * hs2 (applyOp (copies 3 n) Z) = form (copies 3 n) Z := by
-  let R := copies 3 n
-  let v : word 3 n × word 3 n → ℂ := fun i => Z i.1 i.2
-  have hh : Rᴴ = R := (copies_state (d := 3) (by decide) n).1.isHermitian.eq
-  have he : (3 : ℂ)^n • (star (R *ᵥ v) ⬝ᵥ (R *ᵥ v)) = star v ⬝ᵥ (R *ᵥ v) := by
-    rw [Matrix.star_mulVec, hh, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-      ← dotProduct_smul, ← Matrix.smul_mulVec, copies_square_three]
-  rw [hs2, form, hs_trace, hs_trace]
-  change (3 : ℝ)^n * (star (R *ᵥ v) ⬝ᵥ (R *ᵥ v)).re = (star v ⬝ᵥ (R *ᵥ v)).re
-  rw [← he, ← Complex.ofReal_ofNat (n := 3), ← Complex.ofReal_pow,
-    smul_eq_mul, Complex.re_ofReal_mul]
+  simpa only [show pairRank 3 = 3 by norm_num [pairRank]] using
+    hs2_apply_copies_rank (by decide : 2 ≤ 3) n Z
+
+theorem trace_identity_word_dim (d n : ℕ) :
+    ((1 : Bi (word d n)).trace).re = ((d : ℝ)^n)^2 := by
+  rw [Matrix.trace_one, Complex.natCast_re, Fintype.card_prod, word_card,
+    Nat.cast_mul, Nat.cast_pow, sq]
 
 theorem trace_identity_word (n : ℕ) :
     ((1 : Bi (word 3 n)).trace).re = ((3 : ℝ)^n)^2 := by
-  rw [Matrix.trace_one, Complex.natCast_re, Fintype.card_prod, word_card,
-    Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, sq]
+  simpa only [Nat.cast_ofNat] using trace_identity_word_dim 3 n
 
 end E17
