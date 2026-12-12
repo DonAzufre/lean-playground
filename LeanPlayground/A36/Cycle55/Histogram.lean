@@ -51,7 +51,7 @@ private def types : Finset (Finset (ZMod 5)) :=
 private theorem covers : ∀ U : Finset (ZMod 5), #U ≤ 2 → U ∈ types := by
   decide +kernel
 
-variable (S : ZMod 11 → Finset (ZMod 5))
+variable {p : ℕ} [NeZero p] (S : ZMod p → Finset (ZMod 5))
 
 private def mult (U : Finset (ZMod 5)) : ℕ := #{j | S j = U}
 
@@ -72,8 +72,9 @@ variable (hsym : ∀ r j, -r ∈ S (-j) ↔ r ∈ S j)
 
 include hsym
 
+omit [NeZero p] in
 private theorem reflected {U V : Finset (ZMod 5)} (h : ∀ r, -r ∈ V ↔ r ∈ U)
-    (j : ZMod 11) : S (-j) = V ↔ S j = U := by
+    (j : ZMod p) : S (-j) = V ↔ S j = U := by
   constructor
   · intro hj
     ext r
@@ -91,14 +92,14 @@ private theorem pair_count (U V : Finset (ZMod 5)) (h : ∀ r, -r ∈ V ↔ r �
   refine Fintype.sum_equiv (Equiv.neg _) _ _ fun j => ?_
   simp only [Equiv.neg_apply, reflected S hsym h j]
 
-private theorem even_count (U : Finset (ZMod 5)) (h : ∀ r, -r ∈ U ↔ r ∈ U)
+private theorem even_count (hp : Odd p) (U : Finset (ZMod 5)) (h : ∀ r, -r ∈ U ↔ r ∈ U)
     (hne : (∅ : Finset (ZMod 5)) ≠ U) (h0 : S 0 = ∅) : Even (mult S U) := by
   rw [mult, even_iff_two_dvd, ← ZMod.natCast_eq_zero_iff]
-  rw [symmetric_filter_parity (by decide) _ (reflected S hsym h), h0, ite_eq_right hne]
+  rw [symmetric_filter_parity hp _ (reflected S hsym h), h0, ite_eq_right hne]
 
 /-- All column counts are recovered from the same ten numbers. If column zero
 is empty, reflection pairs the occurrences of each nonempty fixed type. -/
-theorem histogram (hcol : ∀ j, #(S j) ≤ 2) :
+theorem histogram (hcol : ∀ j, #(S j) ≤ 2) (hp : Odd p := by decide) :
     ∃ H : Histogram, (∀ (P : Finset (ZMod 5) → Prop) [DecidablePred P],
       #{j | P (S j)} = H.count P) ∧ (S 0 = ∅ → Even H.i ∧ Even H.j) := by
   refine ⟨⟨mult S ∅, mult S {0}, mult S {1}, mult S {2},
@@ -113,7 +114,7 @@ theorem histogram (hcol : ∀ j, #(S j) ≤ 2) :
       pair_count S hsym {0, 3} {0, 2} (by decide),
       pair_count S hsym {3, 4} {1, 2} (by decide),
       pair_count S hsym {2, 4} {1, 3} (by decide)]
-  · exact fun h0 => ⟨even_count S hsym {1, 4} (by decide) (by decide) h0,
-      even_count S hsym {2, 3} (by decide) (by decide) h0⟩
+  · exact fun h0 => ⟨even_count S hsym hp {1, 4} (by decide) (by decide) h0,
+      even_count S hsym hp {2, 3} (by decide) (by decide) h0⟩
 
 end A36.Cycle55
