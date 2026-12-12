@@ -1,6 +1,7 @@
 module
 
 public import LeanPlayground.A36.Balance
+public import LeanPlayground.A36.Face
 public import Mathlib.Algebra.BigOperators.Field
 public import LeanPlayground.A36.ThreePrime.Thin
 public import LeanPlayground.A36.ThreePrime.Root
@@ -52,6 +53,8 @@ theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
     ∃ (V : ValuationSubring ℂ) (_ : CharZero (ResidueField V))
       (f : ZMod n → ResidueField V) (s : ℝ),
       (∃ j, f j ≠ 0) ∧ (∀ j, f (-j) = f j) ∧ weight f = weight (reducedDFT V f) ∧
+      (∀ d : ZMod n → ℤ, (∀ j, f j = 0 → d j = 0) →
+        ∑ j, (d j : ℝ) * eigenvalue j = 0 → ∑ j, d j = 0) ∧
       ∀ (ι : Type) [Fintype ι] (e : ι → ZMod n), (∏ j, phase s (e j)) = 1 →
         2 * weight (fun j => f (e j)) ≤ Fintype.card ι := by
   obtain ⟨V, h0, hi⟩ := Balance.specializeZero hi
@@ -67,7 +70,7 @@ theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
     change PrimePower.reduce V _ (hv j) ≠ 0 ↔ _
     rw [PrimePower.reduce_ne_zero_iff, Valuation.map_div,
       div_eq_one_iff_eq (V.valuation.pos_iff.mpr hzb).ne']
-  refine ⟨V, h0, f, s, ⟨b, (hf b).mpr rfl⟩, ?_, ?_, ?_⟩
+  refine ⟨V, h0, f, s, ⟨b, (hf b).mpr rfl⟩, ?_, ?_, ?_, ?_⟩
   · intro j
     exact congrArg (residue V) (show Z (-j) = Z j from
       Subtype.ext (congrArg (· / z b) (phase_neg s j)))
@@ -94,6 +97,10 @@ theorem leading (hn : 1 < n) (t : ℝ) (hu : Uniform (phase (n := n) t))
       simp_rw [mul_div_right_comm (v _) (z b), mul_div_right_comm (∑ _, _) (z b)]
       rw [← sum_mul, ← sum_mul, hpair]
       rfl
+  · apply face s V f b hf
+    by_contra! h
+    have hlt' := mul_lt_mul_of_pos_right hlt (V.valuation.pos_iff.mpr hzb)
+    exact hlt'.not_ge (((mul_le_mul_of_nonneg_right h zero_le).trans (by rwa [one_mul])).trans hp)
   · intro ι _ e h
     exact thin V z a b ha hlt hp (phase_ne_zero s a) f hf e h
 

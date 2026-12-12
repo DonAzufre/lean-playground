@@ -23,7 +23,7 @@ theorem algebraic {d p : ℕ} [NeZero (d*p)] [NeZero p] [Fact p.Prime]
     exact ((Nat.Prime.coprime_iff_not_dvd (Fact.out : p.Prime)).mpr
       (Nat.not_dvd_of_pos_of_lt (by decide) hp)).symm.pow_right _
   have hpos : 1 < 3 * (d*p) := by have := NeZero.pos (d*p); omega
-  obtain ⟨V, _, f, s, ⟨b,hb⟩, hsym, heq, hthin⟩ := leading hpos t hu i hi
+  obtain ⟨V, _, f, s, ⟨b,hb⟩, hsym, heq, _, hthin⟩ := leading hpos t hu i hi
   let F := fun r j => f (grid hc (r,j))
   have hcol (r r' : ZMod 3) (j : ZMod (d*p)) (hr : F r j ≠ 0)
       (hr' : F r' j ≠ 0) : r = r' := by

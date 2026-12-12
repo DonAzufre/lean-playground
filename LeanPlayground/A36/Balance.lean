@@ -66,7 +66,7 @@ private theorem additive_section :
 
 /-- Average a section over the finite group of roots of unity. Its
 reduction is a nonzero scalar times the identity. -/
-private theorem equivariant_lift (n : ℕ) (hn : 0 < n) :
+theorem equivariant_lift (n : ℕ) (hn : 0 < n) :
     ∃ (c : ResidueField V) (L : ResidueField V →+ V), c ≠ 0 ∧
       (∀ x, residue V (L x) = c * x) ∧
       ∀ (a : V), a ^ n = 1 → ∀ x, L (residue V a * x) = a * L x := by
