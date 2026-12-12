@@ -16,7 +16,7 @@ namespace E17
 open Matrix
 open scoped ComplexOrder
 
-private theorem test_nonneg {K : Type} [Fintype K] [DecidableEq K]
+theorem test_nonneg {K : Type} [Fintype K] [DecidableEq K]
     {M R : Matrix K K ℂ} (hm : M.PosSemidef) (hr : R.PosSemidef) :
     0 ≤ (M * R).trace := by
   let v : K × K → ℂ := fun u => if u.1 = u.2 then 1 else 0
@@ -24,7 +24,7 @@ private theorem test_nonneg {K : Type} [Fintype K] [DecidableEq K]
   simpa [Matrix.trace, Matrix.mul_apply, dotProduct, Matrix.mulVec, Fintype.sum_prod_type,
     v, Matrix.kronecker, apply_ite (star : ℂ → ℂ), mul_ite, ite_mul] using h
 
-private theorem test_le_trace {K : Type} [Fintype K] [DecidableEq K]
+theorem test_le_trace {K : Type} [Fintype K] [DecidableEq K]
     {M R : Matrix K K ℂ} (hm : (1-M).PosSemidef) (hr : R.PosSemidef) :
     (M * R).trace.re ≤ R.trace.re := by
   have h := (Complex.nonneg_iff.mp (test_nonneg hm hr)).1

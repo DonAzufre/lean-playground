@@ -17,7 +17,7 @@ namespace E17
 open Matrix
 open scoped Kronecker
 
-private theorem round_effect {H J I L : Type} [DecidableEq H] [Fintype J] [Fintype I] [Fintype L]
+theorem round_effect {H J I L : Type} [DecidableEq H] [Fintype J] [Fintype I] [Fintype L]
     {A : I → Matrix J H ℂ} {B : I → L → Matrix J H ℂ}
     (ha : Complete A) (hb : ∀ i, Complete (B i)) :
     ∑ i, ∑ j, (A i ⊗ₖ B i j)ᴴ * (A i ⊗ₖ B i j) = 1 := by
