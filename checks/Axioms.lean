@@ -19,7 +19,11 @@ run_cmd do
       ``A36.algebraic_of_uniform_primePow, ``A36.algebraic_of_uniform_twentyOne,
       ``A36.algebraic_of_uniform_fifteen, ``A36.even_algebraic, ``A36.no_uniform_six,
       ``A36.ideal25_uniform, ``A36.not_phase_ideal25, ``A36.not_both_ratios_of_odd,
-      ``A36.time_eq_zero_of_algebraic] do
+      ``A36.time_eq_zero_of_algebraic, ``GelfondSchneider.gelfond_schneider,
+      ``A36.noMixing_of_patterns, ``A36.noMixing_primePow, ``A36.noMixing_even,
+      ``A36.noMixing15, ``A36.noMixing21, ``A36.noMixing25, ``A36.noMixing_of_lt_33,
+      ``A36.cycleGraph_noMixing, ``A36.mixing_three, ``A36.mixing_four,
+      ``A36.mixing_iff_of_lt_33] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

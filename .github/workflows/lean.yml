@@ -24,5 +24,7 @@ jobs:
         with:
           use-mathlib-cache: true
           build: true
+      - name: Check statements against Mathlib cycle graphs
+        run: lake env lean checks/Statements.lean
       - name: Audit transitive axiom dependencies
         run: lake env lean checks/Axioms.lean
