@@ -1,5 +1,6 @@
 module
 
 public import Diaz.Mirror.gelfond_schneider
+public import Diaz.LindemannWeierstrass
 
-/-! # The logarithmic form of the Gelfond–Schneider theorem -/
+/-! # Transcendence theorems for A36 -/
