@@ -16,21 +16,21 @@ the intervals where the original sequence was too sparse.
 namespace E17
 namespace Estimate
 
-private theorem cert7 (h : Transition) : 0.17923909602010594149820 ≤ D 7 := by
-  apply certify h 16 0.0000586337469721507900000 0.816472643449870012 0.004420925505372179
-    0.016455197743 0.00005863546599748837989238712 (cert5 h) <;> norm_num [poly]
+private theorem cert7 : Derives 7 0.17923909602010594149820 := by
+  apply certify 16 0.0000586337469721507900000 0.816472643449870012 0.004420925505372179
+    0.016455197743 0.00005863546599748837989238712 cert5 <;> norm_num [poly]
 
-private theorem cert14 (h : Transition) : 0.08311810001937634139130 ≤ D 14 := by
-  apply certify h 20 0.0000105911899050750920000 0.784460386335275176 0.002018299922924002
-    0.004840692639 0.00001059124599212291408159533 (cert9 h) <;> norm_num [poly]
+private theorem cert14 : Derives 14 0.08311810001937634139130 := by
+  apply certify 20 0.0000105911899050750920000 0.784460386335275176 0.002018299922924002
+    0.004840692639 0.00001059124599212291408159533 cert9 <;> norm_num [poly]
 
-private theorem cert28 (h : Transition) : 0.04009079381091671356690 ≤ D 28 := by
-  apply certify h 23 0.0000019683645214735643000 0.769799601295270641 0.000895503370471751
-    0.028376183592 0.00000196836645870555111748569 (cert17 h) <;> norm_num [poly]
+private theorem cert28 : Derives 28 0.04009079381091671356690 := by
+  apply certify 23 0.0000019683645214735643000 0.769799601295270641 0.000895503370471751
+    0.028376183592 0.00000196836645870555111748569 cert17 <;> norm_num [poly]
 
-private theorem cert20000000 (h : Transition) : 0.00000005419344002985932 ≤ D 20000000 := by
-  apply certify h 83 0.0000000000000000015243864 0.465560534020368334 0.000000001092694291
-    0.019060403167 0.00000000000000000152438640001 (cert4334933 h) <;> norm_num [poly]
+private theorem cert20000000 : Derives 20000000 0.00000005419344002985932 := by
+  apply certify 83 0.0000000000000000015243864 0.465560534020368334 0.000000001092694291
+    0.019060403167 0.00000000000000000152438640001 cert4334933 <;> norm_num [poly]
 
 private def covered (i : ℕ) : Prop :=
   ∀ d : ℕ, i ≤ d → 1.0838687468 / ((d:ℝ)-13/14) < LOCC d
@@ -61,38 +61,36 @@ private theorem interval {i j : ℕ} {u : ℝ} (hc : u ≤ D i) (hi : 2 ≤ i)
 
 private theorem tail (h : Transition) : covered 137619828 := by
   intro d hd
-  apply lift_lower (cert137619828 h) (by decide) hd
+  apply lift_lower (cert137619828.sound h) (by decide) hd
   have hd' : 137619828 ≤ (d:ℝ) := by exact_mod_cast hd
   norm_num
   linarith
 
 private theorem uniform (h : Transition) : covered 3 := by
-  have h4 := level_four h
-  rw [LOCC_eq (by decide : 2 ≤ 4)] at h4
-  apply interval (j := 4) (cert3 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 5) h4.le (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 7) (cert5 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 9) (cert7 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 14) (cert9 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 17) (cert14 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 28) (cert17 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 34) (cert28 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 70) (cert34 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 145) (cert70 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 303) (cert145 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 636) (cert303 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 1338) (cert636 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 2822) (cert1338 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 5967) (cert2822 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 12660) (cert5967 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 27048) (cert12660 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 58657) (cert27048 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 131585) (cert58657 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 319035) (cert131585 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 926624) (cert319035 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 4334933) (cert926624 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 20000000) (cert4334933 h) (by decide) (by norm_num) (by norm_num)
-  apply interval (j := 137619828) (cert20000000 h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 4) (cert3.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 5) (cert4.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 7) (cert5.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 9) (cert7.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 14) (cert9.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 17) (cert14.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 28) (cert17.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 34) (cert28.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 70) (cert34.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 145) (cert70.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 303) (cert145.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 636) (cert303.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 1338) (cert636.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 2822) (cert1338.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 5967) (cert2822.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 12660) (cert5967.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 27048) (cert12660.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 58657) (cert27048.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 131585) (cert58657.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 319035) (cert131585.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 926624) (cert319035.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 4334933) (cert926624.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 20000000) (cert4334933.sound h) (by decide) (by norm_num) (by norm_num)
+  apply interval (j := 137619828) (cert20000000.sound h) (by decide) (by norm_num) (by norm_num)
   exact tail h
 
 end Estimate
