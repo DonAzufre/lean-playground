@@ -253,3 +253,13 @@ example (n k : ℕ) (S : Bi (Fin (2^k))) (h : Run (Fin (2^k)) (copies 4 n) S) :
 #print axioms E17.four_budget
 #print axioms E17.four_sep_score
 #print axioms E17.Run.four_bell_bound
+
+/-- The comparison only separates the two outer bounds. -/
+example (n : ℕ) (hn : 0 < n) :
+    sSup (Merge.steeringRates n) ≤ actual 3 ∧ actual 3 ≤ fixedRate sepBlock ∧
+    sSup (Merge.steeringRates n) + 0.0594 < fixedRate sepBlock := by
+  obtain ⟨h₁, h₂⟩ := steering_sep_gap n hn
+  exact ⟨Merge.steering_le_LOCC n hn, LOCC_le_sep, h₁.trans_le h₂⟩
+
+#print axioms E17.LOCC_le_sep
+#print axioms E17.steering_sep_gap

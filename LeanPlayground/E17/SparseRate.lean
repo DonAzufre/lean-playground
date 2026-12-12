@@ -93,7 +93,7 @@ theorem sparseBlock.to_sep {n k : ℕ} {δ : ℝ} (h : sparseBlock 3 n k δ) : s
       e.sum_comp fun i => act (A i) (B i) (copies 3 n)]
     exact hc
 
-private theorem sep_bounded :
+theorem sep_bounded :
     BddAbove (insert 0 {r : ℝ | 0 ≤ r ∧ ∀ δ : ℝ, 0 < δ →
       ∀ᶠ n : ℕ in atTop, sepBlock n ⌊r * n⌋₊ δ}) := by
   let u := (3 * Real.log 3 - Real.log 4) / (4 * Real.log 2)
