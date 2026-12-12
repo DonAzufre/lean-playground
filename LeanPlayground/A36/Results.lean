@@ -24,6 +24,7 @@ public import LeanPlayground.A36.HalfRank.Totient
 public import LeanPlayground.A36.Flags.Three
 public import LeanPlayground.A36.Flags.Four
 public import LeanPlayground.A36.Flags.FiveShape
+public import LeanPlayground.A36.Rows.Exclude
 public import LeanPlayground.A36.Flags.Coordinates
 public import LeanPlayground.A36.Flags.Primitive
 public import LeanPlayground.A36.Flags.MDS
@@ -309,6 +310,35 @@ theorem noMixing_of_lt_85085 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 85085
   by_contra! hu
   exact hi.not_ge (factor_threshold_of_mixing lo j hu).2.2.2.1
 
+/-- All remaining orders have at least six distinct odd prime factors. -/
+theorem six_primes_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
+    Odd n ∧ 6 ≤ n.primeFactors.card ∧ 255255 ≤ n ∧ Flags.Obstruction n := by
+  obtain ⟨ho,h5,_,_,h⟩ := factor_threshold_of_mixing hn j hu
+  have h6 : 6 ≤ n.primeFactors.card := by
+    by_contra! hc
+    exact Rows.no_five hn ho (by omega) h
+  exact ⟨ho,h6,Flags.shape_six hn ho h6,h⟩
+
+theorem noMixing_five_factors {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    (h : Even n ∨ n.primeFactors.card ≤ 5) : NoMixing n := by
+  intro t j
+  by_contra! hu
+  obtain ⟨ho,h6,_⟩ := six_primes_of_mixing hn j hu
+  exact h.elim (Nat.not_even_iff_odd.mpr ho) (by omega)
+
+theorem cycleGraph_noMixing_five_factors {n : ℕ} (hn : 5 ≤ n)
+    (h : Even n ∨ n.primeFactors.card ≤ 5) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
+  have : NeZero n := ⟨by omega⟩
+  exact (noMixing_five_factors hn h).cycleGraph (by omega) t j
+
+theorem noMixing_of_lt_255255 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 255255) : NoMixing n := by
+  intro t j
+  by_contra! hu
+  exact hi.not_ge (six_primes_of_mixing lo j hu).2.2.1
+
 /-- The original finite coverage check, retained independently of later cases. -/
 theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : NoMixing n := by
   have cover : ∀ m ∈ List.range 33, 5 ≤ m →
@@ -347,17 +377,22 @@ theorem mixing_four (j i : ZMod 4) :
     ‖transition 4 (π / 4) i j‖ ^ 2 = 1 / (4 : ℝ) :=
   (transition_uniform_iff _ j).mpr uniform_four i
 
-/-- Complete classification through length 85084, from any specified starting vertex. -/
-theorem mixing_iff_of_lt_85085 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 85085) (j : ZMod n) :
+/-- Complete classification through length 255254, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_255255 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 255255) (j : ZMod n) :
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
   constructor
   · rintro ⟨t, ht⟩
     by_contra h
-    obtain ⟨i, hi⟩ := noMixing_of_lt_85085 (by omega) hi t j
+    obtain ⟨i, hi⟩ := noMixing_of_lt_255255 (by omega) hi t j
     exact hi (ht i)
   · rintro (rfl | rfl)
     · exact ⟨2 * π / 9, by simpa using mixing_three j⟩
     · exact ⟨π / 4, by simpa using mixing_four j⟩
+
+/-- Complete classification through length 85084, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_85085 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 85085) (j : ZMod n) :
+    (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  mixing_iff_of_lt_255255 lo (by omega) j
 
 /-- Complete classification through length 1154, from any specified starting vertex. -/
 theorem mixing_iff_of_lt_1155 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 1155) (j : ZMod n) :
@@ -388,9 +423,9 @@ theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
   mixing_iff_of_lt_77 lo (by omega) j
 
-/-- Classification through 85084 in the all-vertices formulation of A36.
+/-- Classification through 255254 in the all-vertices formulation of A36.
 The witnessing time is common to all starting vertices. -/
-theorem cycleGraph_mixing_iff_of_lt_85085 {n : ℕ} (lo : 3 ≤ n) (hi : n < 85085) :
+theorem cycleGraph_mixing_iff_of_lt_255255 {n : ℕ} (lo : 3 ≤ n) (hi : n < 255255) :
     (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
         1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
@@ -398,7 +433,7 @@ theorem cycleGraph_mixing_iff_of_lt_85085 {n : ℕ} (lo : 3 ≤ n) (hi : n < 850
   · rintro ⟨t, ht⟩
     by_contra h
     have : NeZero n := ⟨by omega⟩
-    obtain ⟨i, hi⟩ := (noMixing_of_lt_85085 (by omega) hi).cycleGraph lo t 0
+    obtain ⟨i, hi⟩ := (noMixing_of_lt_255255 (by omega) hi).cycleGraph lo t 0
     exact hi (ht i 0)
   · rintro (rfl | rfl)
     · refine ⟨2 * π / 9, fun i j => ?_⟩
@@ -407,6 +442,14 @@ theorem cycleGraph_mixing_iff_of_lt_85085 {n : ℕ} (lo : 3 ≤ n) (hi : n < 850
     · refine ⟨π / 4, fun i j => ?_⟩
       rw [show (SimpleGraph.cycleGraph 4).adjMatrix ℂ = adjacency 4 from adjacency_cycleGraph 1]
       simpa only [Nat.cast_ofNat, transition] using! mixing_four j i
+
+/-- Classification through 85084 in the all-vertices formulation of A36.
+The witnessing time is common to all starting vertices. -/
+theorem cycleGraph_mixing_iff_of_lt_85085 {n : ℕ} (lo : 3 ≤ n) (hi : n < 85085) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  cycleGraph_mixing_iff_of_lt_255255 lo (by omega)
 
 /-- Classification through 1154 in the all-vertices formulation of A36.
 The witnessing time is common to all starting vertices. -/
