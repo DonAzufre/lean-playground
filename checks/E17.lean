@@ -309,3 +309,64 @@ example : ∃ R : ℝ, R < Real.log (81/8)/(5*Real.log 2) ∧
 #print axioms E17.length_three
 #print axioms E17.length_four
 #print axioms E17.LengthBound.eventually_impossible
+
+example : actual 3 ≤ qutritThreshold ∧ fixedRate sepBlock ≤ qutritThreshold ∧
+    qutritThreshold < 0.667970000439 ∧ 0.667970000439 < Real.log (81/8)/(5*Real.log 2) :=
+  ⟨explicit_qutrit.1, explicit_qutrit.2, qutrit_threshold_lt, Refine.decimal_improves⟩
+
+example {n k : ℕ} {δ : ℝ} (hδ : δ < 1) (h : preparesClosure 3 n k δ) :
+    (k:ℝ) ≤ n * qutritThreshold - Real.log (1-δ)/Real.log 2 :=
+  length_qutrit hδ h
+
+example : actual 4 < Real.log (24/5)/(4*Real.log 2) :=
+  four_upper.trans_lt four_improves
+
+#print axioms E17.Refine.sharp_star
+#print axioms E17.Refine.sweep_gap
+#print axioms E17.Refine.speed
+#print axioms E17.Refine.sweep_count
+#print axioms E17.Refine.aggregate_cost
+#print axioms E17.Refine.base_eq
+#print axioms E17.Refine.explicit_decay
+#print axioms E17.Refine.rate_decimal
+#print axioms E17.Refine.decimal_improves
+#print axioms E17.explicit_qutrit
+#print axioms E17.length_qutrit
+#print axioms E17.explicit_sep_score
+#print axioms E17.Run.explicit_bell_bound
+#print axioms E17.qutrit_threshold_lt
+#print axioms E17.four_improves
+
+example {d c : ℕ} (hc : 2 ≤ c) (hd : c < d) :
+    fixedRate (Box.frontPrepares d c) = ((c:ℝ)-1)/(d-1) * actual c ∧
+    fixedRate (Box.frontPrepares d c) < actual d :=
+  ⟨Box.operational_rate hc hd, Box.rate_lt hc hd⟩
+
+example : fixedRate (Box.frontPrepares 3 2) = 1/2 ∧
+    fixedRate (Box.frontPrepares 3 2) + 0.0255045858 < actual 3 := by
+  rw [Box.binary_rate (by decide : 2 < 3)]
+  constructor
+  · norm_num
+  · change _ < LOCC 3
+    push_cast
+    linarith only [merged_lower.1]
+
+#print axioms E17.Box.twirl
+#print axioms E17.Box.filter_bound
+#print axioms E17.Box.split
+#print axioms E17.Box.Bound.step
+#print axioms E17.Box.Front.average_le
+#print axioms E17.Box.collect_adaptive
+#print axioms E17.Box.optimum_eq
+#print axioms E17.Box.cap
+#print axioms E17.Box.Front.converse
+#print axioms E17.Box.reverse_transfer
+#print axioms E17.Box.upper
+#print axioms E17.Box.collect_front
+#print axioms E17.Box.fixedRate_eq
+#print axioms E17.Box.rate_eq
+#print axioms E17.Box.operational_rate
+#print axioms E17.Box.rate_lt
+#print axioms E17.Box.binary_rate
+#print axioms E17.Box.binary_score
+#print axioms E17.Box.binary_upper
