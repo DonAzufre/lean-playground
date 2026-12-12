@@ -23,7 +23,15 @@ run_cmd do
       ``A36.noMixing_of_patterns, ``A36.noMixing_primePow, ``A36.noMixing_even,
       ``A36.noMixing15, ``A36.noMixing21, ``A36.noMixing25, ``A36.noMixing_of_lt_33,
       ``A36.cycleGraph_noMixing, ``A36.mixing_three, ``A36.mixing_four,
-      ``A36.mixing_iff_of_lt_33] do
+      ``A36.mixing_iff_of_lt_33,
+      ``A36.Balance.balance, ``A36.Balance.allLevels, ``A36.algebraic_zero_ratio,
+      ``A36.fourier_cut, ``A36.face, ``A36.witness_of_mixing,
+      ``A36.ThreePrime.collapsePower, ``A36.ThreePrime.transfer, ``A36.ThreePrime.algebraic,
+      ``A36.noMixing_three_mul_primePow, ``A36.noMixing33,
+      ``A36.Cycle35.count, ``A36.Cycle35.transfer, ``A36.Cycle35.algebraic, ``A36.noMixing35,
+      ``A36.FiveThree.impossible, ``A36.FiveThree.transfer, ``A36.FiveThree.algebraic,
+      ``A36.noMixing_five_mul_three_pow, ``A36.noMixing45, ``A36.noMixing_supported,
+      ``A36.noMixing_of_lt_55, ``A36.mixing_iff_of_lt_55] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

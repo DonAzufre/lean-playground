@@ -26,3 +26,28 @@ example (t : ℝ) (j : Fin 27) :
       ≠ 1 / (27 : ℝ) := by
   have h : A36.NoMixing 27 := A36.noMixing_primePow (by decide +kernel) (by decide)
   simpa only [Nat.cast_ofNat] using h.cycleGraph (by decide) t j
+
+example {m : ℕ} (hp : IsPrimePow m) (t : ℝ) (j : Fin (3 * m)) :
+    ∃ i : Fin (3 * m), ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (cycleGraph (3 * m)).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / ((3 * m : ℕ) : ℝ) := by
+  have hm : 1 < m := hp.one_lt
+  exact A36.cycleGraph_noMixing (by omega) (.inr (.inr (.inl ⟨m, hp, rfl⟩))) t j
+
+example (k : ℕ) (t : ℝ) (j : Fin (5 * 3 ^ k)) :
+    ∃ i : Fin (5 * 3 ^ k), ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (cycleGraph (5 * 3 ^ k)).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / ((5 * 3 ^ k : ℕ) : ℝ) := by
+  have : 0 < 3 ^ k := by positivity
+  exact (A36.noMixing_five_mul_three_pow k).cycleGraph (by omega) t j
+
+example (t : ℝ) (j : Fin 35) :
+    ∃ i : Fin 35, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph 35).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (35 : ℝ) := by
+  simpa only [Nat.cast_ofNat] using A36.noMixing35.cycleGraph (by decide) t j
+
+example {n : ℕ} (lo : 5 ≤ n) (hi : n < 55) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (n : ℝ) := by
+  have : NeZero n := ⟨by omega⟩
+  exact (A36.noMixing_of_lt_55 lo hi).cycleGraph (by omega) t j
