@@ -121,3 +121,27 @@ example : ∃ x : ℝ, 1 < (2079:ℝ)/2066 ∧ (2079:ℝ)/2066 ≤ x ∧ x ≤ 2
 #print axioms E17.strict_all
 #print axioms E17.higher_interval
 #print axioms E17.limit_interval
+
+example (d e : ℕ) (hd : 2 ≤ d) (he : d < e) :
+    ((d:ℝ)-1) * actual d < ((e:ℝ)-1) * actual e :=
+  LOCC_strict hd (hd.trans he.le) he
+
+example (d : ℕ) (hd : 2 ≤ d) :
+    ((d:ℝ)-1) * actual d < sSup ((fun i : ℕ => ((i:ℝ)-1) * actual i) '' Set.Ici 2) := by
+  rw [← show L = sSup ((fun i : ℕ => ((i:ℝ)-1) * actual i) '' Set.Ici 2) from limit_supremum]
+  exact below_limit hd
+
+#print axioms E17.Weak.Lift.produce
+#print axioms E17.Weak.Lift.prob_gain
+#print axioms E17.Weak.Lift.transfer
+#print axioms E17.distill_step_strict
+#print axioms E17.LOCC_strict
+#print axioms E17.below_limit
+#print axioms E17.limit_supremum
+
+example : ∃ x : ℝ, (2079:ℝ)/2066 < x ∧ x ≤ 2 / Real.log 2 ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*actual d) atTop (𝓝 x) :=
+  ⟨L, limit_gap, convergence.2.1, LOCC_convergence⟩
+
+#print axioms E17.limit_gap
+#print axioms E17.bounds
