@@ -1,6 +1,6 @@
 # 混合因子环长的证明
 
-[第一篇导读](A36.md) 解释了相位、自相关与全时刻排除。这里证明 $3p^k$、$5\cdot3^k$、$7\cdot3^k$ 及 35、55 点环的结论，并说明在一般环长上能保留哪些限制。记 $F$ 为未归一化的正号离散傅里叶变换，$w(u)$ 为向量的非零项数。下文用到两次不同的约化。
+[第一篇导读](A36.md) 解释了相位、自相关与全时刻排除。这里证明 $3p^k$、$5\cdot3^k$、$7\cdot3^k$ 及 35、55、65 点环的结论，并说明在一般环长上能保留哪些限制。记 $F$ 为未归一化的正号离散傅里叶变换，$w(u)$ 为向量的非零项数。下文用到两次不同的约化。
 
 ## 1. 第一次约化保留非零项数
 
@@ -116,9 +116,38 @@ $$
 
 **两端不能同时成立。** 对最低层重复分类，得到非零 $b$ 使 $U_b>2d$ 且 $U_{3b}>d$。模 7 的非零元素按正负号只有三对，乘 3 循环置换这三对。所以必有 $b=\pm a$、$b=\pm3a$ 或 $3b=\pm a$，每种情形都与 $T_l+U_l\le3d$ 矛盾。两次约化所选的三列块可以不同。见 [Paired](../LeanPlayground/A36/SevenThree/Paired.lean)。指数为零的 $C_7$ 由素数幂定理处理。
 
-## 8. 一般环长还缺什么
+## 8. 65 点环
+
+$65=5\cdot13$ 仍可使用[五行的公共不等式](../LeanPlayground/A36/FiveRows/Support.lean)。困难在于实际存在满足这些计数条件的支撑。证明先确定这个支撑的形状，再同时使用两个极端的傅里叶系数。
+
+### 8.1 在特征 13 下找出列支撑
+
+排列五阶根后记宽度为 $a,b,c,c,b$，其中 $b\ge c$，$a+2b+2c\le26$。[列计数](../LeanPlayground/A36/Cycle65/Enumeration.lean) 给出[四种情形](../LeanPlayground/A36/Cycle65/Cases.lean)。这里需要保留列的位置。将每一行的十三个值插值成次数至多 12 的多项式。循环差分使非零行的宽度恰等于插值次数加一。若非零项数加宽度恰为 14，全部根都在 $\mathbb F_{13}$，因此首一化后的系数都在 $\mathbb F_{13}$。见 [Interpolation](../LeanPlayground/A36/Cycle65/Interpolation.lean)。
+
+[NonQR](../LeanPlayground/A36/Cycle65/NonQR.lean) 逐项分析这些插值系数。最大宽度为 9 时，两对行都被迫是偶函数，各行五项，导致中央列有四项。最大宽度为 8 时要消去常量或二次的偶部，其中 [OddTest](../LeanPlayground/A36/Cycle65/OddTest.lean) 用三阶和五阶矩检查六对列的 64 种符号选择。宽度为 11 的分支由 [Eleven](../LeanPlayground/A36/Cycle65/Eleven.lean) 排除。
+
+余下第零行为空，第 1 行和第 2 行均为奇函数，各占六列且互不相交。[Quadratic](../LeanPlayground/A36/Cycle65/Quadratic.lean) 利用窄模式的奇次矩推出，存在 $\varepsilon\in\{1,-1\}$，两行的支撑分别为 $j^6=\varepsilon$ 和 $j^6=-\varepsilon$。这正是模 13 的非零平方与非平方两类，顺序可交换。由行上界六项，第一次约化的这两行已经饱和。回到特征零时，可额外出现的只有中心 $(0,0)$。见 [Support](../LeanPlayground/A36/Cycle65/Support.lean)。
+
+### 8.2 两个极端的频率冲突
+
+四个非零行各有六个最大值 $M$，因此每行第零列的值至多为 $(LM)^{-6}$。全列乘积为 1，得到 $(LM)^{24}\le M$。这保证最低层的行、列也分别至多有六项和两项。于是可以在两端使用同一套论证。见 [Extremes](../LeanPlayground/A36/Cycle65/Extremes.lean)。
+
+非零模式中一对至少有八项，另一对至少有两项，故零频率片至多有五项，窄的一对各至多四项。[Odd](../LeanPlayground/A36/Cycle65/Odd.lean) 单独缩放各列之和，用它与窄模式偶部之间的关系再做一次模 13 约化。次数界迫使各列之和都为零，进而中心为空，同列的两个值互为相反数。两对频率片各取一个代表，记宽的为 $x$、窄的为 $y$，它们均为奇函数且 $w(x)+w(y)=12$。
+
+记 $\chi$ 为模 13 的二次特征。两种行支撑之间的切换在傅里叶侧表现为与 $\chi$ 卷积。[Gauss](../LeanPlayground/A36/Cycle65/Gauss.lean) 和 [Paley](../LeanPlayground/A36/Cycle65/Paley.lean) 给出某个模 13 约化为零的数 $d$，使得
+
+$$
+x_i=0\quad\Longleftrightarrow\quad
+d y_i+\sum_j\chi(i-j)y_j=0.
+$$
+
+把相反的下标合并，得到矩阵 $L_{ij}=\chi(i-j)-\chi(i+j)$。若 $y$ 只有一对非零项，则 $x$ 只有八项，合计小于 12。所以窄片恰有两对。两端的宽片若在相同频率，各八项无法在十三个位置中互不相交。若宽窄交换，则一端的两对窄片支撑必须落在另一端宽片的零点中，反过来也一样。由此选出的二阶子式必须为零，而[内核核验的有限引理](../LeanPlayground/A36/Cycle65/MinorCheck.lean) 证明相应子式模 13 非零。完整拼接见 [Minor](../LeanPlayground/A36/Cycle65/Minor.lean)、[Joint](../LeanPlayground/A36/Cycle65/Joint.lean) 和 [Algebraicity](../LeanPlayground/A36/Cycle65/Algebraicity.lean)。
+
+## 9. 一般环长还缺什么
 
 [AllLevels](../LeanPlayground/A36/AllLevels.lean) 对每个阈值都给出计数相等。使用特征零赋值球上的有理线性投影，对单位根作用求和，再代入第 1 节的等式。若原向量与其变换都是偶函数，且 $n$ 为奇数，则只有下标零没有配对。阈值计数的奇偶性决定零下标是否在这一侧。因此 $(Fz)_0$ 和 $z_0$ 对所有这些赋值的大小相等。若其商超越，可选赋值将它送入极大理想，矛盾。由此得到 [零频比值的代数性](../LeanPlayground/A36/ZeroRatio.lean)。
+
+[LayerPairing](../LeanPlayground/A36/LayerPairing.lean) 把第 1 节的倒数配对保留到每一个赋值层。在两侧取同一个阈值，测试向量和它的傅里叶变换只需分别在对应阈值以上或恰在该层有支撑。把测试向量提升后代入配对等式，阈值以上的项在约化时消失，留下的只有该层的商。在最高层，这对所有不扩大两侧支撑的测试向量都成立。
 
 [Separation](../LeanPlayground/A36/Separation.lean) 给出另一条判据。任取三个不同的特征值 $\lambda_a,\lambda_b,\lambda_c$。奇数环上两个谱间隙之比代数且无理，因此在非零时刻，$z_a/z_b$ 和 $z_a/z_c$ 至少一个超越。假设前者超越，选赋值使 $v(z_a)<v(z_b)$。用 $v(z_a)$ 切分所有坐标，可以找到两个偶向量满足以下条件。
 

@@ -4,9 +4,9 @@
 
 对环图 $C_n$ 的邻接矩阵 $A$，令 $U(t)=\exp(itA)$。从顶点 $j$ 出发，时刻 $t$ 在顶点 $i$ 的概率是 $|U(t)_{ij}|^2$。[A36](https://openquantumproblems.com/p/A36) 问哪些环长能使全部概率同时等于 $1/n$。
 
-**Lean 已证明，$3\le n\le64$ 时，恰好 $C_3$ 和 $C_4$ 能精确均匀混合。** 对更大的环长，下表的五个无限族仍然适用。证明覆盖题面单列的 $C_{21}$、$C_{3p}$（素数 $p\ge5$）和 $C_{p^k}$（$k\ge2$，$n\ge5$）三个子目标。
+**Lean 已证明，$3\le n\le76$ 时，恰好 $C_3$ 和 $C_4$ 能精确均匀混合。** 对更大的环长，下表的五个无限族仍然适用。证明覆盖题面单列的 $C_{21}$、$C_{3p}$（素数 $p\ge5$）和 $C_{p^k}$（$k\ge2$，$n\ge5$）三个子目标。
 
-**A36 一般猜想尚未证完。** 最小未被下述全时刻定理覆盖的环长是 $65=5\times13$。对任何环长 $n\ge3$，非零实代数数时刻的每个转移概率都是超越数。因而剩下的情形只涉及某些奇合数环长和超越数时刻。这里讨论精确相等，不判定能否任意逼近均匀分布，也不主张文献首创性。
+**A36 一般猜想尚未证完。** 最小未被下述全时刻定理覆盖的环长是 $77=7\times11$。对任何环长 $n\ge3$，非零实代数数时刻的每个转移概率都是超越数。因而剩下的情形只涉及某些奇合数环长和超越数时刻。这里讨论精确相等，不判定能否任意逼近均匀分布，也不主张文献首创性。
 
 | 环长或条件 | 结论 | Lean 定理 |
 | --- | --- | --- |
@@ -16,13 +16,13 @@
 | $3p^k$，$p$ 为素数，$k\ge1$ | 同上，含 $15$、$21$、$33$ | `A36.noMixing_three_mul_primePow` |
 | $5\cdot3^k$，$k\ge0$ | 同上，含 $45$ | `A36.noMixing_five_mul_three_pow` |
 | $7\cdot3^k$，$k\ge0$ | 同上，含 $63$、$189$ | `A36.noMixing_seven_mul_three_pow` |
-| $35$、$55$ | 同上 | `A36.noMixing35`、`A36.noMixing55` |
-| $3\le n<65$ | 完整分类，所有起点共用一个时刻 | `A36.cycleGraph_mixing_iff_of_lt_65` |
+| $35$、$55$、$65$ | 同上 | `A36.noMixing35`、`A36.noMixing55`、`A36.noMixing65` |
+| $3\le n<77$ | 完整分类，所有起点共用一个时刻 | `A36.cycleGraph_mixing_iff_of_lt_77` |
 | $n\ge3$、$t\ne0$ 且 $t$ 代数 | 任意一项概率都超越 | [`A36.cycleGraph_transcendental_probability`](LeanPlayground/A36/AlgebraicTime.lean) |
 
 ## 如何阅读证明
 
-从 [Results.lean](LeanPlayground/A36/Results.lean) 的 `A36.cycleGraph_mixing_iff_of_lt_65` 和 `A36.cycleGraph_noMixing` 开始。前者给出有限范围内的完整分类。后者对上表的环长族给出全时刻结论，直接使用 mathlib 的图、矩阵及指数函数。它通过 [CycleGraph.lean](LeanPlayground/A36/CycleGraph.lean) 把下面的定义转写为标准环图的表述。量词覆盖所有实数时刻和所有起点。
+从 [Results.lean](LeanPlayground/A36/Results.lean) 的 `A36.cycleGraph_mixing_iff_of_lt_77` 和 `A36.cycleGraph_noMixing` 开始。前者给出有限范围内的完整分类。后者对上表的环长族给出全时刻结论，直接使用 mathlib 的图、矩阵及指数函数。它通过 [CycleGraph.lean](LeanPlayground/A36/CycleGraph.lean) 把下面的定义转写为标准环图的表述。量词覆盖所有实数时刻和所有起点。
 
 ```lean
 def NoMixing (n : ℕ) [NeZero n] : Prop :=
@@ -45,6 +45,8 @@ def NoMixing (n : ℕ) [NeZero n] : Prop :=
 | [ThreePrime](LeanPlayground/A36/ThreePrime/) · [Ternary](LeanPlayground/A36/Ternary/) | 傅里叶分块、两端支撑互斥与三列块的矩条件 |
 | [FiveThree](LeanPlayground/A36/FiveThree/) · [SevenThree](LeanPlayground/A36/SevenThree/) | 五倍与七倍三的幂 |
 | [PrimeGrid](LeanPlayground/A36/PrimeGrid.lean) · [Cycle35](LeanPlayground/A36/Cycle35/) · [Cycle55](LeanPlayground/A36/Cycle55/) | 素数特征下的宽度、行列计数与支撑排除 |
+| [FiveRows](LeanPlayground/A36/FiveRows/) · [Cycle65](LeanPlayground/A36/Cycle65/) | 五行的通用支撑界与 65 点环的二次特征卷积 |
+| [LayerPairing](LeanPlayground/A36/LayerPairing.lean) | 各赋值层上的倒数配对 |
 | [Uncertainty](LeanPlayground/A36/Uncertainty.lean) · [Separation](LeanPlayground/A36/Separation.lean) | 稀疏支撑、谱分离与互补支撑判据 |
 | [AlgebraicTime](LeanPlayground/A36/AlgebraicTime.lean) | 所有环长在非零代数时刻的转移概率 |
 | [vendor/diaz](vendor/diaz/) | 盖尔丰德–施奈德与林德曼–魏尔斯特拉斯定理的 Lean 证明、上游版本与许可证 |
