@@ -1,26 +1,28 @@
-import LeanPlayground.A36.Cycle21.Labels
+import LeanPlayground.A36.Patterns.Labels
 
 /-!
-# Parallel truth tables for labels on the 21-cycle
+# Parallel truth tables for reflection-symmetric labels
 
-A natural number stores a table of `3^11` bits. The kernel can evaluate
+A natural number stores a table of `3^(n/2+1)` bits. The kernel can evaluate
 bitwise operations on such numbers directly. Each bit corresponds to one
-assignment of the eleven labels. The proof of `of_table_eq` below ensures
+assignment of the independent labels. The proof of `of_table_eq` below ensures
 that checking a single equality of naturals checks *every* assignment.
 -/
 
-namespace A36.Cycle21
+namespace A36.Patterns
 
-inductive Formula where
-  | atom (i : Fin 11) (m : Mark)
+inductive Formula (n : Nat) where
+  | atom (i : Fin (n / 2 + 1)) (m : Mark)
   | yes
-  | both (p q : Formula)
-  | either (p q : Formula)
-  | neg (p : Formula)
+  | both (p q : Formula n)
+  | either (p q : Formula n)
+  | neg (p : Formula n)
 
 namespace Formula
 
-def eval (s : Labels) : Formula → Bool
+variable {n : Nat}
+
+def eval (s : Labels n) : Formula n → Bool
   | atom i m => decide (s i = m)
   | yes => true
   | both p q => eval s p && eval s q
@@ -38,7 +40,7 @@ private theorem join_bits (n a b c i : Nat)
     (join n a b c).testBit i =
     if i < n then a.testBit i
     else if i < n + n then b.testBit (i - n)
-    else if i < n + n+n then c.testBit (i - (n + n))
+    else if i < n + n + n then c.testBit (i - (n + n))
     else false := by
   simp only [join, Nat.testBit_or, Nat.testBit_shiftLeft]
   split
@@ -56,7 +58,7 @@ private def block (n : Nat) (m v : Mark) : Nat :=
 
 /-- Atomic test on a partial list of indices. Adding a new index triples
 the truth table, repeating old columns and interleaving a new one. -/
-private def column : List (Fin 11) → Fin 11 → Mark → Nat
+private def column : List (Fin (n / 2 + 1)) → Fin (n / 2 + 1) → Mark → Nat
   | [], _, _ => 0
   | x :: xs, i, m =>
     let n := 3 ^ xs.length
@@ -70,7 +72,7 @@ private theorem block_bound (n : Nat) (m v : Mark) (j : Nat) (h : j ≥ n) :
   unfold block
   split <;> simp [Nat.testBit_two_pow_sub_one, Nat.not_lt_of_ge h]
 
-private theorem column_bound (xs : List (Fin 11)) (i : Fin 11) (m : Mark)
+private theorem column_bound (xs : List (Fin (n / 2 + 1))) (i : Fin (n / 2 + 1)) (m : Mark)
     (j : Nat) (h : j ≥ 3 ^ xs.length) : (column xs i m).testBit j = false := by
   induction xs generalizing j with
   | nil => simp [column]
@@ -108,10 +110,10 @@ private theorem join_bit (n a b c j : Nat) (m : Mark) (hj : j < n)
   · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
 
-private theorem row (xs : List (Fin 11)) (s : Labels) :
+private theorem row (xs : List (Fin (n / 2 + 1))) (s : Labels n) :
     ∃ j < 3 ^ xs.length, ∀ i ∈ xs, ∀ m, (column xs i m).testBit j = decide (s i = m) := by
   induction xs with
-  | nil => exact ⟨0, by decide, by simp⟩
+  | nil => exact ⟨0, by simp, by simp⟩
   | cons x xs ih =>
     obtain ⟨j, hj, hj'⟩ := ih
     refine ⟨j + offset (3 ^ xs.length) (s x), ?_, ?_⟩
@@ -130,19 +132,18 @@ private theorem row (xs : List (Fin 11)) (s : Labels) :
       rw [join_bit _ _ _ _ _ _ hj hb hb hb]
       cases s x <;> exact hit
 
-def table : Formula → Nat
-  | atom i m => column (List.finRange 11) i m
-  | yes => 2 ^ (3 ^ 11) - 1
+def table : Formula n → Nat
+  | atom i m => column (List.finRange (n / 2 + 1)) i m
+  | yes => 2 ^ (3 ^ (n / 2 + 1)) - 1
   | both p q => table p &&& table q
   | either p q => table p ||| table q
-  | neg p => (2 ^ (3 ^ 11) - 1) ^^^ table p
+  | neg p => (2 ^ (3 ^ (n / 2 + 1)) - 1) ^^^ table p
 
-set_option exponentiation.threshold 177147 in
-theorem of_table_eq {p q : Formula} (h : table p = table q) (s : Labels) :
+theorem of_table_eq {p q : Formula n} (h : table p = table q) (s : Labels n) :
     eval s p = eval s q := by
-  obtain ⟨j, hj, hcol⟩ := row (List.finRange 11) s
+  obtain ⟨j, hj, hcol⟩ := row (List.finRange (n / 2 + 1)) s
   rw [List.length_finRange] at hj
-  have spec (f : Formula) : (table f).testBit j = eval s f := by
+  have spec (f : Formula n) : (table f).testBit j = eval s f := by
     induction f with
     | atom i m => exact hcol i (List.mem_finRange i) m
     | yes => rw [table, Nat.testBit_two_pow_sub_one, decide_eq_true hj, eval]
@@ -153,4 +154,4 @@ theorem of_table_eq {p q : Formula} (h : table p = table q) (s : Labels) :
   rw [← spec p, h, spec q]
 
 end Formula
-end A36.Cycle21
+end A36.Patterns

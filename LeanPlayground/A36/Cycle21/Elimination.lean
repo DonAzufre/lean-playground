@@ -15,11 +15,11 @@ every characteristic, with no estimates on the rates of convergence.
 
 namespace A36.Cycle21
 
-open Mark
+open Patterns Patterns.Mark
 
 variable {K : Type*} [Field K]
 
-private def label (s : Labels) (i : ZMod 21) : Mark := s (fold i.val)
+private def label (s : Labels 21) (i : ZMod 21) : Mark := s (fold 21 i.val)
 
 private theorem eliminate_rep (f g : ZMod 21 → K)
     (sf : ∀ i, f (-i) = f i) (sg : ∀ i, g (-i) = g i)
@@ -72,20 +72,20 @@ private theorem eliminate_reindexed (u : ℕ) (hu : u ∈ multipliers)
     rfl
 
 /-- A surviving label vector cannot support the two reduced vectors. -/
-theorem eliminate (s : Labels) (hs : survives s) (f g : ZMod 21 → K)
+theorem eliminate (s : Labels 21) (hs : survives [3, 7] s) (f g : ZMod 21 → K)
     (sf : ∀ i, f (-i) = f i) (sg : ∀ i, g (-i) = g i)
-    (hf : ∀ i, f i ≠ 0 ↔ s (fold i.val) = high)
-    (hg : ∀ i, g i ≠ 0 ↔ s (fold i.val) = low)
+    (hf : ∀ i, f i ≠ 0 ↔ s (fold 21 i.val) = high)
+    (hg : ∀ i, g i ≠ 0 ↔ s (fold 21 i.val) = low)
     (hc : ∀ r, ∑ j, f (j + r) * g j = 0) : False := by
   obtain ⟨u, hu, rfl | rfl⟩ := (classification s).mp hs
   · exact eliminate_reindexed u hu f g sf sg hf hg hc
   apply eliminate_reindexed u hu g f sg sf
   · intro i
     rw [hg, label, invert]
-    cases reindex u representative (fold i.val) <;> decide
+    cases reindex u representative (fold 21 i.val) <;> decide
   · intro i
     rw [hf, label, invert]
-    cases reindex u representative (fold i.val) <;> decide
+    cases reindex u representative (fold 21 i.val) <;> decide
   · intro r
     refine Eq.trans ?_ (hc (-r))
     refine Fintype.sum_equiv (Equiv.addRight r) _ _ fun i => ?_
