@@ -17,7 +17,9 @@ namespace A36.Flags
 
 open Finset IsLocalRing ThreePrime
 
-private theorem triangular {ι κ : Type*} [Fintype ι] [LinearOrder ι] (f : ι → κ → ℂ)
+/-- A distinct witness coordinate, annihilated by all later vectors,
+makes a finite ordered family linearly independent. -/
+theorem triangular {ι κ : Type*} [Fintype ι] [LinearOrder ι] (f : ι → κ → ℂ)
     (h : ∀ i, ∃ j, f i j ≠ 0 ∧ ∀ k > i, f k j = 0) :
     LinearIndependent ℂ f := by
   classical
