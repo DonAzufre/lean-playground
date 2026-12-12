@@ -97,6 +97,13 @@ private theorem cert3 (h : Transition) : 0.52550458580977127426357 ≤ D 3 := by
   rw [distill_two, mul_one] at ht
   exact qutrit_certificate.trans ht
 
+/-- An additional branch of the comparison, from dimension four to three. -/
+theorem level_four (h : Transition) : 0.3546815935 < LOCC 4 := by
+  rw [LOCC_eq (by decide : 2 ≤ 4)]
+  refine lt_of_lt_of_le (by norm_num : (0.3546815935:ℝ) < 0.35468159358603523224728) ?_
+  apply certify h 12 0.0003930763034845225 0.816336092426199777 0.011446634199398565
+    0.013555488906 0.00039315357822527944703814571 (cert3 h) <;> norm_num [poly]
+
 private theorem cert5 (h : Transition) : 0.26753691103758286764095 ≤ D 5 := by
   apply certify h 12 0.0004209514749287327000000 0.706957936699585850 0.014507781962256199
     0.034614944656 0.00042104009987292834748068878 (cert3 h) <;> norm_num [poly]
