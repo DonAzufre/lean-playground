@@ -1,6 +1,6 @@
 # 混合因子环长的证明
 
-[第一篇导读](A36.md) 解释了相位、自相关与全时刻排除。这里证明 $3p^k$、$5\cdot3^k$ 及 35 点环的结论，并说明在一般环长上能保留哪些限制。记 $F$ 为未归一化的正号离散傅里叶变换，$w(u)$ 为向量的非零项数。下文用到两次不同的约化。
+[第一篇导读](A36.md) 解释了相位、自相关与全时刻排除。这里证明 $3p^k$、$5\cdot3^k$、$7\cdot3^k$ 及 35、55 点环的结论，并说明在一般环长上能保留哪些限制。记 $F$ 为未归一化的正号离散傅里叶变换，$w(u)$ 为向量的非零项数。下文用到两次不同的约化。
 
 ## 1. 第一次约化保留非零项数
 
@@ -86,7 +86,37 @@ $$
 
 [Count](../LeanPlayground/A36/Cycle35/Count.lean) 合并分支，[Algebraicity](../LeanPlayground/A36/Cycle35/Algebraicity.lean) 推出相位代数性。
 
-## 6. 一般环长还缺什么
+## 6. 55 点环
+
+[PrimeGrid](../LeanPlayground/A36/PrimeGrid.lean) 把 $55=5\cdot11$ 化成特征 11 下的五行十一列阵列。取五点傅里叶变换后，每个模式是一个十一项向量 $v$。非零时定义它的宽度为 $11-\operatorname{ord}_{X=1}\sum_j v_j X^j$，零向量的宽度规定为零。由第 2 节，宽度不超过相应特征零频率片的大小。循环一阶差分将正宽度减一，并交换反射的奇偶性，所以非零的偶向量宽度为奇数。见 [Width](../LeanPlayground/A36/Cycle55/Width.lean)。
+
+适当选取本原五次单位根后，五个宽度依次为 $a,b,c,c,b$，其中 $b\ge c$。每列至多两项，故 $a+2b+2c\le22$。每行至多五项，而非空行至少有 $12-\max(a,b)$ 项，所以 $\max(a,b)\ge7$。还要利用下列限制。
+
+- 选定两行，若某列在这两行恰有一项，消去零模式后的行组合非零。这两行至少覆盖 $12-b$ 列。对三行也可消去两个模式。在 $(a,b,c)=(3,7,2)$ 时，消去两个宽度 7 的模式后，唯一宽度 3 的项保证组合不为零，故每三行至少覆盖九列。见 [Rows](../LeanPlayground/A36/Cycle55/Rows.lean)。
+- 若 $a=0$，每个非空列恰有两项，且中央列为空。任给 $t\in\mathbb Z/5$，把两个宽度 $c$ 的模式线性组合，就能消掉行号之和为 $t$ 的列。余下非空列的数目要么是零，要么至少为 $12-c$。见 [Zero](../LeanPlayground/A36/Cycle55/Zero.lean)。
+- 最小的一对宽度满足 $c\ge1$。若 $c=1$，这两个模式为非零常向量，每列支撑只能是 $\{0\}$ 或不含零的二元集。若再有 $\max(a,b)<11$，则第零行也必须为空。见 [Constant](../LeanPlayground/A36/Cycle55/Constant.lean)。
+
+[Histogram](../LeanPlayground/A36/Cycle55/Histogram.lean) 把 16 种列支撑按反射归为十类。中央列为空时，反射不变的两个二元集各出现偶数次。上述约束只依赖各类的出现次数。[Count](../LeanPlayground/A36/Cycle55/Count.lean) 先分出 $c=1$ 且 $\max(a,b)<11$、$b\le4$、$(a,b)=(7,5)$ 三种情形。余下必有 $b\ge7$，再分 $a=0,1,3$。六种情形都由整数不等式排除。整个计数过程由 Lean 核验。
+
+## 7. 七倍三的幂
+
+令 $n=7\cdot3d$，$d=3^k$。用 $L<M$ 表示相位的最小、最大乘法赋值，按第 1 节定向使 $LM\ge1$。记最高层的七个频率片大小为 $T_l$，最低层的为 $U_l$。由于相位为偶函数且均匀混合给出 $(Fz)_i(F(z^{-1}))_i=n$，同一频率不可能一面达到 $M$、另一面达到 $1/L$。因此 [TwoEnds](../LeanPlayground/A36/ThreePrime/TwoEnds.lean) 给出
+
+$$
+T_l+U_l\le 3d\qquad(l\in\mathbb Z/7).
+$$
+
+**最高层强迫两片很大。** 每个三元组至多一项，每列至多三项，故 $\sum_l T_l\le7d$。在特征 3 下选一个非空三列块，记第 $r$ 行的值为 $x_r$，所在列的标号为 $\sigma_r\in\mathbb F_3$，空行取 $x_r=0$。和第 4 节一样，$Fx$ 只在 $T_l>2d$ 时可能非零，$F(x\sigma)$ 只在 $T_l>d$ 时可能非零。
+
+若前者只用一个频率，$x$ 是字符的常数倍。因 3 生成模 7 的乘法群，后一组消失条件迫使标号恒定，违反列上界。若 $T_l>d$ 的频率至多三个，某个标号 $s$ 至少重复三次。七点傅里叶矩阵在特征 3 下的 [三阶子式](../LeanPlayground/A36/SevenThree/Minor.lean) 非零，故 $x(\sigma-s)$ 恒零。于是 $x$ 本身至多三项，再用一次子式即得 $x=0$。结合反射对称和总数上界，可知恰有一对 $\pm a$ 满足 $T_{\pm a}>2d$，另有一对满足 $d<T_l\le2d$。见 [Mode](../LeanPlayground/A36/SevenThree/Mode.lean)。
+
+记 $D=(F\sigma)_a$。由 $(F\sigma)_{3l}=(F\sigma)_l^3$ 可知 $D^{728}=1$。将 $x$ 展成频率 $\pm a$ 的两个字符，再用 $F(x\sigma)$ 在零频率的消失条件消去一个系数。若 $T_{3a}\le d$，就会得到 $D^{98}=1$，进而 $D^{14}=1$，迫使标号在至多一个位置以外恒定，违反列上界。因此 $T_{3a}>d$。从 $T_{2a}\le d$ 又得 $D^{28}=1$，并推出 $x$ 七项均非零。[Label](../LeanPlayground/A36/SevenThree/Label.lean) 用标号的一阶、二阶矩排除列数 $(3,2,2)$，所以有两列各三项。见 [Constraint](../LeanPlayground/A36/SevenThree/Constraint.lean) 和 [Classify](../LeanPlayground/A36/SevenThree/Classify.lean)。
+
+**最低层也稀疏。** 这两列的六个最大值分处六行。在每个这样的三元组中，剩余两个赋值的乘积为 $1/M$，所以第三列的六个位置都至多为 $1/(LM)$。第七项至多为 $M$，而全列乘积等于 1，得到 $(LM)^6\le M$。又 $M>1$，故 $L^2 M<1$ 且 $L^4 M^3<1$，分别排除了三元组内两个最小值和一列内四个最小值。见 [Extremes](../LeanPlayground/A36/SevenThree/Extremes.lean)。
+
+**两端不能同时成立。** 对最低层重复分类，得到非零 $b$ 使 $U_b>2d$ 且 $U_{3b}>d$。模 7 的非零元素按正负号只有三对，乘 3 循环置换这三对。所以必有 $b=\pm a$、$b=\pm3a$ 或 $3b=\pm a$，每种情形都与 $T_l+U_l\le3d$ 矛盾。两次约化所选的三列块可以不同。见 [Paired](../LeanPlayground/A36/SevenThree/Paired.lean)。指数为零的 $C_7$ 由素数幂定理处理。
+
+## 8. 一般环长还缺什么
 
 [AllLevels](../LeanPlayground/A36/AllLevels.lean) 对每个阈值都给出计数相等。使用特征零赋值球上的有理线性投影，对单位根作用求和，再代入第 1 节的等式。若原向量与其变换都是偶函数，且 $n$ 为奇数，则只有下标零没有配对。阈值计数的奇偶性决定零下标是否在这一侧。因此 $(Fz)_0$ 和 $z_0$ 对所有这些赋值的大小相等。若其商超越，可选赋值将它送入极大理想，矛盾。由此得到 [零频比值的代数性](../LeanPlayground/A36/ZeroRatio.lean)。
 
