@@ -370,3 +370,43 @@ example : fixedRate (Box.frontPrepares 3 2) = 1/2 ∧
 #print axioms E17.Box.binary_rate
 #print axioms E17.Box.binary_score
 #print axioms E17.Box.binary_upper
+
+example {d n k : ℕ} (hd : 2 ≤ d) (δ : ℝ) :
+    (∃ S, Run (Fin (2^k)) (copies d n) S ∧ testClose S (bellProj (Fin (2^k))) δ) ↔
+      ∃ s, Score k (copies d n) s ∧ (2:ℝ)^k * (1-δ) ≤ s := prepares_iff_block hd
+
+example {d k : ℕ} (hd : 2 ≤ d) (hk : 1 ≤ k) (δ : ℝ) :
+    (∃ S, Run (Fin (2^k)) (copies d 1) S ∧ testClose S (bellProj (Fin (2^k))) δ) ↔
+      1 - (d:ℝ)/(d-1) / (2:ℝ)^k ≤ δ := single_prepares hd hk
+
+example {δ : ℝ} : prepares 3 1 1 δ ↔ 1/4 ≤ δ := qutrit_single
+
+example {d n k : ℕ} (hd : 2 < d) (hk : n ≤ k) (δ : ℝ) :
+    Box.frontPrepares d 2 n k δ ↔ 1 - ((d:ℝ)/(d-1))^n / (2:ℝ)^k ≤ δ := by
+  rw [Box.binary_error hd, Box.binary_large hd.le hk]
+
+example (d : ℕ) (hd : 2 ≤ d) :
+    fixedRate (ProductRows.ProductBlock d) = fixedRate (sparseBlock d) :=
+  (ProductRows.rate hd).trans (sparse_rate hd).symm
+
+#print axioms E17.bellTwirl_mul
+#print axioms E17.bellTwirl_close_iff
+#print axioms E17.Run.twirl
+#print axioms E17.Box.FrontRun.twirl
+#print axioms E17.prepares_iff_block
+#print axioms E17.Box.frontPrepares_iff
+#print axioms E17.Box.binary_greatest
+#print axioms E17.Box.binary_output
+#print axioms E17.Box.binary_error
+#print axioms E17.Box.binary_large
+#print axioms E17.ProductRows.diagonal
+#print axioms E17.ProductRows.leaf
+#print axioms E17.ProductRows.total
+#print axioms E17.ProductRows.rate
+#print axioms E17.ProductTP.single
+#print axioms E17.binary_prepares
+#print axioms E17.single_output
+#print axioms E17.single_separable
+#print axioms E17.single_prepares
+#print axioms E17.single_closure
+#print axioms E17.qutrit_single
