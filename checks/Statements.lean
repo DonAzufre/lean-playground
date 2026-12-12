@@ -73,3 +73,14 @@ example (k : ℕ) (t : ℝ) (j : Fin (7 * 3 ^ k)) :
       ≠ 1 / ((7 * 3 ^ k : ℕ) : ℝ) := by
   have hk : 0 < 3 ^ k := by positivity
   exact (A36.noMixing_seven_mul_three_pow k).cycleGraph (by omega) t j
+
+example {n : ℕ} (hn : 5 ≤ n) (hc : Even n ∨ n.primeFactors.card ≤ 3) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (n : ℝ) :=
+  A36.cycleGraph_noMixing_three_factors hn hc t j
+
+example {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 = 1 / (n : ℝ)) ↔
+        n = 3 ∨ n = 4 :=
+  A36.cycleGraph_mixing_iff_of_lt_1155 lo hi
