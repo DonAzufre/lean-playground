@@ -41,7 +41,7 @@ theorem root_mem (V : ValuationSubring K) {n : ℕ} {ξ : K}
 variable [CharZero K] {p : ℕ} [Fact p.Prime]
 
 /-- Extend the reduction of the copy of `ℤ` in `K` modulo `p`. -/
-private theorem residue_char (K : Type*) [Field K] [CharZero K] :
+theorem residue_char (K : Type*) [Field K] [CharZero K] :
     ∃ V : ValuationSubring K, CharP (ResidueField V) p := by
   let i := Int.castRingHom K
   let e : ℤ ≃+* i.range := RingEquiv.ofBijective i.rangeRestrict

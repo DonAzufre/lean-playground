@@ -54,7 +54,7 @@ private theorem bound {K : Type*} [Zero K] (B : ZMod q → ZMod p → K)
 variable [Fact p.Prime]
 
 omit [NeZero p] in
-private theorem mode {K : Type} [Field K]
+theorem mode {K : Type} [Field K]
     (V : ValuationSubring K) [CharP (ResidueField V) p]
     (w : V) {m : ℕ} [NeZero m] (hm : m = 1 * p) (u : K) (hu : IsPrimitiveRoot u m)
     (F : ZMod q → ZMod m → K) (f : ZMod q → ZMod m → V)
