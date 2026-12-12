@@ -37,7 +37,7 @@ theorem length_negativity {d : ℕ} (hd : 2 ≤ d) :
     LengthBound d (Real.log (1 + 2 / (d:ℝ))/Real.log 2) :=
   of_block_bound (by positivity) fun h => block_converse hd _ _ _ h.to_block
 
-private theorem of_sep_bound {d : ℕ} {a : ℝ} (ha : 0 < a)
+theorem LengthBound.of_sep_bound {d : ℕ} {a : ℝ} (ha : 0 < a)
     (h : ∀ {n k : ℕ} {s : ℝ}, SepScoreAt d n k s → s ≤ a^n) :
     LengthBound d (Real.log a / Real.log 2) := by
   apply of_block_bound ha
@@ -47,15 +47,15 @@ private theorem of_sep_bound {d : ℕ} {a : ℝ} (ha : 0 < a)
   rw [mul_comm]
   exact ((le_div_iff₀ (by positivity)).mp (sub_le_comm.mp he)).trans (h r.toSepScoreAt)
 
-theorem length_four : LengthBound 4 (Real.log (24/5) / (4 * Real.log 2)) := by
-  rw [← div_div, ← Real.log_exp (Real.log (24/5) / 4)]
-  exact of_sep_bound (Real.exp_pos _) four_sep_score
+theorem length_four : LengthBound 4 (Real.log (1792/375) / (4 * Real.log 2)) := by
+  rw [← div_div, ← Real.log_exp (Real.log (1792/375) / 4)]
+  exact LengthBound.of_sep_bound (Real.exp_pos _) four_sep_score
 
 theorem length_three :
     ∃ R : ℝ, R < Real.log (81/8) / (5 * Real.log 2) ∧ LengthBound 3 R := by
   obtain ⟨a, ha, ha', hb⟩ := strict_fourth_finite
   have ha₀ : 0 < a := by linarith
-  refine ⟨_, ?_, of_sep_bound ha₀ hb⟩
+  refine ⟨_, ?_, LengthBound.of_sep_bound ha₀ hb⟩
   have ht := Real.log_lt_log (by positivity) ha'
   rw [Real.log_pow, Nat.cast_ofNat] at ht
   have h₂ := Real.log_pos (by norm_num : (1:ℝ)<2)

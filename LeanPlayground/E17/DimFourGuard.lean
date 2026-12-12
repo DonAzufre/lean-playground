@@ -56,13 +56,9 @@ private def vertexWeight (i : Site) : ℕ := 4^i.val
 private theorem signature (x : Tri Edge) :
     let w (a : Edge) := vertexWeight (lo a) + vertexWeight (hi a)
     sig x = w x.1 + w x.2.1 + w x.2.2 := by
-  have h (a : Edge) : sig (a,a,a) = 3 * (vertexWeight (lo a) + vertexWeight (hi a)) := by
+  have h (a : Edge) : weight a = vertexWeight (lo a) + vertexWeight (hi a) := by
     fin_cases a <;> decide
-  have h₁ := h x.1
-  have h₂ := h x.2.1
-  have h₃ := h x.2.2
-  simp only [sig] at h₁ h₂ h₃ ⊢
-  omega
+  simp only [sig, h]
 
 theorem guard_kernel : guard iKernel = iKernel := by
   funext x y

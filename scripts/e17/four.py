@@ -64,9 +64,11 @@ def keyed_table(name, kind, keys, vals, private=True):
     return f"{prefix}def {name} (b : ℕ) : {kind} :=\n  {branch(0, len(keys))}\n"
 
 
-def witness(matrix, blocks, keys, i, label, flag):
+def witness(matrix, blocks, keys, i, label, flag, mask_id, final):
     name = f"step{i}{label}"
     expr = f"iBoth s{i} g{i+1} g{i} {flag}"
+    previous = "start_blocks" if i == 0 else "(guard_blocks _)"
+    current = "(end_blocks _)" if final else "(guard_blocks _)"
     d, _, weights, vectors = make_ldl(matrix, blocks)
     lines = []
 
@@ -89,7 +91,7 @@ def witness(matrix, blocks, keys, i, label, flag):
     lines.append(f'''set_option maxHeartbeats 5000000 in
 theorem {name} : (cast ({expr})).PosSemidef := by
   apply GramCheck.psd_blocks _ {name}Scale (key s{i}) {name}Weights {name}Row
-    rows{i} (step{i}_zero {flag}) rows{i}_cover
+    rows{mask_id} (zero s{i} {current} {previous} {flag}) rows{mask_id}_cover
   · decide +kernel
   · decide +kernel
 ''')
@@ -119,16 +121,19 @@ def write_all(data):
         blocks = sorted(order_blocks(mask), key=lambda block: signature(ROWS[block[0]], mask))
         keys = [signature(ROWS[block[0]], mask) for block in blocks]
         assert sorted(set(keys)) == keys
-        rows = [str([ROWS[j] for j in block]) for block in blocks]
-        coverage += keyed_table(f"rows{i}", "List (Tri Edge)", keys, rows, private=False)
-        coverage += f"""
+        # Reusing a mask also reuses the coverage proof and all its row lists.
+        mask_id = data["masks"].index(mask)
+        if i == mask_id:
+            rows = [str([ROWS[j] for j in block]) for block in blocks]
+            coverage += keyed_table(f"rows{i}", "List (Tri Edge)", keys, rows, private=False)
+            coverage += f"""
 theorem rows{i}_cover : ∀ x, x ∈ rows{i} (key s{i} x) := by decide +kernel
 
 """
         for sign, label, flag in [(-1, "Minus", "false"), (1, "Plus", "true")]:
             row = [a + sign*b for a, b in zip(weights[i+1], weights[i], strict=True)]
             matrix = [[entry(x, y, mask, row) for y in ROWS] for x in ROWS]
-            body = witness(matrix, blocks, keys, i, label, flag)
+            body = witness(matrix, blocks, keys, i, label, flag, mask_id, i+2 == len(weights))
             (OUT / f"Step{i}{label}.lean").write_text(header("DimFour.Rows") + body + footer)
     (OUT / "Rows.lean").write_text(coverage.rstrip() + "\n" + footer)
 

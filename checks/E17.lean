@@ -222,8 +222,8 @@ example (n : ℕ) (hn : 0 < n) :
 #print axioms E17.strict_fourth_finite
 #print axioms E17.strict_bell_bound
 
-example : 0.3546815935 < actual 4 ∧ actual 4 ≤ Real.log (24/5)/(4*Real.log 2) ∧
-    Real.log (24/5)/(4*Real.log 2) < Real.log (3/2)/Real.log 2 := by
+example : 0.3546815935 < actual 4 ∧ actual 4 ≤ Real.log (1792/375)/(4*Real.log 2) ∧
+    Real.log (1792/375)/(4*Real.log 2) < Real.log (3/2)/Real.log 2 := by
   refine ⟨bounds.2.1.1, bounds.2.1.2, ?_⟩
   rw [show (3:ℝ)/2 = 1 + 2/4 by norm_num]
   exact four_below_log_negativity
@@ -246,7 +246,7 @@ example (d e : ℕ) (hd : 2 ≤ d) (he : d < e) :
 
 example (n k : ℕ) (S : Bi (Fin (2^k))) (h : Run (Fin (2^k)) (copies 4 n) S) :
     (bellProj (Fin (2^k)) * S).trace.re ≤
-      Real.exp ((n:ℝ) * (Real.log (24/5)/4) - k * Real.log 2) :=
+      Real.exp ((n:ℝ) * (Real.log (1792/375)/4) - k * Real.log 2) :=
   h.four_bell_bound
 
 #print axioms E17.LOCC_antitone
@@ -296,7 +296,7 @@ example (N : ℕ) (hN : 4 ≤ N) :
 #print axioms E17.Estimate.compatible_iff
 
 example {n k : ℕ} {δ : ℝ} (hδ : δ < 1) (h : preparesClosure 4 n k δ) :
-    (k:ℝ) ≤ n * (Real.log (24/5)/(4*Real.log 2)) - Real.log (1-δ)/Real.log 2 :=
+    (k:ℝ) ≤ n * (Real.log (1792/375)/(4*Real.log 2)) - Real.log (1-δ)/Real.log 2 :=
   length_four hδ h
 
 example : ∃ R : ℝ, R < Real.log (81/8)/(5*Real.log 2) ∧

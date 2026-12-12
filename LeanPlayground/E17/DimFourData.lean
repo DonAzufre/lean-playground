@@ -7,6 +7,6 @@ public import LeanPlayground.E17.DimFourMiddle
 @[expose] public noncomputable section
 namespace E17.DimFour
 
-def g0 : IntOp := iScale 4000 (guard iKernel)
+def g0 : IntOp := iScale scale (guard iKernel)
 
 end E17.DimFour

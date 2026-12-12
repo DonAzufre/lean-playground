@@ -101,11 +101,17 @@ def verify(data):
     require(data["basis"] == BASIS and tuple(map(tuple, data["edges"])) == EDGES,
             "unexpected basis convention")
     scale, rows, masks = data["scale"], data["weights"], data["masks"]
-    require(scale == 4000 and masks == [[2], [], [0], [1]], "unexpected scale or masks")
-    require(len(rows) == 5 and all(len(w) == 12 and all(type(x) is int for x in w)
-                                   for w in rows), "invalid coefficient table")
-    require(rows[0] == [0]*11 + [scale] and rows[-1] == [8100] + [0]*11,
+    require(type(scale) is int and scale > 0, "invalid scale")
+    require(len(masks) >= 2 and
+            all(all(type(t) is int and 0 <= t < 3 for t in mask) and mask == sorted(set(mask))
+                for mask in masks), "invalid partial-transpose masks")
+    require(len(rows) == len(masks) + 1 and
+            all(len(w) == 12 and all(type(x) is int for x in w) for w in rows),
+            "invalid coefficient table")
+    require(rows[0] == [0]*11 + [scale] and rows[-1][1:] == [0]*11,
             "unexpected endpoints")
+    beta = Fraction(rows[-1][0], scale)
+    require(2 <= beta <= Fraction(252, 125), "endpoint outside the claimed bound")
     for i, mask in enumerate(masks):
         blocks = groups(mask)
         require(Counter(map(len, blocks)) == {15: 6, 6: 8, 3: 24, 1: 6},
@@ -118,7 +124,7 @@ def verify(data):
             for g in blocks:
                 check_pd([[entry(x, y, mask, w) for y in g] for x in g])
         print(f"d=4 step {i}, mask={mask}, both signs positive definite in 44 blocks")
-    print(f"Verified 8 matrices of size 216 with endpoint {Fraction(rows[-1][0], scale)} I.")
+    print(f"Verified {2*len(masks)} matrices of size 216 with endpoint {beta} I.")
 
 
 if __name__ == "__main__":
