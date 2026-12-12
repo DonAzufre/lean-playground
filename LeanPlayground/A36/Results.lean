@@ -5,6 +5,7 @@ public import LeanPlayground.A36.CycleGraph
 public import LeanPlayground.A36.Small
 public import LeanPlayground.A36.Transcendence
 public import LeanPlayground.A36.Even
+public import LeanPlayground.A36.ThreePrime.Algebraicity
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
@@ -67,7 +68,33 @@ theorem noMixing_even {n : ℕ} [NeZero n] (h : Even n) (hn : 5 ≤ n) : NoMixin
     exact no_uniform_six t ((transition_uniform_iff t j).mp he)
   exact noMixing_of_algebraic (by omega) (even_algebraic h)
 
-/-- Collect all currently proved families. -/
+/-- A cycle of length three times a prime power does not mix.
+The powers of two and three use the earlier theorems. -/
+theorem noMixing_three_mul_primePow {m : ℕ} [NeZero (3*m)] (hm : IsPrimePow m) :
+    NoMixing (3 * m) := by
+  obtain ⟨p, k, hp, rfl⟩ := (isPrimePow_iff_pow_succ m).mp hm
+  have hpr := Nat.prime_iff.mpr hp
+  have h2 : 2 ≤ p := hpr.two_le
+  have hm2 : 2 ≤ p ^ (k+1) := h2.trans (Nat.le_self_pow (by omega) _)
+  by_cases he : p = 2
+  · subst p
+    exact noMixing_even (Even.mul_left (even_two.pow_of_ne_zero (by omega)) _) (by omega)
+  by_cases h3 : p = 3
+  · subst p
+    apply noMixing_primePow _ (by omega)
+    rw [mul_comm, ← pow_succ]
+    exact (isPrimePow_iff_pow_succ _).mpr ⟨3, k+1, hp, rfl⟩
+  have : Fact p.Prime := ⟨hpr⟩
+  have : NeZero p := ⟨hpr.ne_zero⟩
+  have hmp : 3 < p ^ (k+1) := lt_of_lt_of_le (by omega : 3 < p) (Nat.le_self_pow (by omega) _)
+  rw [pow_succ] at hmp
+  simpa only [pow_succ] using noMixing_of_algebraic (n := 3 * (p ^ k * p)) (by omega)
+    (ThreePrime.algebraic (by omega) ⟨k, rfl⟩)
+
+theorem noMixing33 : NoMixing 33 :=
+  noMixing_three_mul_primePow (m := 11) (by decide +kernel)
+
+/-- Collect the original families in the classification through length 32. -/
 theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     (family : Even n ∨ IsPrimePow n ∨ n = 15 ∨ n = 21) : NoMixing n := by
   rcases family with he | hp | rfl | rfl
