@@ -34,7 +34,10 @@ run_cmd do
       ``A36.noMixing_of_lt_55, ``A36.mixing_iff_of_lt_55,
       ``linearIndependent_exp', ``A36.transition_ne_zero_of_algebraic,
       ``A36.transcendental_probability, ``A36.cycleGraph_transcendental_probability,
-      ``A36.mixing_time_transcendental] do
+      ``A36.mixing_time_transcendental,
+      ``A36.complementary_cut, ``A36.not_both_algebraic_of_odd, ``A36.split_of_uniform,
+      ``A36.noMixing_of_no_split, ``A36.cycleGraph_mixing_iff_of_lt_55,
+      ``A36.remaining_of_mixing] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

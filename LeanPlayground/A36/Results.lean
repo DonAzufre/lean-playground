@@ -227,4 +227,49 @@ theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
   mixing_iff_of_lt_55 lo (by omega) j
 
+/-- Classification through 54 in the all-vertices formulation of A36.
+The witnessing time is common to all starting vertices. -/
+theorem cycleGraph_mixing_iff_of_lt_55 {n : ℕ} (lo : 3 ≤ n) (hi : n < 55) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
+  constructor
+  · rintro ⟨t, ht⟩
+    by_contra h
+    have : NeZero n := ⟨by omega⟩
+    obtain ⟨i, hi⟩ := (noMixing_of_lt_55 (by omega) hi).cycleGraph lo t 0
+    exact hi (ht i 0)
+  · rintro (rfl | rfl)
+    · refine ⟨2 * π / 9, fun i j => ?_⟩
+      rw [show (SimpleGraph.cycleGraph 3).adjMatrix ℂ = adjacency 3 from adjacency_cycleGraph 0]
+      simpa only [Nat.cast_ofNat, transition] using! mixing_three j i
+    · refine ⟨π / 4, fun i j => ?_⟩
+      rw [show (SimpleGraph.cycleGraph 4).adjMatrix ℂ = adjacency 4 from adjacency_cycleGraph 1]
+      simpa only [Nat.cast_ofNat, transition] using! mixing_four j i
+
+/-- Necessary conditions for any still-unexcluded mixing event. -/
+theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
+    55 ≤ n ∧ Odd n ∧ ¬ IsPrimePow n ∧ (∀ m, IsPrimePow m → n ≠ 3 * m) ∧
+    (∀ k : ℕ, n ≠ 5 * 3 ^ k) ∧ Transcendental ℚ t ∧
+    IsAlgebraic ℚ (ThreePrime.transform (phase (n := n) t) 0 / phase t (0 : ZMod n)) ∧
+    (∃ f : ZMod n → ℂ, SparseFourierWitness f) ∧
+    ∀ a b c : ZMod n, eigenvalue a ≠ eigenvalue b → eigenvalue a ≠ eigenvalue c →
+      eigenvalue b ≠ eigenvalue c → SpectralSplit a b ∨ SpectralSplit a c := by
+  have h : ¬ NoMixing n := fun hm => by
+    obtain ⟨i, hi⟩ := hm t j
+    exact hi (hu i)
+  have hodd := Nat.not_even_iff_odd.mp fun he => h (noMixing_even he hn)
+  have hz := (transition_uniform_iff _ j).mp hu
+  have ht : t ≠ 0 := by
+    rintro rfl
+    exact not_uniform_zero (by omega) hz
+  exact ⟨le_of_not_gt fun hi => h (noMixing_of_lt_55 hn hi), hodd,
+    fun hp => h (noMixing_primePow hp hn),
+    fun m hm he => h (noMixing_supported hn (.inr (.inr (.inl ⟨m, hm, he⟩)))),
+    fun k he => h (noMixing_supported hn (.inr (.inr (.inr (.inr ⟨k, he⟩))))),
+    mixing_time_transcendental (by omega) j hu,
+    algebraic_zero_ratio hodd _ (norm_phase t) (phase_neg t) hz, witness_of_mixing hn h,
+    fun _ _ _ => split_of_uniform hodd ht hz⟩
+
 end A36
