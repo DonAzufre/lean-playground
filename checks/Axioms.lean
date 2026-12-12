@@ -31,7 +31,10 @@ run_cmd do
       ``A36.Cycle35.count, ``A36.Cycle35.transfer, ``A36.Cycle35.algebraic, ``A36.noMixing35,
       ``A36.FiveThree.impossible, ``A36.FiveThree.transfer, ``A36.FiveThree.algebraic,
       ``A36.noMixing_five_mul_three_pow, ``A36.noMixing45, ``A36.noMixing_supported,
-      ``A36.noMixing_of_lt_55, ``A36.mixing_iff_of_lt_55] do
+      ``A36.noMixing_of_lt_55, ``A36.mixing_iff_of_lt_55,
+      ``linearIndependent_exp', ``A36.transition_ne_zero_of_algebraic,
+      ``A36.transcendental_probability, ``A36.cycleGraph_transcendental_probability,
+      ``A36.mixing_time_transcendental] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do

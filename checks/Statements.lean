@@ -51,3 +51,8 @@ example {n : ℕ} (lo : 5 ≤ n) (hi : n < 55) (t : ℝ) (j : Fin n) :
       ≠ 1 / (n : ℝ) := by
   have : NeZero n := ⟨by omega⟩
   exact (A36.noMixing_of_lt_55 lo hi).cycleGraph (by omega) t j
+
+example {n : ℕ} (hn : 3 ≤ n) {t : ℝ} (ht : IsAlgebraic ℚ t) (ht0 : t ≠ 0)
+    (i j : Fin n) : Transcendental ℚ
+      (‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2) :=
+  A36.cycleGraph_transcendental_probability hn ht ht0 i j

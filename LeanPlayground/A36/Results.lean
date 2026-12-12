@@ -1,6 +1,7 @@
 module
 
 public import LeanPlayground.A36.Candidates
+public import LeanPlayground.A36.AlgebraicTime
 public import LeanPlayground.A36.CycleGraph
 public import LeanPlayground.A36.Small
 public import LeanPlayground.A36.Transcendence
@@ -23,6 +24,20 @@ squared modulus. These theorems give no quantitative lower bound on the deviatio
 @[expose] public section
 
 namespace A36
+
+/-- A restriction on the time parameter for all orders, including 3 and 4. -/
+theorem mixing_time_transcendental {n : ℕ} [NeZero n] (hn : 3 ≤ n)
+    {t : ℝ} (j : ZMod n) (h : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
+    Transcendental ℚ t := by
+  intro ht
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    exact not_uniform_zero (by omega) ((transition_uniform_iff 0 j).mp h)
+  have hp := transcendental_probability hn ht ht0 j j
+  rw [h] at hp
+  apply hp
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_natCast] using
+    isAlgebraic_ratCast ℚ (A := ℝ) (1 / (n : ℚ))
 
 /-- Sufficient condition independent of the method used to prove algebraicity. -/
 theorem noMixing_of_algebraic {n : ℕ} [NeZero n] (hn : n = 5 ∨ 7 ≤ n)
