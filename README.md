@@ -31,3 +31,7 @@ bash scripts/e17/check.sh
 2. [有限轮协议与严格增长](docs/E17-protocols.md) 解释如何选择保留的子空间，以及如何结算辅助 Bell 对。
 3. [第四矩和强逆界](docs/E17-converse.md) 从一个 $81\times81$ 局部矩阵推导任意副本数的界。
 4. [行稀疏可分操作](docs/E17-sparse.md) 给出一个受限模型的精确解。该模型允许联合选择乘积 Kraus 算子，不能直接提供 LOCC 下界。
+
+## 单列的研究笔记
+
+[相干压缩的纸面推导](docs/E17-compression.md) 讨论一种更高产量的协议。对应的 [Lean 数值推论](LeanPlayground/E17/MergeImplication.lean) 明确依赖尚未形式化的 `Transition`。它独立于上面的无条件定理，可用 `bash scripts/e17/check-compression.sh` 单独核对。
