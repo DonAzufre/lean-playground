@@ -263,3 +263,10 @@ example (n : ℕ) (hn : 0 < n) :
 
 #print axioms E17.LOCC_le_sep
 #print axioms E17.steering_sep_gap
+
+example (d : ℕ) (hd : 3 ≤ d) :
+    1.0838687468 / ((d:ℝ)-13/14) < actual d ∧ 1.0838687468 < (d:ℝ) * actual d :=
+  ⟨(bounds.2.2.1 d hd).1, merged_scaled hd⟩
+
+#print axioms E17.merged_envelope
+#print axioms E17.merged_scaled

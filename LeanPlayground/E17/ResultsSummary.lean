@@ -2,7 +2,7 @@ module
 
 public import LeanPlayground.E17.Strict
 public import LeanPlayground.E17.Bounds
-public import LeanPlayground.E17.MergeBounds
+public import LeanPlayground.E17.MergeEnvelope
 public import LeanPlayground.E17.RefinedConverse
 public import LeanPlayground.E17.FourFinite
 public import LeanPlayground.E17.RateOrder
@@ -23,7 +23,7 @@ theorem limit_gap : (2079:ℝ)/2066 < L := by
 theorem bounds :
     (0.5255045858 < LOCC 3 ∧ LOCC 3 < Real.log (81/8)/(5*Real.log 2)) ∧
     (0.3546815935 < LOCC 4 ∧ LOCC 4 ≤ Real.log (24/5)/(4*Real.log 2)) ∧
-    (∀ d : ℕ, 4 ≤ d → 1.0640447805 / (d-1) < LOCC d ∧
+    (∀ d : ℕ, 3 ≤ d → 1.0838687468 / (d-13/14) < LOCC d ∧
       LOCC d ≤ Real.log (1+2/d)/Real.log 2) ∧
     AntitoneOn LOCC (Set.Ici 2) ∧
     StrictMonoOn (fun d : ℕ => ((d:ℝ)-1) * LOCC d) (Set.Ici 2) ∧
@@ -32,7 +32,7 @@ theorem bounds :
     1.0838687468 < L ∧ L ≤ 2/Real.log 2 ∧
     Tendsto (fun d : ℕ => (d:ℝ)*LOCC d) atTop (𝓝 L) := by
   refine ⟨⟨merged_lower.1, strict_fourth⟩, ⟨merged_four, four_upper⟩,
-    fun d hd => ⟨merged_from_four hd, ?_⟩,
+    fun d hd => ⟨merged_envelope hd, ?_⟩,
     LOCC_antitone, LOCC_strict, fun _ hd => quantitative_gap hd, merged_lower.2, convergence.2.1, LOCC_convergence⟩
   have h : 2 ≤ d := by omega
   rw [LOCC_eq h]
