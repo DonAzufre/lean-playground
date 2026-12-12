@@ -18,7 +18,7 @@ open scoped Kronecker
 variable {H J I T : Type} [Fintype H] [DecidableEq H] [Fintype J] [DecidableEq J]
   [Fintype I] [Fintype T]
 
-private def Moment (U : I → Matrix H H ℂ) : Prop :=
+def Moment (U : I → Matrix H H ℂ) : Prop :=
   ∀ p q a b : H, (∑ i, star (U i p a) * U i q b) =
     if p = q ∧ a = b then (Fintype.card I : ℂ) / (Fintype.card H : ℂ) else 0
 
@@ -73,12 +73,12 @@ private theorem rho_invariant {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ) (hu : U
   rw [rho, hw, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_one, hf,
     Matrix.sub_mul, Matrix.mul_assoc, hc, Matrix.mul_one]
 
-private abbrev Local (d : ℕ) := Fin d × (Fin d → Bool)
+abbrev Local (d : ℕ) := Fin d × (Fin d → Bool)
 
-private def signedShift {d : ℕ} [NeZero d] (i : Local d) : Matrix (Fin d) (Fin d) ℂ :=
+def signedShift {d : ℕ} [NeZero d] (i : Local d) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun p a => if p = a + i.1 then (Weak.sgn (i.2 a) : ℂ) else 0
 
-private theorem shift_unit {d : ℕ} [NeZero d] (i : Local d) :
+theorem shift_unit {d : ℕ} [NeZero d] (i : Local d) :
     (signedShift i)ᴴ * signedShift i = 1 := by
   ext a b
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, signedShift, Matrix.of_apply,
@@ -86,7 +86,7 @@ private theorem shift_unit {d : ℕ} [NeZero d] (i : Local d) :
     add_right_cancel_iff, Matrix.one_apply]
   by_cases h : a = b <;> simp [h, ← Complex.ofReal_mul]
 
-private theorem shift_moment (d : ℕ) [NeZero d] : Moment (@signedShift d _) := by
+theorem shift_moment (d : ℕ) [NeZero d] : Moment (@signedShift d _) := by
   intro p q a b
   have hsign : (∑ s : Fin d → Bool, (Weak.sgn (s a) : ℂ) * (Weak.sgn (s b) : ℂ)) =
       if a = b then (Fintype.card (Fin d → Bool) : ℂ) else 0 := by

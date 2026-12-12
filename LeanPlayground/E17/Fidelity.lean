@@ -50,7 +50,7 @@ theorem bell_test (R : Bi H) :
     Matrix.trace_vecMulVec, dotProduct, Matrix.mulVec, Fintype.sum_prod_type, bellVector,
     overlap, mul_ite, apply_ite (star : ℂ → ℂ)]
 
-private theorem rank_one (R : Bi H) :
+theorem bellProj_rank_one (R : Bi H) :
     bellProj H * R * bellProj H = (bellProj H * R).trace • bellProj H := by
   simp only [bellProj, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul]
   rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul_vecMulVec, Matrix.trace_vecMulVec]
@@ -66,7 +66,7 @@ theorem bellProj_trace (H : Type) [Fintype H] [DecidableEq H] [Nonempty H] :
     Fintype.sum_prod_type, bellVector, mul_ite, Complex.real_smul, hn]
 
 theorem bellProj_mul_self : bellProj H * bellProj H = bellProj H := by
-  simpa only [Matrix.mul_one, bellProj_trace, one_smul] using rank_one (H := H) 1
+  simpa only [Matrix.mul_one, bellProj_trace, one_smul] using bellProj_rank_one (H := H) 1
 
 theorem bellProj_compl_psd (H : Type) [Fintype H] [DecidableEq H] [Nonempty H] :
     (1 - bellProj H).PosSemidef := by
@@ -125,7 +125,7 @@ private theorem bell_upper {M R : Bi H} (hm : M.PosSemidef) (hm' : (1-M).PosSemi
     have him : (P * R).trace.im = 0 := (Complex.nonneg_iff.mp (test_nonneg hp hr)).2.symm
     have he : v = c * b := by
       dsimp only [v, c, b, P] at him ⊢
-      rw [rank_one, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
+      rw [bellProj_rank_one, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
         Complex.mul_re, him, zero_mul, sub_zero]
     exact he.trans_le (mul_le_of_le_one_left h₀ hc)
   have hd : d ≤ 1 - c := by
