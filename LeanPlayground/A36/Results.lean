@@ -1,0 +1,115 @@
+module
+
+public import LeanPlayground.A36.Candidates
+public import LeanPlayground.A36.CycleGraph
+public import LeanPlayground.A36.Small
+public import LeanPlayground.A36.Transcendence
+public import LeanPlayground.A36.Even
+public import Diaz.Mirror.gelfond_schneider
+
+/-!
+# Exact non-mixing results for A36
+
+The starting vertex is arbitrary. At every real time at least one entry
+of the corresponding column of the matrix exponential has the wrong
+squared modulus. These theorems give no quantitative lower bound on the deviation.
+-/
+
+@[expose] public section
+
+namespace A36
+
+/-- Sufficient condition independent of the method used to prove algebraicity. -/
+theorem noMixing_of_algebraic {n : ℕ} [NeZero n] (hn : n = 5 ∨ 7 ≤ n)
+    (ha : ∀ t : ℝ, Uniform (phase (n := n) t) → ∀ j : ZMod n, IsAlgebraic ℚ (phase t j)) :
+    NoMixing n := by
+  intro t j
+  by_contra! he
+  have hu := (transition_uniform_iff t j).mp he
+  have ht := time_eq_zero_of_algebraic GelfondSchneider.gelfond_schneider hn t
+    (ha t hu 0) (ha t hu 1)
+  subst t
+  exact not_uniform_zero (by omega) hu
+
+/-- For other lengths, it suffices to eliminate the surviving supports over
+fields of any one prime characteristic. The divisors specify the row tests. -/
+theorem noMixing_of_patterns {n : ℕ} [NeZero n] (hn : n = 5 ∨ 7 ≤ n)
+    (p : ℕ) [Fact p.Prime] (D : List ℕ) (hne : D ≠ [])
+    (hd : ∀ d ∈ D, 0 < d ∧ d < n ∧ (n / d) * d = n)
+    (he : ∀ (K : Type) [Field K] [CharP K p], Patterns.Eliminates n D K) :
+    NoMixing n :=
+  noMixing_of_algebraic hn (algebraic_of_patterns p D hne hd fun V hc => by
+    let := hc
+    exact he (IsLocalRing.ResidueField V))
+
+/-- No prime power of order at least five admits exact uniform mixing. -/
+theorem noMixing_primePow {n : ℕ} [NeZero n] (h : IsPrimePow n) (hn : 5 ≤ n) :
+    NoMixing n := by
+  have h6 : n ≠ 6 := fun he => (by decide +kernel : ¬ IsPrimePow 6) (he ▸ h)
+  exact noMixing_of_algebraic (by omega) (algebraic_of_uniform_primePow h)
+
+theorem noMixing15 : NoMixing 15 :=
+  noMixing_of_algebraic (by decide) algebraic_of_uniform_fifteen
+
+/-- The two intersecting partitions modulo three and seven suffice for the 21-cycle. -/
+theorem noMixing21 : NoMixing 21 :=
+  noMixing_of_algebraic (by decide) algebraic_of_uniform_twentyOne
+
+/-- The 25-cycle is an instance of the prime-power theorem. -/
+theorem noMixing25 : NoMixing 25 :=
+  noMixing_primePow (by decide +kernel) (by decide)
+
+theorem noMixing_even {n : ℕ} [NeZero n] (h : Even n) (hn : 5 ≤ n) : NoMixing n := by
+  by_cases h6 : n = 6
+  · subst n
+    intro t j
+    by_contra! he
+    exact no_uniform_six t ((transition_uniform_iff t j).mp he)
+  exact noMixing_of_algebraic (by omega) (even_algebraic h)
+
+/-- Collect all currently proved families. -/
+theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    (family : Even n ∨ IsPrimePow n ∨ n = 15 ∨ n = 21) : NoMixing n := by
+  rcases family with he | hp | rfl | rfl
+  · exact noMixing_even he hn
+  · exact noMixing_primePow hp hn
+  · exact noMixing15
+  · exact noMixing21
+
+/-- A version entirely in terms of Mathlib's graph, matrix and exponential. -/
+theorem cycleGraph_noMixing {n : ℕ} (hn : 5 ≤ n)
+    (family : Even n ∨ IsPrimePow n ∨ n = 15 ∨ n = 21) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
+  have : NeZero n := ⟨by omega⟩
+  exact (noMixing_of_family hn family).cycleGraph (by omega) t j
+
+/-- A finite coverage check. The first length outside these families is 33. -/
+theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : NoMixing n := by
+  have cover : ∀ m ∈ List.range 33, 5 ≤ m →
+      Even m ∨ IsPrimePow m ∨ m = 15 ∨ m = 21 := by decide +kernel
+  exact noMixing_of_family lo (cover n (List.mem_range.mpr hi) lo)
+
+open scoped Real
+
+theorem mixing_three (j i : ZMod 3) :
+    ‖transition 3 (2 * π / 9) i j‖ ^ 2 = 1 / (3 : ℝ) :=
+  (transition_uniform_iff _ j).mpr uniform_three i
+
+theorem mixing_four (j i : ZMod 4) :
+    ‖transition 4 (π / 4) i j‖ ^ 2 = 1 / (4 : ℝ) :=
+  (transition_uniform_iff _ j).mpr uniform_four i
+
+/-- Complete classification through length 32, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j : ZMod n) :
+    (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
+  constructor
+  · rintro ⟨t, ht⟩
+    by_contra h
+    obtain ⟨i, hi⟩ := noMixing_of_lt_33 (by omega) hi t j
+    exact hi (ht i)
+  · rintro (rfl | rfl)
+    · exact ⟨2 * π / 9, by simpa using mixing_three j⟩
+    · exact ⟨π / 4, by simpa using mixing_four j⟩
+
+end A36
