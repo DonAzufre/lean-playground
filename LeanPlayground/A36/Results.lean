@@ -25,6 +25,9 @@ public import LeanPlayground.A36.Flags.Three
 public import LeanPlayground.A36.Flags.Four
 public import LeanPlayground.A36.Flags.FiveShape
 public import LeanPlayground.A36.Rows.Exclude
+public import LeanPlayground.A36.Levi.Exclude
+public import LeanPlayground.A36.Mirror.Bound
+public import LeanPlayground.A36.Moment.Thirteen
 public import LeanPlayground.A36.Flags.Coordinates
 public import LeanPlayground.A36.Flags.Primitive
 public import LeanPlayground.A36.Flags.MDS
@@ -536,5 +539,59 @@ theorem rank_interval_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
   obtain ⟨r,θ,hr,hi,hsub,ha⟩ := HalfRank.phase_basis ho (by omega) t hz
   have := HalfRank.phase_lower (by omega) hl ht θ ha
   exact ⟨r,θ,by omega,hr,hi,hsub,ha⟩
+
+/-! ## Classification for all cycle lengths -/
+
+/-- No cycle of order at least five has an exactly uniform column at any real time. -/
+theorem noMixing_all {n : ℕ} [NeZero n] (hn : 5 ≤ n) : NoMixing n := by
+  intro t j
+  by_contra! hu
+  obtain ⟨ho,h6,_,hobs⟩ := six_primes_of_mixing hn j hu
+  have hmirror : Moment.MirrorBound n := Mirror.bound ho
+  have h13 := Moment.thirteen_primes (by omega) ho h6 hobs hmirror
+  obtain ⟨r,θ,hr,_,hi,hθ,_⟩ := rank_interval_of_mixing hn j hu
+  choose s hs using hθ
+  have he : phase (n := n) t ∘ s = θ := funext hs
+  have hz := (transition_uniform_iff t j).mp hu
+  exact Levi.exclude (by omega) ho h13 hmirror hr (z := phase t)
+    (fun _ hx => Levi.torus (by omega) t hz hx) s (he.symm ▸ hi)
+
+/-- A36, with an arbitrary starting vertex and no restriction on the time. -/
+theorem cycleGraph_noMixing_all {n : ℕ} (hn : 5 ≤ n) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
+  have : NeZero n := ⟨by omega⟩
+  exact (noMixing_all hn).cycleGraph (by omega) t j
+
+/-- Exactly the triangle and the square admit instantaneous uniform mixing
+among simple cycles. The time in this statement is common to all columns. -/
+theorem cycleGraph_mixing_iff {n : ℕ} (hn : 3 ≤ n) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
+  constructor
+  · rintro ⟨t,ht⟩
+    by_contra h
+    let j : Fin n := ⟨0,by omega⟩
+    obtain ⟨i,hi⟩ := cycleGraph_noMixing_all (by omega) t j
+    exact hi (ht i j)
+  · intro h
+    exact (cycleGraph_mixing_iff_of_lt_255255 hn (by omega)).mpr h
+
+/-- The classification is unchanged when a strictly positive time is required. -/
+theorem cycleGraph_mixing_iff_pos {n : ℕ} (hn : 3 ≤ n) :
+    (∃ t : ℝ, 0 < t ∧ ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
+  constructor
+  · rintro ⟨t,_,ht⟩
+    exact (cycleGraph_mixing_iff hn).mp ⟨t,ht⟩
+  · rintro (rfl | rfl)
+    · refine ⟨2 * π / 9, by positivity, fun i j => ?_⟩
+      rw [show (SimpleGraph.cycleGraph 3).adjMatrix ℂ = adjacency 3 from adjacency_cycleGraph 0]
+      simpa only [Nat.cast_ofNat, transition] using! mixing_three j i
+    · refine ⟨π / 4, by positivity, fun i j => ?_⟩
+      rw [show (SimpleGraph.cycleGraph 4).adjMatrix ℂ = adjacency 4 from adjacency_cycleGraph 1]
+      simpa only [Nat.cast_ofNat, transition] using! mixing_four j i
 
 end A36

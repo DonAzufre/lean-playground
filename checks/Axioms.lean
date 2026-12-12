@@ -1,6 +1,9 @@
 module
 
 import LeanPlayground
+import LeanPlayground.A36.Cubic.Lower
+import LeanPlayground.A36.Cubic.Upper
+import LeanPlayground.A36.Moment.Large
 meta import Lean.Elab.Command
 meta import Lean.Util.CollectAxioms
 
@@ -10,7 +13,21 @@ open Lean
 
 run_cmd do
   let standard := #[``propext, ``Classical.choice, ``Quot.sound]
-  for decl in #[``A36.Cycle21.survivors_exactly_twelve, ``A36.Cycle21.classification, ``A36.Cycle21.eliminate,
+  for decl in #[
+      ``A36.noMixing_all, ``A36.cycleGraph_noMixing_all,
+      ``A36.cycleGraph_mixing_iff, ``A36.cycleGraph_mixing_iff_pos,
+      ``A36.Mirror.prime_cert, ``A36.Mirror.higher_cert, ``A36.Mirror.bound,
+      ``A36.Moment.bound, ``A36.Moment.sparse, ``A36.Moment.thirteen_primes,
+      ``A36.Moment.large_bounds, ``A36.Moment.primitive_capture, ``A36.Moment.primitive_energy,
+      ``A36.Moment.tails, ``A36.Ramanujan.rho_row, ``A36.Ramanujan.sum_abs_rho,
+      ``A36.Cubic.flags, ``A36.Cubic.lower, ``A36.Cubic.upper,
+      ``A36.Cubic.projection_layers, ``A36.Cubic.diagonal, ``A36.Cubic.contradiction,
+      ``A36.Levi.fields, ``A36.Levi.flow_locus, ``A36.Levi.unbounded, ``A36.Levi.torus,
+      ``A36.Levi.log_harmonic, ``A36.Levi.quadratic_test, ``A36.Levi.separating_sphere,
+      ``A36.Levi.finite_minimum, ``A36.Levi.cone_test, ``A36.Levi.frame,
+      ``A36.Levi.choose_minimum, ``A36.Levi.strict_support, ``A36.Levi.limit_frame,
+      ``A36.Levi.cone_data, ``A36.Levi.cubic_bound, ``A36.Levi.exclude,
+      ``A36.Cycle21.survivors_exactly_twelve, ``A36.Cycle21.classification, ``A36.Cycle21.eliminate,
       ``A36.Patterns.no_survivor_fifteen, ``A36.PrimePower.sparse_product_not_dvd,
       ``A36.adjacency_cycleGraph, ``A36.NoMixing.cycleGraph,
       ``A36.transition_apply, ``A36.transition_uniform_iff,

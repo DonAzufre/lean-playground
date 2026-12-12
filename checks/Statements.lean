@@ -6,6 +6,27 @@ import LeanPlayground
 
 open SimpleGraph
 
+/- Full A36 statements using only Mathlib's graph, matrix exponential and real time. -/
+example {n : ℕ} (hn : 5 ≤ n) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (n : ℝ) :=
+  A36.cycleGraph_noMixing_all hn t j
+
+example {n : ℕ} (hn : 5 ≤ n) :
+    ¬ ∃ t : ℝ, ∀ i j : Fin n,
+      ‖NormedSpace.exp ((Complex.I * (t : ℂ)) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ) := by
+  rintro ⟨t,ht⟩
+  rw [mul_comm Complex.I] at ht
+  exact (show ¬ (n = 3 ∨ n = 4) by omega)
+    ((A36.cycleGraph_mixing_iff (by omega : 3 ≤ n)).mp ⟨t,ht⟩)
+
+example {n : ℕ} (hn : 3 ≤ n) :
+    (∃ t : ℝ, 0 < t ∧ ∀ i j : Fin n,
+      ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  A36.cycleGraph_mixing_iff_pos hn
+
 example {n : ℕ} (hn : 5 ≤ n) (hp : IsPrimePow n) (t : ℝ) (j : Fin n) :
     ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
       ≠ 1 / (n : ℝ) :=
