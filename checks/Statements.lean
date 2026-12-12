@@ -84,3 +84,14 @@ example {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155) :
       (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 = 1 / (n : ℝ)) ↔
         n = 3 ∨ n = 4 :=
   A36.cycleGraph_mixing_iff_of_lt_1155 lo hi
+
+example {n : ℕ} (hn : 5 ≤ n) (hc : Even n ∨ n.primeFactors.card ≤ 4 ∨ 3 ∣ n ∧ n.primeFactors.card ≤ 5) (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2
+      ≠ 1 / (n : ℝ) :=
+  A36.cycleGraph_noMixing_four_factors hn hc t j
+
+example {n : ℕ} (lo : 3 ≤ n) (hi : n < 85085) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 = 1 / (n : ℝ)) ↔
+        n = 3 ∨ n = 4 :=
+  A36.cycleGraph_mixing_iff_of_lt_85085 lo hi

@@ -22,6 +22,8 @@ public import LeanPlayground.A36.HalfRank.Basis
 public import LeanPlayground.A36.HalfRank.Lower
 public import LeanPlayground.A36.HalfRank.Totient
 public import LeanPlayground.A36.Flags.Three
+public import LeanPlayground.A36.Flags.Four
+public import LeanPlayground.A36.Flags.FiveShape
 public import LeanPlayground.A36.Flags.Coordinates
 public import LeanPlayground.A36.Flags.Primitive
 public import LeanPlayground.A36.Flags.MDS
@@ -265,6 +267,48 @@ theorem cycleGraph_noMixing_three_factors {n : ℕ} (hn : 5 ≤ n)
   have : NeZero n := ⟨by omega⟩
   exact (noMixing_three_factors hn h).cycleGraph (by omega) t j
 
+/-- Any surviving odd order has at least five distinct primes. If it is
+divisible by three, it has at least six. -/
+theorem factor_threshold_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
+    Odd n ∧ 5 ≤ n.primeFactors.card ∧ (3 ∣ n → 6 ≤ n.primeFactors.card) ∧
+      85085 ≤ n ∧ Flags.Obstruction n := by
+  obtain ⟨ho,h4,hn',h⟩ := prime_factors_of_mixing hn j hu
+  have h5 : 5 ≤ n.primeFactors.card := by
+    by_contra! hc
+    exact Flags.no_four hn ho (by omega) h
+  have h6 (h3 : 3 ∣ n) : 6 ≤ n.primeFactors.card := by
+    by_contra! hc
+    exact (Flags.five_ratio hn ho (by omega)).not_gt
+      ((Flags.multiple_three ho hn' h3 h).2 (Flags.shape_five hn ho h5))
+  refine ⟨ho,h5,h6,?_,h⟩
+  by_cases h3 : 3 ∣ n
+  · exact le_trans (by decide) (Flags.shape_six hn ho (h6 h3))
+  exact Flags.shape_five_not_three hn ho h5 h3
+
+theorem noMixing_four_factors {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    (h : Even n ∨ n.primeFactors.card ≤ 4 ∨ 3 ∣ n ∧ n.primeFactors.card ≤ 5) : NoMixing n := by
+  intro t j
+  by_contra! hu
+  obtain ⟨ho,h5,h6,_⟩ := factor_threshold_of_mixing hn j hu
+  rcases h with he | hc | ⟨hd,hc⟩
+  · exact Nat.not_even_iff_odd.mpr ho he
+  · omega
+  exact hc.not_gt (h6 hd)
+
+theorem cycleGraph_noMixing_four_factors {n : ℕ} (hn : 5 ≤ n)
+    (h : Even n ∨ n.primeFactors.card ≤ 4 ∨ 3 ∣ n ∧ n.primeFactors.card ≤ 5)
+    (t : ℝ) (j : Fin n) :
+    ∃ i : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
+  have : NeZero n := ⟨by omega⟩
+  exact (noMixing_four_factors hn h).cycleGraph (by omega) t j
+
+theorem noMixing_of_lt_85085 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 85085) : NoMixing n := by
+  intro t j
+  by_contra! hu
+  exact hi.not_ge (factor_threshold_of_mixing lo j hu).2.2.2.1
+
 /-- The original finite coverage check, retained independently of later cases. -/
 theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : NoMixing n := by
   have cover : ∀ m ∈ List.range 33, 5 ≤ m →
@@ -303,17 +347,22 @@ theorem mixing_four (j i : ZMod 4) :
     ‖transition 4 (π / 4) i j‖ ^ 2 = 1 / (4 : ℝ) :=
   (transition_uniform_iff _ j).mpr uniform_four i
 
-/-- Complete classification through length 1154, from any specified starting vertex. -/
-theorem mixing_iff_of_lt_1155 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 1155) (j : ZMod n) :
+/-- Complete classification through length 85084, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_85085 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 85085) (j : ZMod n) :
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
   constructor
   · rintro ⟨t, ht⟩
     by_contra h
-    obtain ⟨i, hi⟩ := noMixing_of_lt_1155 (by omega) hi t j
+    obtain ⟨i, hi⟩ := noMixing_of_lt_85085 (by omega) hi t j
     exact hi (ht i)
   · rintro (rfl | rfl)
     · exact ⟨2 * π / 9, by simpa using mixing_three j⟩
     · exact ⟨π / 4, by simpa using mixing_four j⟩
+
+/-- Complete classification through length 1154, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_1155 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 1155) (j : ZMod n) :
+    (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  mixing_iff_of_lt_85085 lo (by omega) j
 
 /-- Complete classification through length 76, from any specified starting vertex. -/
 theorem mixing_iff_of_lt_77 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 77) (j : ZMod n) :
@@ -339,9 +388,9 @@ theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
   mixing_iff_of_lt_77 lo (by omega) j
 
-/-- Classification through 1154 in the all-vertices formulation of A36.
+/-- Classification through 85084 in the all-vertices formulation of A36.
 The witnessing time is common to all starting vertices. -/
-theorem cycleGraph_mixing_iff_of_lt_1155 {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155) :
+theorem cycleGraph_mixing_iff_of_lt_85085 {n : ℕ} (lo : 3 ≤ n) (hi : n < 85085) :
     (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
         1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
@@ -349,7 +398,7 @@ theorem cycleGraph_mixing_iff_of_lt_1155 {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155
   · rintro ⟨t, ht⟩
     by_contra h
     have : NeZero n := ⟨by omega⟩
-    obtain ⟨i, hi⟩ := (noMixing_of_lt_1155 (by omega) hi).cycleGraph lo t 0
+    obtain ⟨i, hi⟩ := (noMixing_of_lt_85085 (by omega) hi).cycleGraph lo t 0
     exact hi (ht i 0)
   · rintro (rfl | rfl)
     · refine ⟨2 * π / 9, fun i j => ?_⟩
@@ -358,6 +407,14 @@ theorem cycleGraph_mixing_iff_of_lt_1155 {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155
     · refine ⟨π / 4, fun i j => ?_⟩
       rw [show (SimpleGraph.cycleGraph 4).adjMatrix ℂ = adjacency 4 from adjacency_cycleGraph 1]
       simpa only [Nat.cast_ofNat, transition] using! mixing_four j i
+
+/-- Classification through 1154 in the all-vertices formulation of A36.
+The witnessing time is common to all starting vertices. -/
+theorem cycleGraph_mixing_iff_of_lt_1155 {n : ℕ} (lo : 3 ≤ n) (hi : n < 1155) :
+    (∃ t : ℝ, ∀ i j : Fin n, ‖NormedSpace.exp
+      (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 =
+        1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  cycleGraph_mixing_iff_of_lt_85085 lo (by omega)
 
 /-- Classification through 76 in the all-vertices formulation of A36.
 The witnessing time is common to all starting vertices. -/
