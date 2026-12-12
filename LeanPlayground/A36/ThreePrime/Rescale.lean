@@ -57,16 +57,16 @@ private theorem residue_char (K : Type*) [Field K] [CharZero K] :
   exact hV ⟨_, hp, rfl⟩
 
 /-- Simultaneously clear all denominators, retaining at least one unit. -/
-theorem rescale {n : ℕ} [NeZero n] (p : ℕ) [Fact p.Prime]
-    (F : ZMod 3 → ZMod n → K) (hpos : ∃ r j, F r j ≠ 0) :
-    ∃ (V : ValuationSubring K) (c : K) (f : ZMod 3 → ZMod n → V),
+theorem rescale_grid {m n : ℕ} [NeZero m] [NeZero n] (p : ℕ) [Fact p.Prime]
+    (F : ZMod m → ZMod n → K) (hpos : ∃ r j, F r j ≠ 0) :
+    ∃ (V : ValuationSubring K) (c : K) (f : ZMod m → ZMod n → V),
       CharP (ResidueField V) p ∧ c ≠ 0 ∧
       (∀ r j, ↑(f r j) = c * F r j) ∧ (∃ r j, residue V (f r j) ≠ 0) ∧
       (∀ r j, residue V (f r j) ≠ 0 → F r j ≠ 0) := by
   obtain ⟨V, hV⟩ := residue_char (p := p) K
   obtain ⟨r, j, h⟩ := hpos
   obtain ⟨⟨s, k⟩, _, hmax⟩ := univ.exists_max_image
-    (fun x : ZMod 3 × ZMod n => V.valuation (F x.1 x.2)) univ_nonempty
+    (fun x : ZMod m × ZMod n => V.valuation (F x.1 x.2)) univ_nonempty
   have hk : 0 < V.valuation (F s k) :=
     (V.valuation.pos_iff.mpr h).trans_le (hmax (r, j) (mem_univ _))
   have hn := V.valuation.pos_iff.mp hk
@@ -85,5 +85,14 @@ theorem rescale {n : ℕ} [NeZero n] (p : ℕ) [Fact p.Prime]
       change F a b / F s k = 0
       rw [hzero, zero_div])
     exact hne (by rw [hf, map_zero])
+
+/-- The normalization used for three rows. -/
+theorem rescale {n : ℕ} [NeZero n] (p : ℕ) [Fact p.Prime]
+    (F : ZMod 3 → ZMod n → K) (hpos : ∃ r j, F r j ≠ 0) :
+    ∃ (V : ValuationSubring K) (c : K) (f : ZMod 3 → ZMod n → V),
+      CharP (ResidueField V) p ∧ c ≠ 0 ∧
+      (∀ r j, ↑(f r j) = c * F r j) ∧ (∃ r j, residue V (f r j) ≠ 0) ∧
+      (∀ r j, residue V (f r j) ≠ 0 → F r j ≠ 0) :=
+  rescale_grid p F hpos
 
 end A36.ThreePrime

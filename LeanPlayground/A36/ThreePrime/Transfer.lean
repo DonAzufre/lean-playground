@@ -22,22 +22,22 @@ open Finset IsLocalRing Polynomial PrimePower
 
 variable {K : Type*} [Field K] {p d : ℕ} [NeZero (d * p)] [Fact p.Prime]
 
-/-- Apply the prime-power collapse to a single Fourier mode of the three rows. -/
-private theorem transfer_mode (hd : ∃ k : ℕ, d = p ^ k)
+/-- Apply the prime-power collapse to a single Fourier mode of the rows. -/
+theorem transfer_mode {n : ℕ} [NeZero n] (hd : ∃ k : ℕ, d = p ^ k)
     (V : ValuationSubring K) [CharP (ResidueField V) p]
     (w : V) (u : K) (hu : IsPrimitiveRoot u (d * p))
-    (F : ZMod 3 → ZMod (d * p) → K) (f : ZMod 3 → ZMod (d * p) → V)
+    (F : ZMod n → ZMod (d * p) → K) (f : ZMod n → ZMod (d * p) → V)
     (c : K) (hc : c ≠ 0) (hf : ∀ r j, (f r j : K) = c * F r j)
-    (l : ZMod 3) (m : ℕ)
+    (l : ZMod n) (m : ℕ)
     (hfreq : weight (fun i : ZMod (d * p) => ∑ j : ZMod (d * p),
-      (∑ r : ZMod 3, F r j * (w : K) ^ (l.val * r.val)) * u ^ (i.val * j.val)) = m) :
-    (X - 1) ^ (d * p - m) ∣ poly (fun j => ∑ r : ZMod 3,
+      (∑ r : ZMod n, F r j * (w : K) ^ (l.val * r.val)) * u ^ (i.val * j.val)) = m) :
+    (X - 1) ^ (d * p - m) ∣ poly (fun j => ∑ r : ZMod n,
       residue V (f r j) * residue V w ^ (l.val * r.val)) := by
-  let g (j : ZMod (d * p)) := ∑ r : ZMod 3, f r j * w ^ (l.val * r.val)
+  let g (j : ZMod (d * p)) := ∑ r : ZMod n, f r j * w ^ (l.val * r.val)
   have hg (j) : V.valuation (V.subtype (g j)) ≤ 1 :=
     (V.valuation_le_one_iff _).mpr (g j).property
   have he (j) : V.subtype (g j) = c *
-      ∑ r : ZMod 3, F r j * (w : K) ^ (l.val * r.val) := by
+      ∑ r : ZMod n, F r j * (w : K) ^ (l.val * r.val) := by
     unfold g
     rw [map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
@@ -52,7 +52,7 @@ private theorem transfer_mode (hd : ∃ k : ℕ, d = p ^ k)
     apply congrArg Finset.card
     exact Finset.filter_congr fun i _ => not_congr (mul_eq_zero.trans (or_iff_right hc))
   have hred (j) : reduce V (V.subtype (g j)) (hg j) =
-      ∑ r : ZMod 3, residue V (f r j) * residue V w ^ (l.val * r.val) := by
+      ∑ r : ZMod n, residue V (f r j) * residue V w ^ (l.val * r.val) := by
     change residue V (g j) = _
     simp only [g, map_sum, map_mul, map_pow]
   have h := collapsePower hd V u hu (fun j => V.subtype (g j)) hg
