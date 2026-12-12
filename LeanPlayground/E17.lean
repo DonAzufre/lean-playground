@@ -1,3 +1,4 @@
 module
 
-public import LeanPlayground.E17.DistanceRate
+public import LeanPlayground.E17.ThirdMoment
+public import LeanPlayground.E17.SecondMoment

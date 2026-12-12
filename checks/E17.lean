@@ -1,0 +1,44 @@
+module
+
+import LeanPlayground.E17
+
+open E17 Filter
+open scoped Topology ComplexOrder
+
+/-- State the rate without Score, D or a rate functional as parameters. -/
+private noncomputable def actual (d : ℕ) : ℝ :=
+  sSup (insert 0 {r : ℝ | 0 ≤ r ∧ ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop, ∃ S, Run (Fin (2^⌊r*n⌋₊)) (copies d n) S ∧
+      (∀ M, M.PosSemidef → (1-M).PosSemidef →
+        |(M * (S - bellProj (Fin (2^⌊r*n⌋₊)))).trace.re| ≤ δ)})
+
+example (d : ℕ) (hd : 2 ≤ d) : actual d = LOCCClosure d :=
+  (LOCC_eq hd).trans (LOCCClosure_eq hd).symm
+
+example (d : ℕ) (hd : 2 ≤ d) :
+    1 / ((d:ℝ)-1) ≤ actual d ∧ actual d ≤ Real.log (1 + 2/d) / Real.log 2 := by
+  change _ ≤ LOCC d ∧ LOCC d ≤ _
+  rw [LOCC_eq hd]
+  exact ⟨distill_lower hd, distill_upper d hd⟩
+
+example : 1/2 ≤ actual 3 ∧ actual 3 ≤ Real.log (27/4) / (4 * Real.log 2) ∧
+    Real.log (27/4) / (4 * Real.log 2) < Real.log (5/3) / Real.log 2 :=
+  qutrit_bounds
+
+example : ∃ x : ℝ, 1 ≤ x ∧ x ≤ 2 / Real.log 2 ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*actual d) atTop (𝓝 x) :=
+  ⟨L, convergence.1, convergence.2.1, LOCC_convergence⟩
+
+#print axioms E17.copies_state
+#print axioms E17.LOCC_eq
+#print axioms E17.LOCCClosure_eq
+#print axioms E17.distill_monotone
+#print axioms E17.distill_lower
+#print axioms E17.distill_upper
+#print axioms E17.convergence
+#print axioms E17.LOCC_convergence
+#print axioms E17.limit_one_iff
+#print axioms E17.second_upper
+#print axioms E17.third_purity
+#print axioms E17.third_upper
+#print axioms E17.qutrit_bounds
