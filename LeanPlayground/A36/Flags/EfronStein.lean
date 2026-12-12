@@ -61,9 +61,12 @@ private theorem average_transform (hk : k ∣ n) (T : Finset (ZMod n)) (j : ZMod
   · exact mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr (NeZero.ne k))
   · simp
 
-private def energy (T : Finset (ZMod n)) (j : ZMod n) : ℝ := ‖transform (ind T) j‖ ^ 2
+/-- Squared Fourier magnitude of the indicator of a set. -/
+def energy (T : Finset (ZMod n)) (j : ZMod n) : ℝ :=
+  ‖transform (fun x => if x ∈ T then 1 else 0) j‖ ^ 2
 
-private theorem second_fourier (hk : k ∣ n) (T : Finset (ZMod n)) :
+/-- Averaging over a cyclic subgroup retains the modes divisible by its order. -/
+theorem second_fourier (hk : k ∣ n) (T : Finset (ZMod n)) :
     (n : ℝ) * second k T = ∑ j, if k ∣ j.val then energy T j else 0 := by
   have hn : ∑ x, ind T x * average k T x = (second k T : ℂ) := by
     simp only [ind, average, ite_mul, one_mul, zero_mul, ← sum_filter, filter_mem_eq_inter,
@@ -75,9 +78,10 @@ private theorem second_fourier (hk : k ∣ n) (T : Finset (ZMod n)) :
   rw [average_transform hk]
   split
   · rw [energy, ← Complex.normSq_eq_norm_sq, Complex.mul_conj]
+    rfl
   · simp
 
-private theorem total_energy (T : Finset (ZMod n)) :
+theorem total_energy (T : Finset (ZMod n)) :
     ∑ j, energy T j = (n : ℝ) * T.card := by
   have h : second 1 T = T.card := by
     unfold second
@@ -86,8 +90,8 @@ private theorem total_energy (T : Finset (ZMod n)) :
       _ = _ := by simp
   simpa [h] using (second_fourier (one_dvd n) T).symm
 
-private theorem zero_energy (T : Finset (ZMod n)) : energy T 0 = (T.card : ℝ)^2 := by
-  simp [energy, transform, ind]
+theorem zero_energy (T : Finset (ZMod n)) : energy T 0 = (T.card : ℝ)^2 := by
+  simp [energy, transform]
 
 /-- Finite cyclic Efron–Stein inequality, in the form of a sum of
 conditional variances. The lengths can overlap provided that their
