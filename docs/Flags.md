@@ -183,4 +183,4 @@ $$
 
 [Threshold](../LeanPlayground/A36/Rows/Threshold.lean) 由此得到几个可直接使用的界。当 $p=5$ 且 $m\ge17017$ 时，单用第一种顺序即可得到 $1000a<330m$。当 $m\ge40000$ 时，$p=7$ 给出 $2000a<1120m$，而任意 $p\ge7$ 都有 $2000a<385rm$。把同样的界用于另一端，结合 $\varphi(n)\le4(a+b)$，在恰好五种不同素因子时，分别取最小素因子为 $5,7,11,13$ 或至少 $17$，与[欧拉函数的下界](../LeanPlayground/A36/Rows/Totient.lean) 逐一矛盾。最小素因子为 3 的情况已在第 7 节处理。
 
-[no_five](../LeanPlayground/A36/Rows/Exclude.lean) 因此排除全部五素因子环长。综上，任何 $n\ge5$ 的潜在反例至少含六种不同奇素因子，故 $n\ge3\cdot5\cdot7\cdot11\cdot13\cdot17=255255$。一般问题仍需排除这些剩余环长。
+[no_five](../LeanPlayground/A36/Rows/Exclude.lean) 因此排除全部五素因子环长。综上，任何 $n\ge5$ 的潜在反例至少含六种不同奇素因子，故 $n\ge3\cdot5\cdot7\cdot11\cdot13\cdot17=255255$。接下来，[偶函数的二次迹界](Moment.md) 将所需素因子种数提高到 13。对至少 13 种素因子的情形，[高度向量](Levi.md) 和[三次矩计数](Cubic.md) 给出最终矛盾。
