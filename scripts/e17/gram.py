@@ -1,12 +1,12 @@
-"""Construct exact blockwise integer Gram decompositions for qutrit certificates."""
+"""Construct exact blockwise integer Gram decompositions for replica certificates."""
 
 from math import lcm
 from fractions import Fraction
 
-def make_ldl(A):
-    n=len(A)
-    assert all(A[i][j]==A[j][i] for i in range(n) for j in range(i))
-    unseen=set(range(n));groups=[]
+def qutrit_blocks(A):
+    """Find components of a four-qutrit matrix and order by color symmetry."""
+    unseen=set(range(len(A)))
+    groups=[]
     while unseen:
         todo=[min(unseen)]; component=set()
         while todo:
@@ -21,6 +21,16 @@ def make_ldl(A):
         _,order=min((tuple(sorted(relabel(i,p) for i in component)),
                      sorted(component,key=lambda i:relabel(i,p))) for p in permutations(range(3)))
         groups.append(order)
+    return groups
+
+
+def make_ldl(A, groups=None):
+    """Use a supplied block partition, or recover the four-qutrit partition."""
+    n=len(A)
+    assert all(A[i][j]==A[j][i] for i in range(n) for j in range(i))
+    if groups is None:
+        groups = qutrit_blocks(A)
+    assert sorted(i for block in groups for i in block) == list(range(n))
     weights=[]; vectors=[None]*n; keys=[None]*n
     for idx,block in enumerate(groups):
         a=[[Fraction(A[i][j]) for j in block] for i in block]
