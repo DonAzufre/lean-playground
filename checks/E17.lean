@@ -84,3 +84,22 @@ example : Real.log (3/2) / Real.log 2 ≤ fixedRate sepBlock ∧
 #print axioms E17.sparse_rate
 #print axioms E17.sep_lower
 #print axioms E17.half_lt_sep
+
+example : 1/3 < actual 4 := four_strict
+
+example (d : ℕ) (hd : 4 ≤ d) :
+    (4158:ℝ)/4132 / (d-1) ≤ actual d := improved_lower hd
+
+example : ∃ x : ℝ, (4158:ℝ)/4132 ≤ x ∧ 1 < x ∧ x ≤ 2 / Real.log 2 ∧
+    Tendsto (fun d : ℕ => (d:ℝ)*actual d) atTop (𝓝 x) :=
+  ⟨L, limit_lower, limit_strict, convergence.2.1, LOCC_convergence⟩
+
+#print axioms E17.Weak.weak_measure
+#print axioms E17.Weak.weight_mean
+#print axioms E17.Weak.weak_block
+#print axioms E17.Weak.unassisted
+#print axioms E17.four_lower
+#print axioms E17.four_strict
+#print axioms E17.improved_lower
+#print axioms E17.improved_convergence
+#print axioms E17.limit_strict
