@@ -88,11 +88,10 @@ theorem resolvent_bounds (A : Matrix J H ℂ) {t : ℝ} (ht : 0 < t) :
 
 /-- A Hermitian cutoff whose output Gram matrix is bounded by a scalar
 multiple of the identity. Scaling first includes the case `A = 0`. -/
-theorem gram_cutoff [Nonempty J] (A : Matrix J H ℂ) :
-    ∃ Q : Matrix J J ℂ, Q.IsHermitian ∧ hs2 (1 - Q) ≤ (Fintype.card J : ℝ) / 16 ∧
+theorem gram_cutoff_at (A : Matrix J H ℂ) {m : ℝ} (hm : 0 < m) :
+    ∃ Q : Matrix J J ℂ, Q.IsHermitian ∧ hs2 (1 - Q) ≤ m / 16 ∧
       hs2 (Q * A) ≤ hs2 A ∧ ((16 * hs2 A) • (1 : Matrix J J ℂ) -
-        (Fintype.card J : ℝ) • ((Q * A) * (Q * A)ᴴ)).PosSemidef := by
-  have hm : 0 < (Fintype.card J : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+        m • ((Q * A) * (Q * A)ᴴ)).PosSemidef := by
   by_cases h : A = 0
   · refine ⟨1, Matrix.isHermitian_one, ?_, by simp, ?_⟩
     · simpa [hs2] using div_nonneg hm.le (by norm_num : (0 : ℝ) ≤ 16)
@@ -102,9 +101,9 @@ theorem gram_cutoff [Nonempty J] (A : Matrix J H ℂ) :
       (Matrix.posSemidef_conjTranspose_mul_self A).trace_nonneg
     exact h₀.lt_of_ne fun he => h (Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp
       (Complex.ext he.symm h₁.symm))
-  let t := (Fintype.card J : ℝ) / (16 * hs2 A)
+  let t := m / (16 * hs2 A)
   have ht : 0 < t := by unfold t; positivity
-  have he : t * (16 * hs2 A) = (Fintype.card J : ℝ) :=
+  have he : t * (16 * hs2 A) = m :=
     div_mul_cancel₀ _ (by positivity)
   obtain ⟨Q, hQ, hcost, hnorm, hgram⟩ := resolvent_bounds A ht
   refine ⟨Q, hQ, hcost.trans ?_, hnorm, ?_⟩
@@ -112,6 +111,12 @@ theorem gram_cutoff [Nonempty J] (A : Matrix J H ℂ) :
   · have h := hgram.smul (by positivity : 0 ≤ 16 * hs2 A)
     rw [smul_sub, smul_smul, mul_comm _ t, he] at h
     exact h
+
+theorem gram_cutoff [Nonempty J] (A : Matrix J H ℂ) :
+    ∃ Q : Matrix J J ℂ, Q.IsHermitian ∧ hs2 (1 - Q) ≤ (Fintype.card J : ℝ) / 16 ∧
+      hs2 (Q * A) ≤ hs2 A ∧ ((16 * hs2 A) • (1 : Matrix J J ℂ) -
+        (Fintype.card J : ℝ) • ((Q * A) * (Q * A)ᴴ)).PosSemidef :=
+  gram_cutoff_at A (Nat.cast_pos.mpr Fintype.card_pos)
 
 /-- A cutoff with small squared Hilbert–Schmidt cost and a fourth-moment
 bound uniform in the input dimension. -/

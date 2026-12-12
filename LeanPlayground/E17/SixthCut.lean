@@ -93,22 +93,28 @@ theorem cut_sq (A B : Matrix J H ℂ) (Q : Matrix J J ℂ) (M : Matrix H H ℂ)
 
 /-- A single cutoff controls the sixth power of the pairing with every
 test matrix, simultaneously for all choices of Bob's matrix. -/
+theorem sixth_cut_at [DecidableEq J] (A : Matrix J H ℂ) {m : ℝ} (hm : 0 < m) :
+    ∃ Q : Matrix J J ℂ, hs2 (1 - Q) ≤ m / 16 ∧
+      ∀ (B : Matrix J H ℂ) (M : Matrix H H ℂ),
+        m * ((cut A Q B)ᴴ * M).trace.re ^ 6 ≤
+          16 * (hs2 A * hs2 B) ^ 3 * sixth M := by
+  obtain ⟨Q, hQ, hcost, hnorm, hgram⟩ := gram_cutoff_at A hm
+  refine ⟨Q, hcost, fun B M => ?_⟩
+  have h := compressed_cube (Q * A) M hm.le hnorm hgram
+  have hcs := pow_le_pow_left₀ (sq_nonneg _) (cut_sq A B Q M hQ) 3
+  rw [show 6 = 2 * 3 from rfl, pow_mul]
+  apply (mul_le_mul_of_nonneg_left hcs hm.le).trans
+  calc
+    _ = hs2 B ^ 3 * (m * hs2 (Q * A * M) ^ 3) := by ring
+    _ ≤ hs2 B ^ 3 * (16 * hs2 A ^ 3 * sixth M) :=
+      mul_le_mul_of_nonneg_left h (pow_nonneg (hs2_nonneg B) _)
+    _ = _ := by ring
+
 theorem sixth_cut [DecidableEq J] [Nonempty J] (A : Matrix J H ℂ) :
     ∃ Q : Matrix J J ℂ, hs2 (1 - Q) ≤ (Fintype.card J : ℝ) / 16 ∧
       ∀ (B : Matrix J H ℂ) (M : Matrix H H ℂ),
         (Fintype.card J : ℝ) * ((cut A Q B)ᴴ * M).trace.re ^ 6 ≤
-          16 * (hs2 A * hs2 B) ^ 3 * sixth M := by
-  obtain ⟨Q, hQ, hcost, hnorm, hgram⟩ := gram_cutoff A
-  refine ⟨Q, hcost, fun B M => ?_⟩
-  have hm : 0 ≤ (Fintype.card J : ℝ) := Nat.cast_nonneg _
-  have h := compressed_cube (Q * A) M hm hnorm hgram
-  have hcs := pow_le_pow_left₀ (sq_nonneg _) (cut_sq A B Q M hQ) 3
-  rw [show 6 = 2 * 3 from rfl, pow_mul]
-  apply (mul_le_mul_of_nonneg_left hcs hm).trans
-  calc
-    _ = hs2 B ^ 3 * ((Fintype.card J : ℝ) * hs2 (Q * A * M) ^ 3) := by ring
-    _ ≤ hs2 B ^ 3 * (16 * hs2 A ^ 3 * sixth M) :=
-      mul_le_mul_of_nonneg_left h (pow_nonneg (hs2_nonneg B) _)
-    _ = _ := by ring
+          16 * (hs2 A * hs2 B) ^ 3 * sixth M :=
+  sixth_cut_at A (Nat.cast_pos.mpr Fintype.card_pos)
 
 end E17

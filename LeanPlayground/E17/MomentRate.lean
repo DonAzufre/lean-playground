@@ -75,26 +75,26 @@ theorem block.budgetAt {d n k : ℕ} {ε : ℝ} (h : block d n k ε) (hd : 2 ≤
 theorem block.budget {n k : ℕ} {ε : ℝ} (h : block 3 n k ε) : budgetBlock n k ε :=
   h.budgetAt (by decide)
 
-/-- A finite-block converse that needs only constant fidelity. -/
-theorem budget_block_dim {d p n k : ℕ} (hd : 2 ≤ d) {c : ℝ} (hp : 0 < p) (hc : 0 < c)
-    (hcut : CutEstimateAt d p c n) (h : budgetBlockAt d n k (1/2)) :
-    ((2:ℝ)^k)^(p+1) * c^n < (16:ℝ)^(p+1) * ((d:ℝ)^n)^p := by
-  by_contra! hsize
-  let m := (2:ℝ)^k
+/-- Any positive cutoff scale satisfying the moment threshold yields
+a bound on the absolute score, independently of the requested output length. -/
+theorem budget_at_size {d p n k : ℕ} (hd : 2 ≤ d) {c m s : ℝ} (hp : 0 < p)
+    (hc : 0 < c) (hm : 0 < m)
+    (hsize : (16:ℝ)^(p+1) * ((d:ℝ)^n)^p ≤ m^(p+1) * c^n)
+    (hcut : ∀ {J : Type} [Fintype J] [DecidableEq J] [Nonempty J]
+      (A : Matrix J (word d n) ℂ), Fintype.card J = 2^k →
+      ∃ Q : Matrix J J ℂ, hs2 (1-Q) ≤ m/16 ∧ ∀ B : Matrix J (word d n) ℂ,
+        m * c^n * ((d:ℝ)^n)^p * (form (copies d n) (cut A Q B))^p ≤ 16 * (hs2 A * hs2 B)^p)
+    (hs : TwoTraces (copies d n) k s) : s ≤ m / 4 := by
   let r := (d:ℝ)^n
   have hd0 : 0 < d := by omega
-  have hm : 0 < m := by unfold m; positivity
   have hr : 0 < r := by unfold r; positivity
   have hρ := copies_state hd n
-  obtain ⟨s, hs, hle⟩ := h
   have hb : s ≤ m/8 * (copies d n).trace.re + (m/(8*r^2)) * (1 : Bi (word d n)).trace.re := by
     apply hs _ _ (by positivity) (by positivity)
     intro O fin dec A B size
     have : Nonempty O := Fintype.card_pos_iff.mp (by rw [size]; positivity)
-    have hO : (Fintype.card O : ℝ) = m := by simp [size, m]
-    obtain ⟨Q, hQ, hB⟩ := hcut A
+    obtain ⟨Q, hQ, hB⟩ := hcut A size
     have h1 := hB B
-    rw [hO] at hQ h1
     have hx := tiny_form hp hm (pow_pos hc n) hr
       (mul_nonneg (hs2_nonneg A) (hs2_nonneg B)) hsize h1
     have ht : (act A B (copies d n)).PosSemidef :=
@@ -107,6 +107,20 @@ theorem budget_block_dim {d p n k : ℕ} (hd : 2 ≤ d) {c : ℝ} (hp : 0 < p) (
   rw [hρ.2, Complex.one_re, trace_identity_word_dim] at hb
   change s ≤ m / 8 * 1 + m / (8 * r ^ 2) * r ^ 2 at hb
   rw [show m / (8 * r^2) * r^2 = m / 8 by field_simp] at hb
+  linarith
+
+/-- A finite-block converse that needs only constant fidelity. -/
+theorem budget_block_dim {d p n k : ℕ} (hd : 2 ≤ d) {c : ℝ} (hp : 0 < p) (hc : 0 < c)
+    (hcut : CutEstimateAt d p c n) (h : budgetBlockAt d n k (1/2)) :
+    ((2:ℝ)^k)^(p+1) * c^n < (16:ℝ)^(p+1) * ((d:ℝ)^n)^p := by
+  by_contra! hsize
+  let m := (2:ℝ)^k
+  have hm : 0 < m := by unfold m; positivity
+  obtain ⟨s, hs, hle⟩ := h
+  have hb := budget_at_size hd hp hc hm hsize (fun {J} _ _ _ A size => by
+    have hJ : (Fintype.card J : ℝ) = m := by simp [size, m]
+    rw [← hJ]
+    exact hcut A) hs
   change m * (1 - 1/2) ≤ s at hle
   linarith
 
@@ -179,18 +193,19 @@ theorem moment_rate {p : ℕ} {c : ℝ} (hp : 0 < p) (hc : 0 < c)
 
 /-- Turn an estimate for pure vectors in the support and one for the local
 compression into the uniform bound on the mixed-state quadratic form. -/
-theorem estimate_of_pure_dim {d : ℕ} (hd : 2 ≤ d) {p : ℕ} {n : ℕ} {c : ℝ} (hc : 0 ≤ c) (hp : 0 < p)
+theorem estimate_at_size {d : ℕ} (hd : 2 ≤ d) {p : ℕ} {n : ℕ} {c : ℝ} (hc : 0 ≤ c) (hp : 0 < p)
     (moment : Matrix (word d n) (word d n) ℂ → ℝ)
     (hm : ∀ M, supported (copies d n) M → c^n * moment M ≤ (hs2 M)^p)
-    (hf : ∀ {J : Type} [Fintype J] [DecidableEq J] [Nonempty J]
-      (A : Matrix J (word d n) ℂ), ∃ Q : Matrix J J ℂ,
-      hs2 (1-Q) ≤ (Fintype.card J : ℝ)/16 ∧
+    {J : Type} [Fintype J] [DecidableEq J] {m : ℝ}
+    (A : Matrix J (word d n) ℂ) (hf : ∃ Q : Matrix J J ℂ,
+      hs2 (1-Q) ≤ m/16 ∧
       ∀ (B : Matrix J (word d n) ℂ) (M : Matrix (word d n) (word d n) ℂ),
-      (Fintype.card J : ℝ) * ((cut A Q B)ᴴ * M).trace.re^(2*p) ≤
+      m * ((cut A Q B)ᴴ * M).trace.re^(2*p) ≤
         16 * (hs2 A * hs2 B)^p * moment M) :
-    CutEstimateAt d p (c * (pairRank d / d)^p) n := by
-  intro J _ _ _ A
-  obtain ⟨Q, he, ht⟩ := hf A
+    ∃ Q : Matrix J J ℂ, hs2 (1-Q) ≤ m/16 ∧ ∀ B : Matrix J (word d n) ℂ,
+      m * (c * (pairRank d / d)^p)^n * ((d:ℝ)^n)^p * (form (copies d n) (cut A Q B))^p ≤
+        16 * (hs2 A * hs2 B)^p := by
+  obtain ⟨Q, he, ht⟩ := hf
   refine ⟨Q, he, fun B => ?_⟩
   let u := hs2 A * hs2 B
   have hu : 0 ≤ u := mul_nonneg (hs2_nonneg A) (hs2_nonneg B)
@@ -206,16 +221,16 @@ theorem estimate_of_pure_dim {d : ℕ} (hd : 2 ≤ d) {p : ℕ} {n : ℕ} {c : �
   have heff : (c * (pairRank d / d)^p)^n * ((d:ℝ)^n)^p = c^n * ((pairRank d)^n)^p := by
     rw [mul_pow c, mul_assoc, ← pow_mul, mul_comm p n, pow_mul, ← mul_pow, ← mul_pow,
       div_mul_cancel₀ _ hd0]
-  rw [mul_assoc (Fintype.card J : ℝ), heff]
+  rw [mul_assoc m, heff]
   have h0 : 0 ≤ f := form_nonneg (copies_state hd n).1 _
   change _ * f^p ≤ 16 * u^p
   rcases h0.eq_or_lt with hz | hpos
   · rw [← hz, zero_pow hp.ne', mul_zero]
     positivity
   apply le_of_mul_le_mul_right _ (pow_pos hpos p)
-  have hx : (Fintype.card J : ℝ) * f^(2*p) ≤ 16 * u^p * moment M := ht B M
+  have hx : m * f^(2*p) ≤ 16 * u^p * moment M := ht B M
   calc
-    _ = (c^n * ((pairRank d)^n)^p) * ((Fintype.card J : ℝ) * f^(2*p)) := by
+    _ = (c^n * ((pairRank d)^n)^p) * (m * f^(2*p)) := by
       rw [mul_comm 2 p, pow_mul]; ring
     _ ≤ (c^n * ((pairRank d)^n)^p) * (16 * u^p * moment M) :=
       mul_le_mul_of_nonneg_left hx (by positivity)
@@ -223,6 +238,19 @@ theorem estimate_of_pure_dim {d : ℕ} (hd : 2 ≤ d) {p : ℕ} {n : ℕ} {c : �
     _ ≤ 16 * u^p * ((pairRank d)^n)^p * (hs2 M)^p :=
       mul_le_mul_of_nonneg_left (hm M ⟨Z, rfl⟩) (by positivity)
     _ = _ := by rw [mul_assoc (16 * u^p), ← mul_pow, eq]
+
+theorem estimate_of_pure_dim {d : ℕ} (hd : 2 ≤ d) {p : ℕ} {n : ℕ} {c : ℝ} (hc : 0 ≤ c) (hp : 0 < p)
+    (moment : Matrix (word d n) (word d n) ℂ → ℝ)
+    (hm : ∀ M, supported (copies d n) M → c^n * moment M ≤ (hs2 M)^p)
+    (hf : ∀ {J : Type} [Fintype J] [DecidableEq J] [Nonempty J]
+      (A : Matrix J (word d n) ℂ), ∃ Q : Matrix J J ℂ,
+      hs2 (1-Q) ≤ (Fintype.card J : ℝ)/16 ∧
+      ∀ (B : Matrix J (word d n) ℂ) (M : Matrix (word d n) (word d n) ℂ),
+      (Fintype.card J : ℝ) * ((cut A Q B)ᴴ * M).trace.re^(2*p) ≤
+        16 * (hs2 A * hs2 B)^p * moment M) :
+    CutEstimateAt d p (c * (pairRank d / d)^p) n := by
+  intro J _ _ _ A
+  exact estimate_at_size hd hc hp moment hm A (hf A)
 
 theorem estimate_of_pure {p : ℕ} {n : ℕ} {c : ℝ} (hc : 0 ≤ c) (hp : 0 < p)
     (moment : Matrix (word 3 n) (word 3 n) ℂ → ℝ)

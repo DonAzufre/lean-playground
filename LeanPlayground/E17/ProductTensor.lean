@@ -1,6 +1,6 @@
 module
 
-public import LeanPlayground.E17.Separable
+public import LeanPlayground.E17.RunProduct
 
 /-!
 # Independent product-Kraus protocols
@@ -16,21 +16,38 @@ open Matrix
 open scoped Kronecker ComplexOrder
 
 /-- A finite complete product-Kraus family with the given Bell overlap. -/
-def SepScore (n k : ℕ) (s : ℝ) : Prop :=
-  ∃ (I O : Type) (_ : Fintype I) (_ : Fintype O) (A B : I → Matrix O (word 3 n) ℂ),
-    ProductTP A B ∧ Fintype.card O = 2 ^ k ∧ overlap (∑ i, act (A i) (B i) (copies 3 n)) = s
+def SepScoreAt (d n k : ℕ) (s : ℝ) : Prop :=
+  ∃ (I O : Type) (_ : Fintype I) (_ : Fintype O) (A B : I → Matrix O (word d n) ℂ),
+    ProductTP A B ∧ Fintype.card O = 2 ^ k ∧ overlap (∑ i, act (A i) (B i) (copies d n)) = s
 
-variable {n k m l : ℕ} {s t : ℝ}
+/-- Specialisation to three-dimensional local inputs. -/
+abbrev SepScore := SepScoreAt 3
+
+variable {d n k m l : ℕ} {s t : ℝ}
+
+theorem SepScoreAt.of_product {I O : Type} [Fintype I] [Fintype O]
+    {A B : I → Matrix O (word d n) ℂ} (h : ProductTP A B) (ho : Fintype.card O = 2 ^ k) :
+    SepScoreAt d n k (overlap (∑ i, act (A i) (B i) (copies d n))) :=
+  ⟨I, O, inferInstance, inferInstance, A, B, h, ho, rfl⟩
+
+theorem SepScoreAt.budget (h : SepScoreAt d n k s) : TwoTraces (copies d n) k s := by
+  classical
+  obtain ⟨I, O, instI, instO, A, B, ht, ho, rfl⟩ := h
+  exact ht.two_traces ho (copies d n)
+
+/-- Flatten the finite transcript to a complete product-Kraus family. -/
+theorem Run.toSepScoreAt {S : Bi (Out k)} (h : Run (Out k) (copies d n) S) :
+    SepScoreAt d n k (overlap S) := by
+  obtain ⟨I, inst, A, B, ht, rfl⟩ := h.productTP
+  exact SepScoreAt.of_product ht (Fintype.card_fin _)
 
 theorem SepScore.of_product {I O : Type} [Fintype I] [Fintype O]
     {A B : I → Matrix O (word 3 n) ℂ} (h : ProductTP A B) (ho : Fintype.card O = 2 ^ k) :
     SepScore n k (overlap (∑ i, act (A i) (B i) (copies 3 n))) :=
-  ⟨I, O, inferInstance, inferInstance, A, B, h, ho, rfl⟩
+  SepScoreAt.of_product h ho
 
-theorem SepScore.budget (h : SepScore n k s) : TwoTraces (copies 3 n) k s := by
-  classical
-  obtain ⟨I, O, instI, instO, A, B, ht, ho, rfl⟩ := h
-  exact ht.two_traces ho (copies 3 n)
+theorem SepScore.budget (h : SepScore n k s) : TwoTraces (copies 3 n) k s :=
+  SepScoreAt.budget h
 
 section Products
 
@@ -116,19 +133,51 @@ theorem copies_split (d n m : ℕ) :
   exact he x.1 x.2 y.1 y.2
 
 /-- Run the two families on disjoint blocks and keep both Bell registers. -/
-theorem SepScore.mul {n k m l : ℕ} {s t : ℝ}
-    (hs : SepScore n k s) (ht : SepScore m l t) : SepScore (n+m) (k+l) (s*t) := by
+theorem SepScoreAt.mul (hd : 2 ≤ d)
+    (hs : SepScoreAt d n k s) (ht : SepScoreAt d m l t) : SepScoreAt d (n+m) (k+l) (s*t) := by
   classical
   obtain ⟨I, O, instI, instO, A, B, ha, ho, rfl⟩ := hs
   obtain ⟨T, P, instT, instP, C, D, hc, hp, rfl⟩ := ht
-  obtain ⟨e, he⟩ := copies_split 3 n m
+  obtain ⟨e, he⟩ := copies_split d n m
   refine ⟨I × T, O × P, inferInstance, inferInstance, _, _, (ha.tensor hc).relabelIn e,
     by rw [Fintype.card_prod, ho, hp, pow_add], ?_⟩
   simp only [← act_act, he, act_par]
-  have hr : (∑ i, act (A i) (B i) (copies 3 n)).PosSemidef :=
-    Matrix.posSemidef_sum _ fun i _ => (copies_state (d := 3) (by decide) n).1.mul_mul_conjTranspose_same
+  have hr : (∑ i, act (A i) (B i) (copies d n)).PosSemidef :=
+    Matrix.posSemidef_sum _ fun i _ => (copies_state hd n).1.mul_mul_conjTranspose_same
       (Matrix.kronecker (A i) (B i))
-  rw [par_sums (fun i => act (A i) (B i) (copies 3 n))
-    (fun j => act (C j) (D j) (copies 3 m)), overlap_par hr.isHermitian]
+  rw [par_sums (fun i => act (A i) (B i) (copies d n))
+    (fun j => act (C j) (D j) (copies d m)), overlap_par hr.isHermitian]
+
+theorem SepScoreAt.pow (hd : 2 ≤ d) (h : SepScoreAt d n k s) {t : ℕ} (ht : 0 < t) :
+    SepScoreAt d (n*t) (k*t) (s^t) := by
+  induction t with
+  | zero => omega
+  | succ t ih =>
+    by_cases hz : t = 0
+    · simpa [hz] using h
+    rw [Nat.mul_succ, Nat.mul_succ, pow_succ]
+    exact (ih (Nat.pos_of_ne_zero hz)).mul hd h
+
+/-- Independent products of a complete product-Kraus family remove any
+length-independent prefactor in a two-trace estimate. -/
+theorem SepScoreAt.bound_of_budget (hd : 2 ≤ d) (h : SepScoreAt d n k s) {a C : ℝ}
+    (ha : 0 < a) (hc : 1 ≤ C)
+    (hb : ∀ {m l : ℕ} {z : ℝ}, TwoTraces (copies d m) l z → z ≤ C * a^m) :
+    s ≤ a^n := by
+  by_contra! hlt
+  have hu : 1 < s / a^n := (one_lt_div (by positivity)).mpr hlt
+  obtain ⟨t, ht⟩ := pow_unbounded_of_one_lt C hu
+  have ht' : 0 < t := by
+    by_contra! hz
+    rw [Nat.eq_zero_of_le_zero hz, pow_zero] at ht
+    exact ht.not_ge hc
+  have hx := hb (h.pow hd ht').budget
+  rw [pow_mul] at hx
+  rw [div_pow, lt_div_iff₀ (by positivity)] at ht
+  exact ht.not_ge hx
+
+theorem SepScore.mul {n k m l : ℕ} {s t : ℝ}
+    (hs : SepScore n k s) (ht : SepScore m l t) : SepScore (n+m) (k+l) (s*t) :=
+  SepScoreAt.mul (by decide : 2 ≤ 3) hs ht
 
 end E17
