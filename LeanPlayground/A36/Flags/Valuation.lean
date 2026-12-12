@@ -20,9 +20,9 @@ namespace A36.Flags
 
 open MvPolynomial MonomialOrder IsLocalRing Finset
 
-variable {r : ℕ} {θ : Fin r → ℂ}
+variable {K : Type} [Field K] [CharZero K] {r : ℕ} {θ : Fin r → K}
 
-private def Small (θ : Fin r → ℂ) (z : ℂ) : Prop :=
+private def Small (θ : Fin r → K) (z : K) : Prop :=
   z = 0 ∨ ∃ p q : MvPolynomial (Fin r) ℚ, q ≠ 0 ∧
     lex.degree p ≺[lex] lex.degree q ∧ z = aeval θ p / aeval θ q
 
@@ -30,7 +30,7 @@ private theorem eval_ne (h : AlgebraicIndependent ℚ θ) {p : MvPolynomial (Fin
     (hp : p ≠ 0) : aeval θ p ≠ 0 :=
   fun hz => hp (h.eq_zero_of_aeval_eq_zero _ hz)
 
-private theorem small_add (h : AlgebraicIndependent ℚ θ) {x y : ℂ}
+private theorem small_add (h : AlgebraicIndependent ℚ θ) {x y : K}
     (hx : Small θ x) (hy : Small θ y) : Small θ (x+y) := by
   rcases hx with rfl | ⟨p, q, hq, hpq, rfl⟩
   · simpa using hy
@@ -46,7 +46,7 @@ private theorem small_add (h : AlgebraicIndependent ℚ θ) {x y : ℂ}
       exact add_lt_add_right huv _
   · rw [map_add, map_mul, map_mul, map_mul, div_add_div _ _ (eval_ne h hq) (eval_ne h hv)]
 
-private theorem small_mul {x y : ℂ} (hx : Small θ x) (hy : Small θ y) : Small θ (x*y) := by
+private theorem small_mul {x y : K} (hx : Small θ x) (hy : Small θ y) : Small θ (x*y) := by
   rcases hx with rfl | ⟨p, q, hq, hpq, rfl⟩
   · exact Or.inl (zero_mul _)
   rcases hy with rfl | ⟨u, v, hv, huv, rfl⟩
@@ -56,15 +56,15 @@ private theorem small_mul {x y : ℂ} (hx : Small θ x) (hy : Small θ y) : Smal
     exact add_lt_add hpq huv
   · rw [map_mul, map_mul, div_mul_div_comm]
 
-private theorem small_rat (c : ℚ) {x : ℂ} (hx : Small θ x) :
-    Small θ (algebraMap ℚ ℂ c * x) := by
+private theorem small_rat (c : ℚ) {x : K} (hx : Small θ x) :
+    Small θ (algebraMap ℚ K c * x) := by
   rcases hx with rfl | ⟨p, q, hq, hpq, rfl⟩
   · exact Or.inl (mul_zero _)
   refine Or.inr ⟨C c * p, q, hq, degree_mul_le.trans_lt ?_, ?_⟩
   · rwa [degree_C, zero_add]
   · rw [map_mul, aeval_C, mul_div_assoc]
 
-private def multipliers (h : AlgebraicIndependent ℚ θ) : Subring ℂ where
+private def multipliers (h : AlgebraicIndependent ℚ θ) : Subring K where
   carrier := {x | ∀ y, Small θ y → Small θ (x*y)}
   zero_mem' := fun _ _ => Or.inl (zero_mul _)
   one_mem' := fun y hy => by simpa using hy
@@ -89,7 +89,7 @@ private theorem infinitesimals_proper (h : AlgebraicIndependent ℚ θ) :
   · have he' : p = q := h ((div_eq_one_iff_eq (eval_ne h hq)).mp he.symm)
     exact (lt_irrefl _) (he' ▸ hpq)
 
-private theorem monomial_value (V : ValuationSubring ℂ) (θ : Fin r → ℂ) (d : Fin r →₀ ℕ) :
+private theorem monomial_value (V : ValuationSubring K) (θ : Fin r → K) (d : Fin r →₀ ℕ) :
     V.valuation (aeval θ (monomial d (1 : ℚ))) = ∏ j, V.valuation (θ j) ^ d j := by
   rw [aeval_monomial, map_one, one_mul, Finsupp.prod_fintype _ _ (by simp), map_prod]
   simp only [map_pow]
@@ -97,14 +97,14 @@ private theorem monomial_value (V : ValuationSubring ℂ) (θ : Fin r → ℂ) (
 /-- Distinct ordinary monomials in an algebraically independent tuple can
 be separated simultaneously by a valuation of residue characteristic zero. -/
 theorem independent_nat_values (h : AlgebraicIndependent ℚ θ) :
-    ∃ V : ValuationSubring ℂ, CharZero (ResidueField V) ∧
+    ∃ V : ValuationSubring K, CharZero (ResidueField V) ∧
       ∀ a b : Fin r → ℕ, (∏ j, V.valuation (θ j) ^ a j) =
         (∏ j, V.valuation (θ j) ^ b j) → a = b := by
   obtain ⟨V, hle, hV⟩ := Ideal.image_subset_nonunits_valuationSubring
     (A := multipliers h) (infinitesimals h) (infinitesimals_proper h)
   refine ⟨V, ?_, ?_⟩
   · let ι : ℚ →+* ResidueField V := (residue V).comp
-      ((algebraMap ℚ ℂ).codRestrict V.toSubring fun c => hle (fun _ hz => small_rat c hz))
+      ((algebraMap ℚ K).codRestrict V.toSubring fun c => hle (fun _ hz => small_rat c hz))
     refine ⟨fun m n he => Nat.cast_injective (R := ℚ) (ι.injective ?_)⟩
     rwa [map_natCast, map_natCast]
   have strict (a b : Fin r →₀ ℕ) (hab : a ≺[lex] b) :
@@ -135,7 +135,7 @@ theorem independent_nat_values (h : AlgebraicIndependent ℚ θ) :
 /-- A valuation of residue characteristic zero whose values on a given
 algebraically independent tuple have no nontrivial integral relation. -/
 theorem independent_values (h : AlgebraicIndependent ℚ θ) :
-    ∃ V : ValuationSubring ℂ, CharZero (ResidueField V) ∧
+    ∃ V : ValuationSubring K, CharZero (ResidueField V) ∧
       ∀ a : Fin r → ℤ, (∏ j, V.valuation (θ j) ^ a j) = 1 → a = 0 := by
   obtain ⟨V, hV, hsep⟩ := independent_nat_values h
   have hn (j : Fin r) : V.valuation (θ j) ≠ 0 := by
