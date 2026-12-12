@@ -47,6 +47,18 @@ private theorem aux {c d k : ℕ} (hc : 2 ≤ c) (hd : c ≤ d) {v : ℕ → ℝ
     intro x y
     exact (mul_assoc _ _ _).symm
 
+/-- A bound for one first outcome with Bob's entire response tree.
+The other outcomes need not obey the support restriction. -/
+theorem filter_average {d c n k : ℕ} (hc : 2 ≤ c) (hd : c ≤ d) {v : ℕ → ℝ}
+    (hv : ∀ j, Bound k (copies c j) (fun _ => True) (v j)) (f : BoxLabels d c n) :
+    Bound k (copies d n) (inside n f) (average (((c:ℝ)-1)/(d-1)) v n 0) := by
+  let e : (word d n × Unit) ≃ word d n :=
+    ⟨Prod.fst, fun x => (x,()), fun _ => rfl, fun _ => rfl⟩
+  refine fun {_ _} [_] [_] [_] => Bound.reindex (S := copies d n) (T' := inside n f)
+    (aux hc hd hv n 0 f) e ?_ (fun _ => Iff.rfl)
+  intro x y
+  exact mul_one _
+
 theorem Front.average_bound {d c n k : ℕ} (hc : 2 ≤ c) (hd : c ≤ d)
     {s : ℝ} (h : Front d c n k s) {v : ℕ → ℝ}
     (hv : ∀ j, Bound k (copies c j) (fun _ => True) (v j)) :
@@ -55,13 +67,7 @@ theorem Front.average_bound {d c n k : ℕ} (hc : 2 ≤ c) (hd : c ≤ d)
   let b := average (((c:ℝ)-1)/(d-1)) v n 0
   have hx (i : I) : ∑ l, t i l ≤ b * hs2 (A i) / (Fintype.card (word d n) : ℝ) := by
     obtain ⟨f,hf⟩ := hf i
-    have h' : Bound k (copies d n) (inside n f) b := by
-      let e : (word d n × Unit) ≃ word d n :=
-        ⟨Prod.fst, fun x => (x,()), fun _ => rfl, fun _ => rfl⟩
-      refine fun {_ _} [_] [_] [_] => Bound.reindex (S := copies d n) (T' := inside n f) (aux hc hd hv n 0 f) e ?_ (fun _ => Iff.rfl)
-      intro x y
-      exact mul_one _
-    exact h' (A i) (B i) hf (hb i) _ (ht i)
+    exact filter_average hc hd hv f (A i) (B i) hf (hb i) _ (ht i)
   apply le_trans (Finset.sum_le_sum fun i _ => hx i)
   have hp : 0 < d := by omega
   have hn : (Fintype.card (word d n) : ℝ) ≠ 0 := by rw [word_card]; positivity
