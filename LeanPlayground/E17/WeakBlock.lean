@@ -87,7 +87,7 @@ theorem filter_mix (n : ℕ) (T : Bi H) (g : Fin n → Bool) :
   ring
 
 theorem weak_block (n a : ℕ) [NeZero n] (hn : n+1 = 2^a) :
-    Assisted n a (@weight n) yieldCount := by
+    Assisted 4 n a (@weight n) yieldCount := by
   intro H _ _ T k f next
   let F (g : Fin n → Bool) := ∑ e, coefficient g e * f (count g e)
   have he : (∑ w : Outcome n, weight w * f (yieldCount w)) = avg F := by

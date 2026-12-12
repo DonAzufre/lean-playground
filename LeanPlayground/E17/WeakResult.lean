@@ -23,7 +23,7 @@ namespace Weak
 
 theorem unassisted (ε : ℝ) (he : 0 < ε) :
     ∀ᶠ b : ℕ in atTop, block 4 (4132*b) (1386*b) ε := by
-  have hb : Assisted 4095 12 (@weight 4095) yieldCount := weak_block 4095 12 (by decide)
+  have hb : Assisted 4 4095 12 (@weight 4095) yieldCount := weak_block 4095 12 (by decide)
   have ht := batchWin_eventually yieldCount weight_nonneg (weight_mass 4095)
     (by norm_num : (0:ℝ) < 1386) weight_gain (ε/2) (by positivity)
   filter_upwards [seed ε he, ht] with b hseed hwin

@@ -115,7 +115,7 @@ private theorem count_tail {n : ℕ} (g : Fin (n+1) → Bool) (e : Fin (n+1) →
   split <;> simp [Nat.add_comm]
 
 omit [Fintype H] [DecidableEq H] [Fintype J] [DecidableEq J] in
-private theorem mix_par (w : X → ℝ) (R : X → Bi H) (T : Bi J) :
+theorem mix_par (w : X → ℝ) (R : X → Bi H) (T : Bi J) :
     par T (∑ i, w i • R i) = ∑ i, w i • par T (R i) := by
   ext x y
   simp [par, Matrix.sum_apply, Finset.mul_sum, Complex.real_smul, mul_left_comm]
