@@ -10,7 +10,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "LeanPlayground"
 
-[[require]]
+[[lean_lib]]
 name = "Diaz"
-git = "https://github.com/carlok/diaz-modulus-lean.git"
-rev = "794a368f65573656bfbeeda7c4fd41bc1458f51d"
+srcDir = "vendor/diaz"
+leanOptions = { relaxedAutoImplicit = false }
