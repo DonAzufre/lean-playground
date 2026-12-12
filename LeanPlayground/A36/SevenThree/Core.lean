@@ -54,15 +54,14 @@ private theorem few_modes {d : ℕ} (hd : d ≤ 3) (T : ZMod 7 → ℕ)
   have := Nat.mul_le_mul_right (d + 1) (show 4 ≤ #S from hn)
   omega
 
-/-- Two simultaneous moment conditions cannot fit the Fourier budget
-for a block count at most three. -/
-theorem impossible {d : ℕ} (hd : d ≤ 3) (hw : IsPrimitiveRoot w 7)
+/-- At least two zeroth-moment modes and four first-moment modes must be allowed. -/
+theorem survivors {d : ℕ} (hw : IsPrimitiveRoot w 7)
     (T : ZMod 7 → ℕ) (hsum : ∑ l, T l ≤ 7 * d)
     (x : ZMod 7 → K) (σ : ZMod 7 → ZMod 3)
     (hx : ∃ r, x r ≠ 0) (hσ : ∀ j, #{r : ZMod 7 | x r ≠ 0 ∧ σ r = j} ≤ 3)
     (h0 : ∀ l, T l ≤ 2 * d → ∑ r, x r * w ^ (l.val * r.val) = 0)
     (h1 : ∀ l, T l ≤ d → ∑ r, (x r * (↑(σ r).val : K)) * w ^ (l.val * r.val) = 0) :
-    False := by
+    ∃ a b : ZMod 7, a ≠ b ∧ 2 * d < T a ∧ 2 * d < T b ∧ 4 ≤ #{l | d < T l} := by
   obtain ⟨a, ha⟩ : ∃ a, 2 * d < T a := by
     by_contra! h
     obtain ⟨r, hr⟩ := hx
@@ -73,10 +72,13 @@ theorem impossible {d : ℕ} (hd : d ≤ 3) (hw : IsPrimitiveRoot w 7)
     exact (mul_ne_zero hr h7) he.symm
   by_cases h : ∃ b, a ≠ b ∧ 2 * d < T b
   case neg =>
+    exfalso
     refine single hw T hsum x σ hx hσ h1 a ha (fun l hl => h0 l ?_)
     exact le_of_not_gt (fun hlt => h ⟨l, hl.symm, hlt⟩)
   obtain ⟨b, hab, hb⟩ := h
-  have hsmall := few_modes hd T hsum a b hab ha hb
+  refine ⟨a, b, hab, ha, hb, ?_⟩
+  by_contra! hlt
+  have hsmall : #{l | d < T l} ≤ 3 := Nat.le_of_lt_succ hlt
   have dense (y : ZMod 7 → K)
       (hy : ∀ l, T l ≤ d → ∑ r, y r * w ^ (l.val * r.val) = 0) :
       (∀ j, y j = 0) ∨ 5 ≤ weight y := by
@@ -119,5 +121,18 @@ theorem impossible {d : ℕ} (hd : d ≤ 3) (hw : IsPrimitiveRoot w 7)
     apply CharP.natCast_injOn_Iio K 3 (σ r).val_lt j.val_lt
     exact mul_left_cancel₀ hxr (sub_eq_zero.mp (hy r))
   exact (by decide : ¬ 5 ≤ 3) (hxw.trans (hxle.trans (hσ j)))
+
+/-- Two simultaneous moment conditions cannot fit the Fourier budget
+for a block count at most three. -/
+theorem impossible {d : ℕ} (hd : d ≤ 3) (hw : IsPrimitiveRoot w 7)
+    (T : ZMod 7 → ℕ) (hsum : ∑ l, T l ≤ 7 * d)
+    (x : ZMod 7 → K) (σ : ZMod 7 → ZMod 3)
+    (hx : ∃ r, x r ≠ 0) (hσ : ∀ j, #{r : ZMod 7 | x r ≠ 0 ∧ σ r = j} ≤ 3)
+    (h0 : ∀ l, T l ≤ 2 * d → ∑ r, x r * w ^ (l.val * r.val) = 0)
+    (h1 : ∀ l, T l ≤ d → ∑ r, (x r * (↑(σ r).val : K)) * w ^ (l.val * r.val) = 0) :
+    False := by
+  obtain ⟨a, b, hab, ha, hb, hlarge⟩ := survivors hw T hsum x σ hx hσ h0 h1
+  have hsmall := few_modes hd T hsum a b hab ha hb
+  omega
 
 end A36.SevenThree

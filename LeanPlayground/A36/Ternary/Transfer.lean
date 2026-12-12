@@ -17,6 +17,7 @@ descend to this block with their exponents divided by `d`.
 namespace A36.Ternary
 
 open Finset IsLocalRing Polynomial PrimePower ThreePrime
+open scoped Classical
 
 variable {K : Type} [Field K] {d : ℕ} [NeZero (d * 3)]
 
@@ -46,19 +47,23 @@ private theorem row_weight (F : ZMod (d * 3) → K)
   rw [hil] at hi
   exact hi.symm.trans hl
 
-/-- If the two moments are impossible, no sparse nonempty grid with these
-row and column bounds can preserve its Fourier weight. -/
-theorem transfer [CharZero K] {q : ℕ} [NeZero q] (hcore : Obstruction q d)
+/-- Select one nonempty block after reduction. Each label class in its
+zeroth moment still has size bounded by the corresponding column of
+the original characteristic-zero grid. -/
+theorem reduction [CharZero K] {q : ℕ} [NeZero q]
     (hn : ¬ 3 ∣ q) (hd : ∃ k : ℕ, d = 3 ^ k)
     (w u : K) (hw : IsPrimitiveRoot w q) (hu : IsPrimitiveRoot u (d * 3))
     (F : ZMod q → ZMod (d * 3) → K) (hpos : ∃ r j, F r j ≠ 0)
     (hrow : ∀ r, ∀ s < d, weight (fun i : ZMod 3 => F r ↑(s + d * i.val)) ≤ 1)
-    (hcol : ∀ j, weight (fun r => F r j) ≤ q / 2)
     (T : ZMod q → ℕ) (hsize : ∑ l, T l = weight (Function.uncurry F))
     (hfreq : ∀ l : ZMod q, weight (fun i : ZMod (d * 3) => ∑ j : ZMod (d * 3),
       (∑ r : ZMod q, F r j * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) = T l) :
-    False := by
-  classical
+    (∑ l, T l ≤ q * d) ∧ ∃ s < d, ∃ (L : Type) (_ : Field L) (_ : CharP L 3)
+      (v : L) (x : ZMod q → L) (σ : ZMod q → ZMod 3),
+      IsPrimitiveRoot v q ∧ (∃ r, x r ≠ 0) ∧
+      (∀ j, #{r : ZMod q | x r ≠ 0 ∧ σ r = j} ≤ weight (fun r => F r ↑(s + d * j.val))) ∧
+      (∀ l, T l ≤ 2 * d → ∑ r, x r * v ^ (l.val * r.val) = 0) ∧
+      (∀ l, T l ≤ d → ∑ r, (x r * (↑(σ r).val : L)) * v ^ (l.val * r.val) = 0) := by
   let : Fact (Nat.Prime 3) := ⟨by decide⟩
   have hsum : ∑ l, T l ≤ q * d := by
     rw [hsize]
@@ -76,15 +81,34 @@ theorem transfer [CharZero K] {q : ℕ} [NeZero q] (hcore : Obstruction q d)
   let s := j.val % d
   have hs : s < d := Nat.mod_lt _ hdpos
   let B := fun a (i : ZMod 3) => residue V (f a ↑(s + d * i.val))
-  refine block hcore hdpos hW T hsum B ?_ ?_ ?_ ?_
-  · obtain ⟨i, hi⟩ := split_index j
+  have hb : ∃ a i, B a i ≠ 0 := by
+    obtain ⟨i, hi⟩ := split_index j
     exact ⟨r, i, by simpa only [B, s, hi] using hrj⟩
-  · intro a
-    exact (weight_le_of_support (fun i : ZMod 3 => hsupp a ↑(s + d * i.val))).trans (hrow a s hs)
-  · intro i
-    exact (weight_le_of_support (fun a => hsupp a ↑(s + d * i.val))).trans (hcol _)
-  · intro l
+  have hr (a) : weight (B a) ≤ 1 :=
+    (weight_le_of_support (fun i : ZMod 3 => hsupp a ↑(s + d * i.val))).trans (hrow a s hs)
+  have hm (l : ZMod q) : (X - 1) ^ ((d * 3 - T l) / d) ∣
+      poly (fun j => ∑ r : ZMod q, B r j * residue V W ^ (l.val * r.val)) := by
     have h := transfer_mode hd V W u hu F f c hc hf l _ (hfreq l)
     exact block_dvd hd _ h s hs
+  obtain ⟨x, σ, hx, hsσ, h0, h1⟩ := block_moments hdpos (residue V W) T B hb hr hm
+  refine ⟨hsum, s, hs, ResidueField V, inferInstance, hchar, residue V W, x, σ,
+    hW, hx, ?_, h0, h1⟩
+  exact fun i => (hsσ i).trans (weight_le_of_support (fun a => hsupp a ↑(s + d * i.val)))
+
+/-- If the two moments are impossible, no sparse nonempty grid with these
+row and column bounds can preserve its Fourier weight. -/
+theorem transfer [CharZero K] {q : ℕ} [NeZero q] (hcore : Obstruction q d)
+    (hn : ¬ 3 ∣ q) (hd : ∃ k : ℕ, d = 3 ^ k)
+    (w u : K) (hw : IsPrimitiveRoot w q) (hu : IsPrimitiveRoot u (d * 3))
+    (F : ZMod q → ZMod (d * 3) → K) (hpos : ∃ r j, F r j ≠ 0)
+    (hrow : ∀ r, ∀ s < d, weight (fun i : ZMod 3 => F r ↑(s + d * i.val)) ≤ 1)
+    (hcol : ∀ j, weight (fun r => F r j) ≤ q / 2)
+    (T : ZMod q → ℕ) (hsize : ∑ l, T l = weight (Function.uncurry F))
+    (hfreq : ∀ l : ZMod q, weight (fun i : ZMod (d * 3) => ∑ j : ZMod (d * 3),
+      (∑ r : ZMod q, F r j * w ^ (l.val * r.val)) * u ^ (i.val * j.val)) = T l) :
+    False := by
+  obtain ⟨hsum, _, _, L, _, _, v, x, σ, hv, hx, hσ, h0, h1⟩ :=
+    reduction hn hd w u hw hu F hpos hrow T hsize hfreq
+  exact hcore hv T hsum x σ hx (fun j => (hσ j).trans (hcol _)) h0 h1
 
 end A36.Ternary
