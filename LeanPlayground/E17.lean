@@ -11,3 +11,5 @@ public import LeanPlayground.E17.BoxCoverRate
 public import LeanPlayground.E17.SingleCopy
 public import LeanPlayground.E17.SparseZeroRate
 public import LeanPlayground.E17.TwoQutrit
+public import LeanPlayground.E17.DoubleConverse
+public import LeanPlayground.E17.GridSeparation
