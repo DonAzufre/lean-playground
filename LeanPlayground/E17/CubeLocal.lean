@@ -20,7 +20,7 @@ namespace CubeLocal
 
 private abbrev T := Tri Qut
 
-private def d {I : Type} [DecidableEq I] (i j : I) : ℂ := if i = j then 1 else 0
+def d {I : Type} [DecidableEq I] (i j : I) : ℂ := if i = j then 1 else 0
 
 private def p (x : T) : T := (x.2.1,x.1,x.2.2)
 private def q (x : T) : T := (x.2.2,x.2.1,x.1)
@@ -54,7 +54,7 @@ private theorem alternating : ∀ x y : T,
       δ x y - δ x (p y) - δ x (q y) - δ x (r y) + δ x (u y) + δ x (v y) := by
   decide +kernel
 
-private theorem eps_mul (a b : Qut) :
+theorem eps_mul (a b : Qut) :
     (eps a)ᴴ * eps b = d a b • (1 : Matrix Qut Qut ℂ) - Matrix.single b a 1 := by
   ext i j
   have h := congrArg (Int.cast : ℤ → ℂ) (contraction a b i j)
@@ -65,7 +65,7 @@ private theorem eps_mul (a b : Qut) :
     Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, he]
   exact h
 
-private theorem unit_mul (a b i j : Qut) :
+theorem unit_mul (a b i j : Qut) :
     (Matrix.single a b 1 : Matrix Qut Qut ℂ) * Matrix.single i j 1 =
       d b i • Matrix.single a j 1 := by
   by_cases h : b = i
@@ -73,7 +73,7 @@ private theorem unit_mul (a b i j : Qut) :
     simp [d, Matrix.single_mul_single_same]
   · simp [d, h, Matrix.single_mul_single_of_ne _ _ _ _ h]
 
-private theorem unit_trace (a b : Qut) :
+theorem unit_trace (a b : Qut) :
     (Matrix.single a b 1 : Matrix Qut Qut ℂ).trace = d b a := by
   by_cases h : a = b
   · subst b

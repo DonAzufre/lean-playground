@@ -77,7 +77,9 @@ private theorem compressed_cube [DecidableEq J] (E : Matrix J H ℂ) (M : Matrix
   exact cubic_estimate hm ((hs2_nonneg E).trans ha) (hs2_nonneg _) (hs2_nonneg _)
     (h₁.trans (mul_le_mul_of_nonneg_right ha (hs2_nonneg _))) h₂ (test_gram E M h)
 
-private theorem cut_sq (A B : Matrix J H ℂ) (Q : Matrix J J ℂ) (M : Matrix H H ℂ)
+/-- The squared pairing is controlled by the squared Hilbert–Schmidt norms
+of the second input and the compressed test matrix. -/
+theorem cut_sq (A B : Matrix J H ℂ) (Q : Matrix J J ℂ) (M : Matrix H H ℂ)
     (hQ : Q.IsHermitian) :
     ((cut A Q B)ᴴ * M).trace.re ^ 2 ≤ hs2 B * hs2 (Q * A * M) := by
   have h := hs2_cs (B.map (star : ℂ → ℂ)) (Q * A * M)

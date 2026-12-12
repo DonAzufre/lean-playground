@@ -19,7 +19,7 @@ open scoped ComplexOrder
 variable {H J : Type} [Fintype H] [Fintype J] [DecidableEq J]
 
 /-- A bound on the scaled output Gram matrix controls the fourth moment. -/
-private theorem fourth_le_of_gram (B : Matrix J H ℂ) (r t : ℝ)
+theorem fourth_le_of_gram (B : Matrix J H ℂ) (r t : ℝ)
     (h : (r • (1 : Matrix J J ℂ) - t • (B * Bᴴ)).PosSemidef) :
     t * fourth B ≤ r * hs2 B := by
   have hpos := (Complex.nonneg_iff.mp (h.conjTranspose_mul_mul_same B).trace_nonneg).1
@@ -75,7 +75,7 @@ private theorem cutoff_bounds (A : Matrix J H ℂ) (X Q : Matrix J J ℂ)
       rw [Matrix.mul_sub, Matrix.mul_one, ← add_sub_assoc, add_sub_cancel] at h
       exact h
 
-private theorem resolvent_bounds (A : Matrix J H ℂ) {t : ℝ} (ht : 0 < t) :
+theorem resolvent_bounds (A : Matrix J H ℂ) {t : ℝ} (ht : 0 < t) :
     ∃ Q : Matrix J J ℂ, Q.IsHermitian ∧ hs2 (1 - Q) ≤ t * hs2 A ∧ hs2 (Q * A) ≤ hs2 A ∧
       (1 - t • ((Q * A) * (Q * A)ᴴ)).PosSemidef := by
   let X := A * Aᴴ
