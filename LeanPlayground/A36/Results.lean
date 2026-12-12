@@ -18,6 +18,9 @@ public import LeanPlayground.A36.Separation
 public import LeanPlayground.A36.LayerPairing
 public import LeanPlayground.A36.Tangent.Rank
 public import LeanPlayground.A36.Tangent.Gaps
+public import LeanPlayground.A36.HalfRank.Basis
+public import LeanPlayground.A36.HalfRank.Lower
+public import LeanPlayground.A36.HalfRank.Totient
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
@@ -335,5 +338,24 @@ theorem remaining_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
     mixing_time_transcendental (by omega) j hu,
     algebraic_zero_ratio hodd _ (norm_phase t) (phase_neg t) hz, witness_of_mixing hn h,
     fun _ _ _ => split_of_uniform hodd ht hz⟩
+
+/-- A possible counterexample to A36 must have a phase field with a
+transcendence basis of size `r` satisfying `φ(n) ≤ 4r < n`. Both inequalities
+refer to the same basis, chosen among the phases themselves. -/
+theorem rank_interval_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    {t : ℝ} (j : ZMod n) (hu : ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) :
+    ∃ (r : ℕ) (θ : Fin r → ℂ), n.totient ≤ 4 * r ∧ 4 * r < n ∧
+      AlgebraicIndependent ℚ θ ∧ (∀ i, θ i ∈ Set.range (phase (n := n) t)) ∧
+      ∀ z ∈ IntermediateField.adjoin ℚ (Set.range (phase (n := n) t)),
+        IsAlgebraic (IntermediateField.adjoin ℚ (Set.range θ)) z := by
+  obtain ⟨_,ho,hm,_⟩ := remaining_of_mixing hn j hu
+  have hz := (transition_uniform_iff _ j).mp hu
+  have ht : t ≠ 0 := by
+    rintro rfl
+    exact not_uniform_zero (by omega) hz
+  obtain ⟨hl,hdiv⟩ := HalfRank.totient_lower (by omega) ho hm
+  obtain ⟨r,θ,hr,hi,hsub,ha⟩ := HalfRank.phase_basis ho (by omega) t hz
+  have := HalfRank.phase_lower (by omega) hl ht θ ha
+  exact ⟨r,θ,by omega,hr,hi,hsub,ha⟩
 
 end A36
