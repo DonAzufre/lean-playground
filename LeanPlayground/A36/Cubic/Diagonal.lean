@@ -76,16 +76,16 @@ theorem projection_prefix (ho : Odd n) (hr : n.totient ≤ 4*r)
     (hl : ∀ i j, x i = x j → ∀ l, a l i = a l j) {m : ℝ} (A : Finset (ZMod n))
     (hA : Outer x m A) :
     (n : ℝ)/r*(∑ i ∈ A, projection a i i) ≤
-      (1/4+7/4*(A.card/n:ℝ)+7/(4*Real.sqrt n))*A.card + ∑ i ∈ A, deviation i := by
+      (1/4+7/4*(A.card/n:ℝ)+7/(4*Real.sqrt n))*A.card + ∑ i ∈ A, rowError i := by
   have hpos := Nat.totient_pos.mpr (NeZero.pos n)
   have hr₀ : 0 < r := by omega
   exact diagonal_arithmetic (Nat.cast_pos.mpr (NeZero.pos n)) (Nat.cast_pos.mpr hr₀)
     (by exact_mod_cast hr) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (sum_nonneg fun i _ => deviation_nonneg i)
+    (sum_nonneg fun i _ => rowError_nonneg i)
     (projection_partition a ho x he ha hu hl A (hA.reflected he)) (hA.count ho hf)
 
 /-- Projection and error estimates in the order required by the cubic
-upper bound. The same deviation function works at every center `m`. -/
+upper bound. The same error function works at every center `m`. -/
 theorem diagonal (hn : 1 < n) (ho : Odd n) (hr : n.totient ≤ 4*r)
     (x : ZMod n → ℝ) (he : ∀ i, x (-i) = x i) (hf : Prefix x ∧ Prefix (fun i => -x i))
     (a : Fin r → EuclideanSpace ℂ (ZMod n)) (ha : Orthonormal ℂ a)
@@ -99,7 +99,7 @@ theorem diagonal (hn : 1 < n) (ho : Odd n) (hr : n.totient ≤ 4*r)
           (n : ℝ)/r*(∑ i ∈ A, P i i) ≤
             (1/4+7/4*(A.card/n:ℝ)+7/(4*Real.sqrt n))*A.card + ∑ i ∈ A, d i :=
   ⟨projection_symm a, projection_zero a hn hu, projection_trace a ha, projection_cap a ha,
-    deviation, deviation_nonneg, deviation_sq, fun A hA _ =>
+    rowError, rowError_nonneg, rowError_sq, fun A hA _ =>
       projection_prefix ho hr x he hf a ha hu hl A hA⟩
 
 end A36.Cubic
