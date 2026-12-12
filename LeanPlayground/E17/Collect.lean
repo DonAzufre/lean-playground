@@ -109,7 +109,8 @@ private theorem score_trial (hd : 2 ≤ d) {T : Bi H} {a b : ℝ}
     rw [deletion_failure hd] at h
     exact h
 
-private theorem collect_aux (hd : 2 ≤ d) (n m : ℕ) (T : Bi H)
+/-- Collect the requested quota while preserving an arbitrary auxiliary register. -/
+theorem collect_aux (hd : 2 ≤ d) (n m : ℕ) (T : Bi H)
     (h : Score k (par (copies d m) T) s) :
     Score k (par (copies (d+1) n) T) (win (fraction d) n m * s) := by
   induction n generalizing H m with
