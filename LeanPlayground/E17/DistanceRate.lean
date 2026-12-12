@@ -66,7 +66,7 @@ theorem LOCC_eq {d : ℕ} (hd : 2 ≤ d) : LOCC d = D d := by
     (by positivity)).trans hle⟩
 
 theorem LOCCClosure_eq {d : ℕ} (hd : 2 ≤ d) : LOCCClosure d = D d := by
-  apply fixed_eq hd _ (fun _ _ _ h => h.in_closure)
+  apply fixed_eq hd _ (fun _ _ _ h => h.in_closure hd)
   intro n k δ hδ h
   have hb := (h.approx (show 0 < δ/2 by positivity)).to_block
   rwa [add_halves] at hb

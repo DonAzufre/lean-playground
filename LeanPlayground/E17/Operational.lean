@@ -14,6 +14,7 @@ by a finite protocol to any desired accuracy.
 
 @[expose] public noncomputable section
 namespace E17
+open scoped ComplexOrder
 
 /-- Exactly k Bell pairs as target, including the case k = 0. -/
 abbrev Out (k : ℕ) := Fin (2^k)
@@ -25,18 +26,19 @@ def prepares (d n k : ℕ) (δ : ℝ) : Prop :=
 
 /-- Approximation by finite protocols for the given input state. -/
 def preparesClosure (d n k : ℕ) (δ : ℝ) : Prop :=
-  ∃ T : Bi (Out k), testClose T (bellProj (Out k)) δ ∧
+  ∃ T : Bi (Out k), T.PosSemidef ∧ T.trace = 1 ∧ testClose T (bellProj (Out k)) δ ∧
     ∀ η : ℝ, 0 < η → ∃ S, Run (Out k) (copies d n) S ∧ testClose S T η
 
 variable {d n k : ℕ} {δ : ℝ}
 
-theorem prepares.in_closure (h : prepares d n k δ) : preparesClosure d n k δ := by
+theorem prepares.in_closure (h : prepares d n k δ) (hd : 2 ≤ d) : preparesClosure d n k δ := by
   obtain ⟨S, r, e⟩ := h
-  exact ⟨S, e, fun η hη => ⟨S, r, fun M _ _ => by simp [hη.le]⟩⟩
+  have ht := copies_state hd n
+  exact ⟨S, r.psd ht.1, r.trace_eq.trans ht.2, e, fun η hη => ⟨S, r, fun M _ _ => by simp [hη.le]⟩⟩
 
 theorem preparesClosure.approx (h : preparesClosure d n k δ) {η : ℝ} (hη : 0 < η) :
     prepares d n k (δ + η) := by
-  obtain ⟨T, ht, h⟩ := h
+  obtain ⟨T, _, _, ht, h⟩ := h
   obtain ⟨S, hs, he⟩ := h η hη
   refine ⟨S, hs, fun M hm hm' => ?_⟩
   rw [show S - bellProj (Out k) = T - bellProj (Out k) + (S-T) by abel,
