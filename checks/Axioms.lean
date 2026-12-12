@@ -12,7 +12,12 @@ run_cmd do
   let standard := #[``propext, ``Classical.choice, ``Quot.sound]
   for decl in #[``A36.Cycle21.classification, ``A36.Cycle21.eliminate,
       ``A36.Patterns.no_survivor_fifteen, ``A36.PrimePower.sparse_product_not_dvd,
-      ``A36.uniform_iff, ``A36.uniform_three, ``A36.uniform_four] do
+      ``A36.uniform_iff, ``A36.uniform_three, ``A36.uniform_four,
+      ``A36.PrimePower.algebraic, ``A36.Patterns.algebraic,
+      ``A36.algebraic_of_uniform_primePow, ``A36.algebraic_of_uniform_twentyOne,
+      ``A36.algebraic_of_uniform_fifteen, ``A36.even_algebraic, ``A36.no_uniform_six,
+      ``A36.ideal25_uniform, ``A36.not_phase_ideal25, ``A36.not_both_ratios_of_odd,
+      ``A36.time_eq_zero_of_algebraic] do
     let deps ← collectAxioms decl
     let extra := deps.filter fun a => !standard.contains a
     unless extra.isEmpty do
