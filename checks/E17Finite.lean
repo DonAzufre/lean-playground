@@ -146,3 +146,7 @@ example : ¬Grid.Assembly 1 1 ∧ ¬Grid.RegularPair 1 1 :=
 #print axioms E17.Grid.no_regular_root
 #print axioms E17.Grid.Assembly.diagonal
 #print axioms E17.Grid.no_assembly
+#print axioms E17.pure_tangent
+#print axioms E17.Run.schmidt_line
+#print axioms E17.Run.tangent
+#print axioms E17.Run.tangent_zero
