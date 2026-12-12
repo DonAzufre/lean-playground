@@ -122,3 +122,8 @@ example {J I L : Type} [Fintype J] [DecidableEq J] [Fintype I] [Fintype L]
 #print axioms E17.Grid.missing_other
 #print axioms E17.Grid.Square.plan
 #print axioms E17.Grid.plan_iff_of_square
+#print axioms E17.Grid.rectangle_supported
+#print axioms E17.orthogonal_hs2
+#print axioms E17.orthogonal_bound
+#print axioms E17.Grid.diagonal_balance
+#print axioms E17.Grid.diagonal_square

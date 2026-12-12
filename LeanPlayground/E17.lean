@@ -18,4 +18,4 @@ public import LeanPlayground.E17.GridCongruence
 public import LeanPlayground.E17.PureCriterion
 public import LeanPlayground.E17.GridSliceGram
 public import LeanPlayground.E17.PurePair
-public import LeanPlayground.E17.GridSquare
+public import LeanPlayground.E17.GridDiagonal
