@@ -1,6 +1,6 @@
-# 从独立相位到三个素因子的全时刻排除
+# 从独立相位到多素因子环长的全时刻排除
 
-[主定理](../LeanPlayground/A36/Results.lean) `cycleGraph_noMixing_three_factors` 证明，对任意 $n\ge 5$，只要 $n$ 是偶数或至多有三种不同的素因子，就没有实数时刻能使环图从任一起点精确均匀混合。各素因子的指数没有上限。
+[主定理](../LeanPlayground/A36/Results.lean) `cycleGraph_noMixing_four_factors` 证明，对任意 $n\ge 5$，只要 $n$ 是偶数、至多有四种不同素因子，或有五种不同素因子且能被 3 整除，就没有实数时刻能使环图从任一起点精确均匀混合。各素因子的指数没有上限。
 
 下面集中讲奇数且至少有两种素因子的情形。偶数和素数幂见[基础导读](A36.md)。假设时刻 $t$ 均匀混合，令 $z_j=\exp(it\lambda_j)$，傅里叶变换 $F$ 不归一化。时刻零已排除，且此时 $4\mid\varphi(n)$、$\varphi(n)\ge8$。[超越次数下界](HalfRank.md) 保证 $z$ 中至少能选出 $r=\varphi(n)/4$ 个代数独立的坐标。下文也允许 $r$ 更大。
 
@@ -79,6 +79,72 @@ $$
 
 但 $p\ge3$、$q\ge p+2$、$\ell\ge q+2$ 使左边严格大于右边。具体地，令 $X=1-1/p$，类似定义 $Y',Z$ 对应 $q,\ell$。由 $Y'\ge X+(1-X)^2$ 和 $Z\ge X+3(1-X)^2/2$ 配方得 $XY'+XZ+Y'Z\ge X(2+X/2)+1/8$。乘以 $n\ge105$ 后，多出的 $n/8$ 超过三项倒数之和的上界 9。见 [TripleBound](../LeanPlayground/A36/Flags/TripleBound.lean) 与 [no_three](../LeanPlayground/A36/Flags/Three.lean)。
 
-## 5. 一般问题的边界
+## 5. 前三种情形给出的界
 
-因此任何 $n\ge5$ 的反例都必须是至少有四种素因子的奇数，故 $n\ge3\cdot5\cdot7\cdot11=1155$。这一推论来自[素因子分解](../LeanPlayground/A36/Flags/ThreeShape.lean)，无需逐个枚举。结合 3 和 4 点环的显式时刻，即得 `cycleGraph_mixing_iff_of_lt_1155`。四种或更多素因子时，上述三方向严格不等式的证明不再适用，尚需进一步限制两端的独立函数空间。
+因此任何 $n\ge5$ 的反例都必须是至少有四种素因子的奇数，故 $n\ge3\cdot5\cdot7\cdot11=1155$。这一推论来自[素因子分解](../LeanPlayground/A36/Flags/ThreeShape.lean)，无需逐个枚举。结合 3 和 4 点环的显式时刻，即得 `cycleGraph_mixing_iff_of_lt_1155`。接下来的两节分别引入互补方向的平均和模 3 的行分解。
+
+## 6. 四种素因子与互补方向
+
+接下来把结论推广到四种素因子。先设最小素因子 $p\ge 5$，设 $n=A B C D$ 是四个互素素数幂的乘积，$t_0=\alpha_p$。延续上面的记号，$X=|T|\le nt_0$。选取其中一个素数幂 $k$，相应素数记为 $q$，置 $m=n/k$。除了 $H_k(T)$，还要估计互补方向的 $H_m(T)$。
+
+取 $k$ 线为横行、$m$ 线为竖列。记第 $i$ 列被 $T$ 占据的比例为 $x_i$。则 $X-H_m(T)$ 等于在每个被占据的位置上把 $1-x_i$ 加起来。在含有 $t_j$ 个点的行上，这个和至少是
+
+$$
+(t_j-kX/n)_+\ \ge\ (1-X/n)\,\frac{(t_j-k(1-\alpha_q))_+}{\alpha_q}.
+$$
+
+后一不等式在 $t_j=k$ 时取等，且 $1-X/n\ge\alpha_q$。结合第 4 节的估计就得到
+
+$$
+X-H_k(T)+H_m(T)-X^2/n
+\le 2X-X^2/n-(2-t_0)E_k(T)/\alpha_q .
+$$
+
+见 [Complement](../LeanPlayground/A36/Flags/Complement.lean) 和 [AxisCost](../LeanPlayground/A36/Flags/AxisCost.lean)。
+
+对四个方向求和，左边至少为 $2(X-X^2/n)$。这是因为任何非零频率要么不被至少两个方向的长度整除，要么恰好只缺一个方向，且在那个方向的互补平均中再被计入一次。见 [Anova](../LeanPlayground/A36/Flags/Anova.lean)。将 $T,Y$ 的不等式相加，利用 $2(a+b)-1\le E_k(T)+E_k(Y)$，得到
+
+$$
+(\varphi(n)/2-1)(2-t_0)\sum_{q\mid n,\ q\text{ 素}}\frac1{\alpha_q}
+\le 4nt_0(3-t_0).
+$$
+
+对于四个递增的奇素数且首项至少为 5，这与 [FourBound](../LeanPlayground/A36/Flags/FourBound.lean) 的严格反向不等式矛盾。
+
+## 7. 含因子 3 时分别限制像与核
+
+这条证明适用于 $n=3m$，允许 $3\mid m$。先对 $m$ 点环证明一个不要求函数为偶的新界。设 $D$ 个线性独立函数的空间支撑在 $R$ 内，傅里叶支撑在 $Q$ 内。若 $R$ 在每个非平凡子群的每个陪集内至多占一半，且 $m$ 为奇数，则
+
+$$
+(2m-|Q|)D\le |R||Q|.
+$$
+
+具体地，把未归一化傅里叶矩阵中属于 $Q$ 的行和属于 $R$ 的列截出，得到矩阵 $B$。矩阵 $B^*B$ 至少有 $D$ 个特征值等于 $m$，对角元均等于 $|Q|$。对 $B^*B-\frac12|Q|I$ 的平方取迹。用分圆域的伽罗瓦自同构把频率乘以任意单位，所讨论的维数仍可实现。平均后，非零位移从 $R$ 中一点出发，落回 $R$ 的比例至多为一半。由帕塞瓦尔恒等式，非对角项贡献至多 $|R||Q|(m-|Q|)/2$。整理即得上式。见 [Orbit](../LeanPlayground/A36/Flags/Orbit.lean)、[Plain](../LeanPlayground/A36/Flags/Plain.lean) 与 [SparseBound](../LeanPlayground/A36/Flags/SparseBound.lean)。
+
+现在回到 $3m$ 点环，考察第 2 节中维数为 $a$ 的函数空间。令 $x,y$ 分别为 $S$ 在模 3 的第 0 和第 1 行中的点数。两条非中央行互为反射，故 $x+2y=|S|\le m$。令 $u,v,w$ 是频率三元组 $\{j,j+m,j+2m\}$ 中分别至少有一、二、三个点属于 $T$ 的组数。于是
+
+$$
+u\ge v\ge w,\qquad u+v+w=|T|\le m,\qquad 2a\le w+1.
+$$
+
+最后一式由第 3 节的超额计数得到，每条 $3^e$ 线中超过其容量 $2\cdot3^{e-1}$ 的点数至多是其中全满三元组的个数。
+
+把函数限制到第 1 行，设像和核的维数分别是 $b_1,b_0$。像中的函数只会用到那 $u$ 组频率，故用上面新证的维数界。核中函数在两条非中央行都为零，第 0 行为偶函数，傅里叶变换只会用到那 $w$ 组全满频率。对偶函数使用一阶迹及柯西不等式得
+
+$$
+(2m-u)b_1\le yu,\qquad
+2mb_0\le xw+\sqrt{mxw},\qquad a=b_0+b_1 .
+$$
+
+由 $2x\le m$ 和各计数约束，[RowArithmetic](../LeanPlayground/A36/Flags/RowArithmetic.lean) 给出 $m\ge385$ 时 $200a<31m$，$m\ge5005$ 时 $1000a<143m$。另一端的 $b$ 也有同样的界。根据第 2 节的超越次数下界，[multiple_three](../LeanPlayground/A36/Flags/MultipleThree.lean) 得出
+
+$$
+n\ge1155\ \Longrightarrow\ 75\varphi(n)<31n,\qquad
+n\ge15015\ \Longrightarrow\ 375\varphi(n)<143n.
+$$
+
+四种或五种不同奇素因子时，按从小到大排列后用前四个或前五个奇素数逐项比较，分别与第一式或第二式矛盾。见 [Four](../LeanPlayground/A36/Flags/Four.lean) 和 [FiveShape](../LeanPlayground/A36/Flags/FiveShape.lean)。
+
+## 8. 还需要排除哪些环长
+
+若 $n\ge5$ 时能混合，$n$ 必为奇数。若 $3\nmid n$，至少有五种不同素因子，故 $n\ge5\cdot7\cdot11\cdot13\cdot17=85085$。若 $3\mid n$，至少有六种，故 $n\ge255255$。这些界未判定任何超出覆盖范围的环一定能混合。对应的必要条件、无限族定理和有限范围完整分类见 [Results](../LeanPlayground/A36/Results.lean)。
