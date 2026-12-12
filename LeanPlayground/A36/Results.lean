@@ -8,7 +8,8 @@ public import LeanPlayground.A36.Even
 public import LeanPlayground.A36.ThreePrime.Algebraicity
 public import LeanPlayground.A36.Cycle35.Algebraicity
 public import LeanPlayground.A36.Uncertainty
-public import LeanPlayground.A36.ZeroRatio
+public import LeanPlayground.A36.FiveThree.Algebraicity
+public import LeanPlayground.A36.Cuts
 public import Diaz.Mirror.gelfond_schneider
 
 /-!
@@ -100,6 +101,18 @@ theorem noMixing33 : NoMixing 33 :=
 theorem noMixing35 : NoMixing 35 :=
   noMixing_of_algebraic (by decide) Cycle35.algebraic
 
+/-- Five times an arbitrary power of three, including the zeroth power. -/
+theorem noMixing_five_mul_three_pow (k : ℕ) : NoMixing (5 * 3 ^ k) := by
+  cases k with
+  | zero => exact noMixing_primePow (by decide +kernel) (by decide)
+  | succ k =>
+    have hpos : 0 < 3 ^ k := by positivity
+    simpa only [pow_succ] using noMixing_of_algebraic (n := 5 * (3 ^ k * 3)) (by omega)
+      (FiveThree.algebraic ⟨k, rfl⟩)
+
+theorem noMixing45 : NoMixing 45 :=
+  noMixing_five_mul_three_pow 2
+
 /-- In every remaining case a counterexample would furnish a complex
 Fourier witness satisfying the integer relations among the eigenvalues. -/
 theorem witness_of_mixing {n : ℕ} [NeZero n] (hn : 5 ≤ n) (h : ¬ NoMixing n) :
@@ -121,19 +134,43 @@ theorem noMixing_of_family {n : ℕ} [NeZero n] (hn : 5 ≤ n)
   · exact noMixing15
   · exact noMixing21
 
+/-- Combine the length families without requiring a search bound. -/
+theorem noMixing_supported {n : ℕ} [NeZero n] (hn : 5 ≤ n)
+    (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
+      n = 35 ∨ ∃ k : ℕ, n = 5 * 3 ^ k) : NoMixing n := by
+  rcases family with he | hp | ⟨m, hm, rfl⟩ | rfl | ⟨k, rfl⟩
+  · exact noMixing_even he hn
+  · exact noMixing_primePow hp hn
+  · exact noMixing_three_mul_primePow hm
+  · exact noMixing35
+  · exact noMixing_five_mul_three_pow k
+
 /-- A version entirely in terms of Mathlib's graph, matrix and exponential. -/
 theorem cycleGraph_noMixing {n : ℕ} (hn : 5 ≤ n)
-    (family : Even n ∨ IsPrimePow n ∨ n = 15 ∨ n = 21) (t : ℝ) (j : Fin n) :
+    (family : Even n ∨ IsPrimePow n ∨ (∃ m, IsPrimePow m ∧ n = 3 * m) ∨
+      n = 35 ∨ ∃ k : ℕ, n = 5 * 3 ^ k) (t : ℝ) (j : Fin n) :
     ∃ i : Fin n, ‖NormedSpace.exp
       (((t : ℂ) * Complex.I) • (SimpleGraph.cycleGraph n).adjMatrix ℂ) i j‖ ^ 2 ≠ 1 / (n : ℝ) := by
   have : NeZero n := ⟨by omega⟩
-  exact (noMixing_of_family hn family).cycleGraph (by omega) t j
+  exact (noMixing_supported hn family).cycleGraph (by omega) t j
 
 /-- The original finite coverage check, retained independently of later cases. -/
 theorem noMixing_of_lt_33 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 33) : NoMixing n := by
   have cover : ∀ m ∈ List.range 33, 5 ≤ m →
       Even m ∨ IsPrimePow m ∨ m = 15 ∨ m = 21 := by decide +kernel
   exact noMixing_of_family lo (cover n (List.mem_range.mpr hi) lo)
+
+/-- Only membership in the families is checked by finite computation. -/
+theorem noMixing_of_lt_55 {n : ℕ} [NeZero n] (lo : 5 ≤ n) (hi : n < 55) : NoMixing n := by
+  have cover : ∀ m ∈ List.range 55, 5 ≤ m →
+      Even m ∨ IsPrimePow m ∨ (m % 3 = 0 ∧ IsPrimePow (m / 3)) ∨ m = 35 ∨ m = 45 := by
+    decide +kernel
+  rcases cover n (List.mem_range.mpr hi) lo with he | hp | ⟨hd, hm⟩ | rfl | rfl
+  · exact noMixing_even he lo
+  · exact noMixing_primePow hp lo
+  · exact noMixing_supported lo (.inr (.inr (.inl ⟨n/3, hm, by omega⟩)))
+  · exact noMixing35
+  · exact noMixing45
 
 open scoped Real
 
@@ -145,16 +182,20 @@ theorem mixing_four (j i : ZMod 4) :
     ‖transition 4 (π / 4) i j‖ ^ 2 = 1 / (4 : ℝ) :=
   (transition_uniform_iff _ j).mpr uniform_four i
 
-/-- Complete classification through length 32, from any specified starting vertex. -/
-theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j : ZMod n) :
+/-- Complete classification through length 54, from any specified starting vertex. -/
+theorem mixing_iff_of_lt_55 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 55) (j : ZMod n) :
     (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 := by
   constructor
   · rintro ⟨t, ht⟩
     by_contra h
-    obtain ⟨i, hi⟩ := noMixing_of_lt_33 (by omega) hi t j
+    obtain ⟨i, hi⟩ := noMixing_of_lt_55 (by omega) hi t j
     exact hi (ht i)
   · rintro (rfl | rfl)
     · exact ⟨2 * π / 9, by simpa using mixing_three j⟩
     · exact ⟨π / 4, by simpa using mixing_four j⟩
+
+theorem mixing_iff_of_lt_33 {n : ℕ} [NeZero n] (lo : 3 ≤ n) (hi : n < 33) (j : ZMod n) :
+    (∃ t : ℝ, ∀ i, ‖transition n t i j‖ ^ 2 = 1 / (n : ℝ)) ↔ n = 3 ∨ n = 4 :=
+  mixing_iff_of_lt_55 lo (by omega) j
 
 end A36
