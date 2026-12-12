@@ -52,7 +52,7 @@ theorem row_weight [CharP K p] {u : ZMod p → K} {m : ℕ}
 
 variable {q : ℕ} [NeZero q]
 
-private theorem orthogonal {w : K} (hw : IsPrimitiveRoot w q) (r s : ZMod q) :
+theorem orthogonal {w : K} (hw : IsPrimitiveRoot w q) (r s : ZMod q) :
     (∑ l : ZMod q, w ^ (l.val * (-r).val) * w ^ (l.val * s.val)) =
       if s = r then (q : K) else 0 := by
   have hp (i : ℕ) : w ^ (i % q) = w ^ i := by rw [hw.eq_orderOf, pow_mod_orderOf]
