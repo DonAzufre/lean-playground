@@ -127,3 +127,11 @@ example {J I L : Type} [Fintype J] [DecidableEq J] [Fintype I] [Fintype L]
 #print axioms E17.orthogonal_bound
 #print axioms E17.Grid.diagonal_balance
 #print axioms E17.Grid.diagonal_square
+#print axioms E17.common_commute
+#print axioms E17.common_support
+#print axioms E17.Run.common
+#print axioms E17.Grid.Axes.unique
+#print axioms E17.Grid.Plan.transport_regular
+#print axioms E17.Grid.effect_frame
+#print axioms E17.Grid.frame_balance
+#print axioms E17.Grid.frame_square
