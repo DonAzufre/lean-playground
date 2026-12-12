@@ -4,4 +4,5 @@ public import LeanPlayground.E17.ResultsSummary
 public import LeanPlayground.E17.SecondMoment
 public import LeanPlayground.E17.Separation
 public import LeanPlayground.E17.MergeXor
-public import LeanPlayground.E17.MergeChainRate
+public import LeanPlayground.E17.ChainSeparation
+public import LeanPlayground.E17.MergeDelay

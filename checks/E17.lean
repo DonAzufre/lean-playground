@@ -270,3 +270,27 @@ example (d : ℕ) (hd : 3 ≤ d) :
 
 #print axioms E17.merged_envelope
 #print axioms E17.merged_scaled
+
+example (d : ℕ) (hd : 3 ≤ d) (v : ℝ) (p : Estimate.Derives d v) :
+    ((d:ℝ)-1)*v + 0.115 < ((d:ℝ)-1) * fixedRate (sparseBlock d) :=
+  chain_sparse_gap hd p
+
+/-- Even exact data up to N leave the negativity endpoint compatible
+with the listed numerical inequalities. No new protocol is assumed. -/
+example (N : ℕ) (hN : 4 ≤ N) :
+    ∃ f : ℕ → ℝ, (∀ d, d ≤ N → f d = actual d) ∧
+      (∀ (d k : ℕ), 2 ≤ k → k < d → ∀ r : ℝ, 0 < r → r < ((d:ℝ)-2)/(d-1) →
+        Estimate.keepProb d k r * f k - Estimate.mergeCost d r ≤ f d) ∧
+      (∀ d, 2 ≤ d → f d ≤ Real.log (1 + 2 / (d:ℝ)) / Real.log 2) ∧
+      AntitoneOn f (Set.Ici 2) ∧
+      StrictMonoOn (fun d : ℕ => ((d:ℝ)-1) * f d) (Set.Ici 2) ∧
+      Tendsto (fun d : ℕ => (d:ℝ) * f d) atTop (𝓝 (2 / Real.log 2)) := by
+  obtain ⟨f,h⟩ := Estimate.delayed_profile hN
+  exact ⟨f, h.agrees, fun _ _ hk hd _ hr hr' => h.transfer hk hd hr hr',
+    h.negativity, h.antitone, h.strict, h.limit⟩
+
+#print axioms E17.chain_sparse_gap
+#print axioms E17.chain_sparse_limit
+#print axioms E17.Estimate.delayed_compatible
+#print axioms E17.Estimate.delayed_profile
+#print axioms E17.Estimate.compatible_iff
